@@ -1,0 +1,116 @@
+# Paths (provisional)
+
+One way of writing where a value sits in a message. Used in every field of kind PATH, in the Change and Router nodes, in `Message.valueAt` / `withValueAt`, and by "copy path" in the preview.
+
+**Status:** provisional: may change before 1.0.
+
+## Syntax
+
+```
+path      = root *( "." name / "[" index "]" / "[" quoted "]" )
+root      = "payload" / "tags" / "priority" / "attachments" / "error" / "history" / "id" / "traceId" / "parentId"
+name      = letter or "_" followed by letters, digits, "_" or "-"
+index     = a non-negative integer (array position), or a negative integer on history only
+quoted    = a double-quoted string, for names that are not a plain name
+```
+
+Examples:
+
+| Path | Meaning |
+|---|---|
+| `payload` | The whole payload. |
+| `payload.customer.id` | A field. |
+| `payload.items[0].price` | An array element. |
+| `payload["content-type"]` | A field whose name needs quoting. |
+| `tags` | The tags, as an array of strings. |
+| `priority` | The priority, as a number. |
+| `attachments.photo.size` | Metadata of an attachment: `name`, `contentType`, `size`, `checksum`. |
+| `error.what` | The error record, on a message that left by an error output. |
+
+## Reaching into history
+
+| Path | Meaning |
+|---|---|
+| `history[-1].payload.x` | One hop back: the message as it left the node before this one. `-2` is two hops back. |
+| `history["Fetch customer"].payload.x` | The most recent hop through a node with that name. |
+| `history[type:http-in].payload.body` | The most recent hop through a node of that node type. |
+
+After the selector, a hop offers `payload`, `tags`, `priority`, `attachments`, `nodeName`, `nodeTypeId`, `output` and `at`.
+
+## Rules
+
+- **Reading a path that does not exist gives nothing** (null in Java, no value in a template). It is not an error.
+- **Writing** is allowed under `payload` only, plus `tags` and `priority` as a whole. Missing objects on the way are created; writing past the end of an array is an error.
+- **In text fields,** `{{path}}` is replaced by the value: strings as they are, other values as JSON, and a missing path or a JSON null as nothing. `{{{path}}}` means the same there (it differs only in URL fields, below). `{{` is written `\{{` to mean itself. Three braces are always one placeholder, never `{` followed by `{{path}}`; a `}` that closes nothing is ordinary text, so `{"n":{{payload.n}}}` gives `{"n":42}`.
+- **Paths are case-sensitive.**
+
+## Templates in URLs
+
+A field that holds a URL (such as HTTP Request's URL) is rendered with `Path.renderUrl`, which encodes values so that a value can never change the shape of the URL. There are two forms of placeholder and three rules.
+
+| Form | Meaning in a URL field |
+|---|---|
+| `{{path}}` | The value as one URI component: percent-encoded. |
+| `{{{path}}}` | The value as it is, never encoded. For a host, a base URL, or a value that is already a ready piece of URL. |
+
+1. **The whole field is one placeholder** (`{{payload.url}}` or `{{{payload.url}}}`, spaces around it allowed): the value is inserted as it is, with either form, so a field holding a whole URL keeps working.
+2. **Before the path** (scheme, user info, host and port): `{{path}}` is an error naming the placeholder, for example `{{payload.host}} is in the host part of the URL; write {{{payload.host}}} to insert it as it is`; `{{{path}}}` is inserted as it is. Encoding a host would only break it, and inserting it silently unencoded would make `{{path}}` mean two things.
+3. **Everywhere else** (path, query, fragment): the value of `{{path}}` is percent-encoded as a URI component. It is turned into text first as in any template (strings as they are, other values as JSON), then encoded as UTF-8 bytes: `A-Z a-z 0-9 - . _ ~` stay, every other byte becomes `%XX` (upper-case hex). So `/ ? & = # % +` are all encoded, and a space becomes `%20` (never `+`).
+
+**Where the path starts** is decided from the template's own text, never from the values, so a value cannot move the boundary:
+- If the text outside placeholders contains `://` with no `/`, `?` or `#` before it, the path starts at the first `/`, `?` or `#` after the `://`.
+- If the text starts with `//` (a protocol-relative URL such as `//{{{payload.host}}}/items`), the path starts at the first `/`, `?` or `#` after that `//`, so the host rule applies there too.
+- Otherwise (no `scheme://` and no leading `//`) it starts at the first `/`, `?` or `#` of the text.
+- A placeholder before that character, including one directly before it, is before the path. If the text has no such character, every placeholder is.
+
+**Already-encoded values are encoded again, on purpose.** `a%20b` in `{{path}}` becomes `a%2520b`: a value cannot say whether its `%` is meant literally, and guessing would make some values impossible to send. If a value is already encoded, write `{{{path}}}`.
+
+**A value that is exactly `.` or `..` is an error** for `{{path}}` (in `renderUrl` and `renderUrlPath`), naming the placeholder: `.` is unreserved, so encoding would leave a dot segment that climbs out of the path, and `%2E` is not used instead because URL normalisers turn it back into a dot. Values that only contain dots (`a.b`, `...`) are fine. Node types still check the final address for dot segments as a second line of defence.
+
+**A missing path or a JSON null** inserts nothing, in every part and with both forms, as in any template.
+
+**The template's own text is never encoded**: write it as a valid URL yourself. `\{{` still means `{{`.
+
+Examples, with `payload` = `{"city": "New York", "q": "a&b=c", "host": "api.test", "port": 8443, "id": "a%20b", "base": "https://api.test/v1", "url": "https://x.test/?a=1 2"}`:
+
+| Template | Result |
+|---|---|
+| `https://api.test/weather/{{payload.city}}` | `https://api.test/weather/New%20York` |
+| `https://api.test/search?q={{payload.q}}&n=1` | `https://api.test/search?q=a%26b%3Dc&n=1` |
+| `https://api.test/p#{{payload.city}}` | `https://api.test/p#New%20York` |
+| `https://api.test/items/{{payload.id}}` | `https://api.test/items/a%2520b` (encoded again) |
+| `https://api.test/items/{{{payload.id}}}` | `https://api.test/items/a%20b` |
+| `https://{{{payload.host}}}:{{{payload.port}}}/x` | `https://api.test:8443/x` |
+| `https://{{payload.host}}/x` | error: `{{payload.host}} is in the host part of the URL; write {{{payload.host}}} to insert it as it is` |
+| `https://api.test:{{payload.port}}/x` | error: `... is in the port of the URL ...` |
+| `{{{payload.base}}}/cities/{{payload.city}}` | `https://api.test/v1/cities/New%20York` |
+| `{{payload.base}}/cities` | error: `{{payload.base}} is before the first '/', '?' or '#' of the URL; ...` |
+| `{{payload.url}}` | `https://x.test/?a=1 2` (whole field: as it is) |
+| `https://api.test/x?a={{payload.none}}` | `https://api.test/x?a=` |
+
+**A value meant as a sub-path needs `{{{path}}}`.** `{{path}}` encodes `/` as `%2F`, so `/files/{{payload.dir}}` with `dir` = `a/b` gives `/files/a%2Fb`, one path segment. `/files/{{{payload.dir}}}` gives `/files/a/b`.
+
+In Java: `Path.renderUrl(template, message)`. The errors are `IllegalArgumentException`s, like every other `Path` error; a node type turns them into a `NodeError` so the message leaves by the error output. `Path.checkUrlTemplate(text)` returns, as a list of texts, every problem that depends only on the template (a `{{path}}` before the path, an unclosed placeholder, an invalid path), so a node type's `validate` reports them before deploy; it is empty exactly when the template can be rendered.
+
+### Relative URL templates
+
+Node types that add their own base address (the Microsoft Graph, Google, SOAR and GOWA request nodes) take a template that is only a path, query and fragment, such as `/me/messages/{{payload.id}}` or `{{{payload.path}}}?x={{payload.q}}`. They render it with `Path.renderUrlPath(template, message)` and check it with `Path.checkUrlPathTemplate(text)`. The same rules apply, except:
+
+- **The whole template is path, query and fragment:** there is no host rule, and every `{{path}}` is encoded as a component, wherever it is. A whole-field placeholder and every `{{{path}}}` are inserted as they are.
+- **The result must start with `/`, `?` or `#`, or be empty, and must not start with `//`** (that would name another host). **Nor may it hold a `\` before its query or fragment:** a WHATWG URL parser (browsers, many proxies) reads `\` as `/`, so `/\evil.example/x` would name another host. A `{{path}}` value is encoded (`\` becomes `%5C`), so this only concerns the template's own text and `{{{path}}}` values; `checkUrlPathTemplate` reports a `\` in the template's own text. Surrounding spaces are stripped first. Anything else is an error naming the result, for example `@evil.example/x`, `evil.example`, or a whole `https://…` from a `{{{path}}}`.
+- So a `{{path}}` at the very start only works when its value is empty, since its encoded value never starts with `/`. `checkUrlPathTemplate` reports it, and also a template whose own text starts with something other than `/`, `?` or `#`, or with `//`. A `{{{path}}}` at the start depends on its value, so only rendering checks it.
+
+**This does not make the final address safe on its own.** The node type must still check that the address it builds from its base and this result is on the base's scheme, host and port: `Path` cannot know the base.
+
+With `payload` = `{"id": "AA/b c", "path": "/a/b", "rel": "a/b", "q": "x&y", "abs": "https://evil.example/x"}`:
+
+| Template | `renderUrlPath` |
+|---|---|
+| `/me/messages/{{payload.id}}` | `/me/messages/AA%2Fb%20c` |
+| `/files/{{payload.rel}}` | `/files/a%2Fb` |
+| `/files/{{{payload.rel}}}` | `/files/a/b` |
+| `{{{payload.path}}}?x={{payload.q}}` | `/a/b?x=x%26y` |
+| `{{payload.path}}?x={{payload.q}}` | error: the result `%2Fa%2Fb?x=x%26y` does not start with `/` (write `{{{payload.path}}}`) |
+| `{{payload.path}}` | `/a/b` (whole field: as it is) |
+| `{{{payload.abs}}}` | error: the result `https://evil.example/x` does not start with `/` |
+| `//evil.example/x` | error: starts with `//` |

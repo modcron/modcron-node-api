@@ -1,0 +1,883 @@
+version=0.6.0
+com.modcron.node.AcceptedConnection interface
+com.modcron.node.AcceptedConnection method com.modcron.node.SocketPeer peer()
+com.modcron.node.AcceptedConnection method java.nio.channels.SocketChannel channel()
+com.modcron.node.AlreadyBeingTriggered class extends com.modcron.node.NodeError
+com.modcron.node.AlreadyBeingTriggered new()
+com.modcron.node.AlreadyBeingTriggered new(java.lang.String)
+com.modcron.node.Attachment interface
+com.modcron.node.Attachment method byte[] bytesDoNotModify()
+com.modcron.node.Attachment method byte[] copyBytes()
+com.modcron.node.Attachment method java.io.InputStream openStream()
+com.modcron.node.Attachment method java.lang.String checksum()
+com.modcron.node.Attachment method java.lang.String contentType()
+com.modcron.node.Attachment method java.lang.String name()
+com.modcron.node.Attachment method java.nio.ByteBuffer asReadOnlyBuffer()
+com.modcron.node.Attachment method long size()
+com.modcron.node.Choice method final boolean equals(java.lang.Object)
+com.modcron.node.Choice method final int hashCode()
+com.modcron.node.Choice method final java.lang.String toString()
+com.modcron.node.Choice method java.lang.String description()
+com.modcron.node.Choice method java.lang.String label()
+com.modcron.node.Choice method java.lang.String value()
+com.modcron.node.Choice method static com.modcron.node.Choice of(java.lang.String)
+com.modcron.node.Choice method static com.modcron.node.Choice of(java.lang.String, java.lang.String)
+com.modcron.node.Choice new(java.lang.String, java.lang.String, java.lang.String)
+com.modcron.node.Choice record(java.lang.String value, java.lang.String label, java.lang.String description)
+com.modcron.node.Configs final class
+com.modcron.node.Configs method static <C extends java.lang.Record> C build(java.lang.Class<C>, java.util.Map<java.lang.String, ?>)
+com.modcron.node.Configs method static <C extends java.lang.Record> C defaults(java.lang.Class<C>)
+com.modcron.node.Configs method static <C extends java.lang.Record> C fromJson(java.lang.Class<C>, tools.jackson.databind.JsonNode)
+com.modcron.node.Configs method static void forgetTypes()
+com.modcron.node.Configs$ConfigError final class extends java.lang.IllegalArgumentException
+com.modcron.node.Configs$ConfigError method java.lang.String field()
+com.modcron.node.ConnectionHandler interface
+com.modcron.node.ConnectionHandler method void accepted(com.modcron.node.AcceptedConnection) throws java.lang.Exception
+com.modcron.node.ConnectionLease interface implements java.lang.AutoCloseable
+com.modcron.node.ConnectionLease method boolean take(long)
+com.modcron.node.ConnectionLease method void close()
+com.modcron.node.ConnectionLease method void give(long)
+com.modcron.node.ConnectionNeed field static final java.lang.String OUTBOUND_WEBSOCKET
+com.modcron.node.ConnectionNeed field static final java.lang.String TCP
+com.modcron.node.ConnectionNeed field static final long OUTBOUND_WEBSOCKET_BYTES
+com.modcron.node.ConnectionNeed field static final long OUTBOUND_WEBSOCKET_TLS_BYTES
+com.modcron.node.ConnectionNeed field static final long TCP_BYTES
+com.modcron.node.ConnectionNeed field static final long TCP_TLS_BYTES
+com.modcron.node.ConnectionNeed method final boolean equals(java.lang.Object)
+com.modcron.node.ConnectionNeed method final int hashCode()
+com.modcron.node.ConnectionNeed method final java.lang.String toString()
+com.modcron.node.ConnectionNeed method int platformThreads()
+com.modcron.node.ConnectionNeed method java.lang.String key()
+com.modcron.node.ConnectionNeed method java.lang.String what()
+com.modcron.node.ConnectionNeed method long bytes()
+com.modcron.node.ConnectionNeed method static com.modcron.node.ConnectionNeed outboundWebSocket(boolean)
+com.modcron.node.ConnectionNeed method static com.modcron.node.ConnectionNeed tcp(java.lang.String, int, boolean)
+com.modcron.node.ConnectionNeed new(java.lang.String, java.lang.String, long, int)
+com.modcron.node.ConnectionNeed record(java.lang.String key, java.lang.String what, long bytes, int platformThreads)
+com.modcron.node.ConnectionsFull final class extends java.lang.RuntimeException
+com.modcron.node.ConnectionsFull new(java.lang.String)
+com.modcron.node.Context interface
+com.modcron.node.Context method java.util.Set<java.lang.String> keys()
+com.modcron.node.Context method tools.jackson.databind.JsonNode get(java.lang.String)
+com.modcron.node.Context method tools.jackson.databind.JsonNode update(java.lang.String, java.util.function.UnaryOperator<tools.jackson.databind.JsonNode>)
+com.modcron.node.Context method void delete(java.lang.String)
+com.modcron.node.Context method void set(java.lang.String, tools.jackson.databind.JsonNode)
+com.modcron.node.Context$Level enum
+com.modcron.node.Context$Level field static final com.modcron.node.Context$Level FLOW
+com.modcron.node.Context$Level field static final com.modcron.node.Context$Level NAMESPACE
+com.modcron.node.Context$Level field static final com.modcron.node.Context$Level NODE
+com.modcron.node.Context$Level field static final com.modcron.node.Context$Level SERVER
+com.modcron.node.Context$Level method static com.modcron.node.Context$Level valueOf(java.lang.String)
+com.modcron.node.Context$Level method static com.modcron.node.Context$Level[] values()
+com.modcron.node.ContextFull final class extends java.lang.RuntimeException
+com.modcron.node.ContextFull new(java.lang.String)
+com.modcron.node.ControlAction annotation
+com.modcron.node.ControlAction method java.lang.String description() default ""
+com.modcron.node.ControlAction method java.lang.String label() default ""
+com.modcron.node.ControlAction method java.lang.String value()
+com.modcron.node.Cron final class
+com.modcron.node.Cron method static java.util.List<java.lang.String> check(java.lang.String)
+com.modcron.node.DraftView interface
+com.modcron.node.DraftView method boolean outputWired(java.lang.String)
+com.modcron.node.DraftView method boolean reachableDownstream(java.lang.String)
+com.modcron.node.DraftView method boolean reachableUpstream(java.lang.String)
+com.modcron.node.DraftView method boolean secretExists(java.lang.String)
+com.modcron.node.DraftView method boolean variableExists(java.lang.String)
+com.modcron.node.DraftView method default boolean listenerExists(java.lang.String)
+com.modcron.node.DraftView method default boolean replyConnected()
+com.modcron.node.DraftView method default java.util.List<java.lang.String> outsideInputTriggersUpstream()
+com.modcron.node.DraftView method default java.util.List<java.lang.String> scriptFolders()
+com.modcron.node.DraftView method default java.util.List<tools.jackson.databind.JsonNode> otherConfigs(java.lang.String)
+com.modcron.node.DraftView method default java.util.Optional<com.modcron.node.GeoPoint> location()
+com.modcron.node.ErrorRecord method boolean crash()
+com.modcron.node.ErrorRecord method final boolean equals(java.lang.Object)
+com.modcron.node.ErrorRecord method final int hashCode()
+com.modcron.node.ErrorRecord method final java.lang.String toString()
+com.modcron.node.ErrorRecord method java.lang.String nodeId()
+com.modcron.node.ErrorRecord method java.lang.String nodeName()
+com.modcron.node.ErrorRecord method java.lang.String what()
+com.modcron.node.ErrorRecord method java.time.Instant at()
+com.modcron.node.ErrorRecord new(java.lang.String, java.lang.String, java.lang.String, boolean, java.time.Instant)
+com.modcron.node.ErrorRecord record(java.lang.String nodeId, java.lang.String nodeName, java.lang.String what, boolean crash, java.time.Instant at)
+com.modcron.node.Field annotation
+com.modcron.node.Field method boolean notCopiedOnDuplicate() default false
+com.modcron.node.Field method boolean processingOnly() default false
+com.modcron.node.Field method boolean required() default false
+com.modcron.node.Field method boolean templates() default false
+com.modcron.node.Field method boolean webSocket() default false
+com.modcron.node.Field method com.modcron.node.FieldKind kind() default com.modcron.node.FieldKind.AUTO
+com.modcron.node.Field method java.lang.String actionsOf() default ""
+com.modcron.node.Field method java.lang.String defaultValue() default ""
+com.modcron.node.Field method java.lang.String help() default ""
+com.modcron.node.Field method java.lang.String label() default ""
+com.modcron.node.Field method java.lang.String language() default ""
+com.modcron.node.Field method java.lang.String methodField() default ""
+com.modcron.node.Field method java.lang.String newNodeValue() default ""
+com.modcron.node.Field method java.lang.String optionsFrom() default ""
+com.modcron.node.Field method java.lang.String paramsFrom() default ""
+com.modcron.node.Field method java.lang.String pathField() default ""
+com.modcron.node.Field method java.lang.String protocol() default ""
+com.modcron.node.Field method java.lang.String serviceType() default ""
+com.modcron.node.Field method java.lang.String showWhen() default ""
+com.modcron.node.Field method java.lang.String[] nodeTypes() default {}
+com.modcron.node.Field method java.lang.String[] options() default {}
+com.modcron.node.Field method java.lang.String[] optionsDependOn() default {}
+com.modcron.node.FieldKind enum
+com.modcron.node.FieldKind field static final com.modcron.node.FieldKind AUTO
+com.modcron.node.FieldKind field static final com.modcron.node.FieldKind BOOLEAN
+com.modcron.node.FieldKind field static final com.modcron.node.FieldKind CODE
+com.modcron.node.FieldKind field static final com.modcron.node.FieldKind DURATION
+com.modcron.node.FieldKind field static final com.modcron.node.FieldKind FILE
+com.modcron.node.FieldKind field static final com.modcron.node.FieldKind GROUP
+com.modcron.node.FieldKind field static final com.modcron.node.FieldKind JSON
+com.modcron.node.FieldKind field static final com.modcron.node.FieldKind KEY_VALUE
+com.modcron.node.FieldKind field static final com.modcron.node.FieldKind LIST
+com.modcron.node.FieldKind field static final com.modcron.node.FieldKind LISTENER
+com.modcron.node.FieldKind field static final com.modcron.node.FieldKind MULTILINE
+com.modcron.node.FieldKind field static final com.modcron.node.FieldKind MULTISELECT
+com.modcron.node.FieldKind field static final com.modcron.node.FieldKind NODE
+com.modcron.node.FieldKind field static final com.modcron.node.FieldKind NODE_ACTION
+com.modcron.node.FieldKind field static final com.modcron.node.FieldKind NUMBER
+com.modcron.node.FieldKind field static final com.modcron.node.FieldKind PARAMS
+com.modcron.node.FieldKind field static final com.modcron.node.FieldKind PATH
+com.modcron.node.FieldKind field static final com.modcron.node.FieldKind ROWS
+com.modcron.node.FieldKind field static final com.modcron.node.FieldKind SCHEDULE
+com.modcron.node.FieldKind field static final com.modcron.node.FieldKind SECRET
+com.modcron.node.FieldKind field static final com.modcron.node.FieldKind SELECT
+com.modcron.node.FieldKind field static final com.modcron.node.FieldKind SERVICE
+com.modcron.node.FieldKind field static final com.modcron.node.FieldKind SOCKET
+com.modcron.node.FieldKind field static final com.modcron.node.FieldKind TEXT
+com.modcron.node.FieldKind field static final com.modcron.node.FieldKind VARIABLE
+com.modcron.node.FieldKind method static com.modcron.node.FieldKind valueOf(java.lang.String)
+com.modcron.node.FieldKind method static com.modcron.node.FieldKind[] values()
+com.modcron.node.FileChange method com.modcron.node.FileChange$Kind kind()
+com.modcron.node.FileChange method com.modcron.node.FileRef file()
+com.modcron.node.FileChange method final boolean equals(java.lang.Object)
+com.modcron.node.FileChange method final int hashCode()
+com.modcron.node.FileChange method final java.lang.String toString()
+com.modcron.node.FileChange method java.time.Instant at()
+com.modcron.node.FileChange new(com.modcron.node.FileRef, com.modcron.node.FileChange$Kind, java.time.Instant)
+com.modcron.node.FileChange record(com.modcron.node.FileRef file, com.modcron.node.FileChange$Kind kind, java.time.Instant at)
+com.modcron.node.FileChange$Kind enum
+com.modcron.node.FileChange$Kind field static final com.modcron.node.FileChange$Kind CHANGED
+com.modcron.node.FileChange$Kind field static final com.modcron.node.FileChange$Kind CREATED
+com.modcron.node.FileChange$Kind field static final com.modcron.node.FileChange$Kind DELETED
+com.modcron.node.FileChange$Kind method static com.modcron.node.FileChange$Kind valueOf(java.lang.String)
+com.modcron.node.FileChange$Kind method static com.modcron.node.FileChange$Kind[] values()
+com.modcron.node.FilePage method final boolean equals(java.lang.Object)
+com.modcron.node.FilePage method final int hashCode()
+com.modcron.node.FilePage method final java.lang.String toString()
+com.modcron.node.FilePage method java.lang.String next()
+com.modcron.node.FilePage method java.util.List<com.modcron.node.FileRef> entries()
+com.modcron.node.FilePage new(java.util.List<com.modcron.node.FileRef>, java.lang.String)
+com.modcron.node.FilePage record(java.util.List<com.modcron.node.FileRef> entries, java.lang.String next)
+com.modcron.node.FileRef interface
+com.modcron.node.FileRef method boolean exists() throws com.modcron.node.NodeError
+com.modcron.node.FileRef method boolean isDirectory() throws com.modcron.node.NodeError
+com.modcron.node.FileRef method com.modcron.node.FilePage list(java.lang.String, int) throws com.modcron.node.NodeError
+com.modcron.node.FileRef method default java.lang.String text()
+com.modcron.node.FileRef method java.io.InputStream read() throws com.modcron.node.NodeError
+com.modcron.node.FileRef method java.lang.String area()
+com.modcron.node.FileRef method java.lang.String path()
+com.modcron.node.FileRef method java.time.Instant modified() throws com.modcron.node.NodeError
+com.modcron.node.FileRef method long size() throws com.modcron.node.NodeError
+com.modcron.node.FileRef method void delete() throws com.modcron.node.NodeError
+com.modcron.node.FileRef method void moveTo(com.modcron.node.FileRef) throws com.modcron.node.NodeError
+com.modcron.node.FileRef method void write(com.modcron.node.WriteMode, com.modcron.node.FileWriter) throws com.modcron.node.NodeError
+com.modcron.node.FileWatchSource interface
+com.modcron.node.FileWatchSource method com.modcron.node.Registration watch(com.modcron.node.FileRef, com.modcron.node.WatchOptions, java.util.function.Consumer<com.modcron.node.FileChange>) throws com.modcron.node.NodeError
+com.modcron.node.FileWriter interface
+com.modcron.node.FileWriter method void writeTo(java.io.OutputStream) throws java.lang.Exception
+com.modcron.node.Files field static final com.modcron.node.Files NONE
+com.modcron.node.Files interface
+com.modcron.node.Files method com.modcron.node.FileRef file(java.lang.String, java.lang.String) throws com.modcron.node.NodeError
+com.modcron.node.Files method default com.modcron.node.FileRef file(java.lang.String) throws com.modcron.node.NodeError
+com.modcron.node.Files method java.util.List<java.lang.String> areas()
+com.modcron.node.FormView interface implements com.modcron.node.ServiceView
+com.modcron.node.FormView method default com.modcron.node.FormView$ScriptNames scripts()
+com.modcron.node.FormView method java.lang.String accessToken(java.lang.String) throws com.modcron.node.NodeError
+com.modcron.node.FormView method java.net.http.HttpClient$Builder httpClient()
+com.modcron.node.FormView method java.net.http.HttpClient$Builder httpClient(com.modcron.node.TlsTrust) throws com.modcron.node.NodeError
+com.modcron.node.FormView method java.time.Instant now()
+com.modcron.node.FormView method java.time.ZoneId timeZone()
+com.modcron.node.FormView$ScriptNames field static final com.modcron.node.FormView$ScriptNames NONE
+com.modcron.node.FormView$ScriptNames interface
+com.modcron.node.FormView$ScriptNames method java.util.List<java.lang.String> folders()
+com.modcron.node.FormView$ScriptNames method java.util.List<java.lang.String> list(java.lang.String) throws com.modcron.node.NodeError
+com.modcron.node.Framing method static com.modcron.node.Framing delimiter(byte[])
+com.modcron.node.Framing method static com.modcron.node.Framing fixed(int)
+com.modcron.node.Framing method static com.modcron.node.Framing lengthPrefix(int, boolean, boolean)
+com.modcron.node.Framing method static com.modcron.node.Framing lines()
+com.modcron.node.Framing method static com.modcron.node.Framing whateverArrives(java.time.Duration)
+com.modcron.node.Framing sealed interface permits com.modcron.node.Framing$Delimiter,com.modcron.node.Framing$Fixed,com.modcron.node.Framing$LengthPrefix,com.modcron.node.Framing$Lines,com.modcron.node.Framing$WhateverArrives
+com.modcron.node.Framing$Delimiter method boolean equals(java.lang.Object)
+com.modcron.node.Framing$Delimiter method byte[] delimiter()
+com.modcron.node.Framing$Delimiter method int hashCode()
+com.modcron.node.Framing$Delimiter method java.lang.String toString()
+com.modcron.node.Framing$Delimiter new(byte[])
+com.modcron.node.Framing$Delimiter record(byte[] delimiter) implements com.modcron.node.Framing
+com.modcron.node.Framing$Fixed method final boolean equals(java.lang.Object)
+com.modcron.node.Framing$Fixed method final int hashCode()
+com.modcron.node.Framing$Fixed method final java.lang.String toString()
+com.modcron.node.Framing$Fixed method int bytes()
+com.modcron.node.Framing$Fixed new(int)
+com.modcron.node.Framing$Fixed record(int bytes) implements com.modcron.node.Framing
+com.modcron.node.Framing$LengthPrefix method boolean bigEndian()
+com.modcron.node.Framing$LengthPrefix method boolean includesHeader()
+com.modcron.node.Framing$LengthPrefix method final boolean equals(java.lang.Object)
+com.modcron.node.Framing$LengthPrefix method final int hashCode()
+com.modcron.node.Framing$LengthPrefix method final java.lang.String toString()
+com.modcron.node.Framing$LengthPrefix method int headerBytes()
+com.modcron.node.Framing$LengthPrefix new(int, boolean, boolean)
+com.modcron.node.Framing$LengthPrefix record(int headerBytes, boolean bigEndian, boolean includesHeader) implements com.modcron.node.Framing
+com.modcron.node.Framing$Lines method final boolean equals(java.lang.Object)
+com.modcron.node.Framing$Lines method final int hashCode()
+com.modcron.node.Framing$Lines method final java.lang.String toString()
+com.modcron.node.Framing$Lines new()
+com.modcron.node.Framing$Lines record() implements com.modcron.node.Framing
+com.modcron.node.Framing$WhateverArrives method final boolean equals(java.lang.Object)
+com.modcron.node.Framing$WhateverArrives method final int hashCode()
+com.modcron.node.Framing$WhateverArrives method final java.lang.String toString()
+com.modcron.node.Framing$WhateverArrives method java.time.Duration idle()
+com.modcron.node.Framing$WhateverArrives new(java.time.Duration)
+com.modcron.node.Framing$WhateverArrives record(java.time.Duration idle) implements com.modcron.node.Framing
+com.modcron.node.GeoPoint method double latitude()
+com.modcron.node.GeoPoint method double longitude()
+com.modcron.node.GeoPoint method final boolean equals(java.lang.Object)
+com.modcron.node.GeoPoint method final int hashCode()
+com.modcron.node.GeoPoint method final java.lang.String toString()
+com.modcron.node.GeoPoint new(double, double)
+com.modcron.node.GeoPoint record(double latitude, double longitude)
+com.modcron.node.HeldCaller interface
+com.modcron.node.HeldCaller method com.modcron.node.HeldCaller$Answered answer(com.modcron.node.Message) throws com.modcron.node.NodeError
+com.modcron.node.HeldCaller method com.modcron.node.HeldCaller$Answered gone(java.lang.String)
+com.modcron.node.HeldCaller method com.modcron.node.HeldCaller$Answered timedOut()
+com.modcron.node.HeldCaller$Answered method boolean answeredEarlier()
+com.modcron.node.HeldCaller$Answered method final boolean equals(java.lang.Object)
+com.modcron.node.HeldCaller$Answered method final int hashCode()
+com.modcron.node.HeldCaller$Answered method final java.lang.String toString()
+com.modcron.node.HeldCaller$Answered method int status()
+com.modcron.node.HeldCaller$Answered method long bytes()
+com.modcron.node.HeldCaller$Answered method static com.modcron.node.HeldCaller$Answered earlier()
+com.modcron.node.HeldCaller$Answered new(int, long)
+com.modcron.node.HeldCaller$Answered new(int, long, boolean)
+com.modcron.node.HeldCaller$Answered record(int status, long bytes, boolean answeredEarlier)
+com.modcron.node.Hop method com.modcron.node.Hop withoutPayload(java.lang.String, long)
+com.modcron.node.Hop method com.modcron.node.Hop$NotKept payloadNotKept()
+com.modcron.node.Hop method final boolean equals(java.lang.Object)
+com.modcron.node.Hop method final int hashCode()
+com.modcron.node.Hop method final java.lang.String toString()
+com.modcron.node.Hop method int priority()
+com.modcron.node.Hop method java.lang.String nodeId()
+com.modcron.node.Hop method java.lang.String nodeName()
+com.modcron.node.Hop method java.lang.String nodeTypeId()
+com.modcron.node.Hop method java.lang.String output()
+com.modcron.node.Hop method java.time.Instant at()
+com.modcron.node.Hop method java.util.Map<java.lang.String, com.modcron.node.Attachment> attachments()
+com.modcron.node.Hop method java.util.Set<java.lang.String> tags()
+com.modcron.node.Hop method tools.jackson.databind.JsonNode payload()
+com.modcron.node.Hop method tools.jackson.databind.JsonNode payloadIfKept()
+com.modcron.node.Hop new(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.time.Instant, tools.jackson.databind.JsonNode, java.util.Set<java.lang.String>, int, java.util.Map<java.lang.String, com.modcron.node.Attachment>)
+com.modcron.node.Hop new(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.time.Instant, tools.jackson.databind.JsonNode, java.util.Set<java.lang.String>, int, java.util.Map<java.lang.String, com.modcron.node.Attachment>, com.modcron.node.Hop$NotKept)
+com.modcron.node.Hop record(java.lang.String nodeId, java.lang.String nodeName, java.lang.String nodeTypeId, java.lang.String output, java.time.Instant at, tools.jackson.databind.JsonNode payload, java.util.Set<java.lang.String> tags, int priority, java.util.Map<java.lang.String, com.modcron.node.Attachment> attachments, com.modcron.node.Hop$NotKept payloadNotKept)
+com.modcron.node.Hop$NotKept method final boolean equals(java.lang.Object)
+com.modcron.node.Hop$NotKept method final int hashCode()
+com.modcron.node.Hop$NotKept method final java.lang.String toString()
+com.modcron.node.Hop$NotKept method java.lang.String reason()
+com.modcron.node.Hop$NotKept method long bytes()
+com.modcron.node.Hop$NotKept new(java.lang.String, long)
+com.modcron.node.Hop$NotKept record(java.lang.String reason, long bytes)
+com.modcron.node.HttpHandler interface
+com.modcron.node.HttpHandler method void handle(com.modcron.node.HttpRequest, com.modcron.node.PendingReply)
+com.modcron.node.HttpReply method boolean equals(java.lang.Object)
+com.modcron.node.HttpReply method byte[] body()
+com.modcron.node.HttpReply method final java.lang.String toString()
+com.modcron.node.HttpReply method int hashCode()
+com.modcron.node.HttpReply method int status()
+com.modcron.node.HttpReply method java.util.Map<java.lang.String, java.lang.String> headers()
+com.modcron.node.HttpReply method static com.modcron.node.HttpReply json(int, tools.jackson.databind.JsonNode)
+com.modcron.node.HttpReply method static com.modcron.node.HttpReply status(int)
+com.modcron.node.HttpReply method static com.modcron.node.HttpReply text(int, java.lang.String)
+com.modcron.node.HttpReply new(int, java.util.Map<java.lang.String, java.lang.String>, byte[])
+com.modcron.node.HttpReply record(int status, java.util.Map<java.lang.String, java.lang.String> headers, byte[] body)
+com.modcron.node.HttpRequest method boolean equals(java.lang.Object)
+com.modcron.node.HttpRequest method byte[] body()
+com.modcron.node.HttpRequest method final java.lang.String toString()
+com.modcron.node.HttpRequest method int hashCode()
+com.modcron.node.HttpRequest method java.lang.String bodyText()
+com.modcron.node.HttpRequest method java.lang.String contentType()
+com.modcron.node.HttpRequest method java.lang.String header(java.lang.String)
+com.modcron.node.HttpRequest method java.lang.String method()
+com.modcron.node.HttpRequest method java.lang.String path()
+com.modcron.node.HttpRequest method java.util.Map<java.lang.String, java.lang.String> query()
+com.modcron.node.HttpRequest method java.util.Map<java.lang.String, java.util.List<java.lang.String>> headers()
+com.modcron.node.HttpRequest new(java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.String>, java.util.Map<java.lang.String, java.util.List<java.lang.String>>, java.lang.String, byte[])
+com.modcron.node.HttpRequest record(java.lang.String method, java.lang.String path, java.util.Map<java.lang.String, java.lang.String> query, java.util.Map<java.lang.String, java.util.List<java.lang.String>> headers, java.lang.String contentType, byte[] body)
+com.modcron.node.HttpSource interface
+com.modcron.node.HttpSource method com.modcron.node.Registration listen(java.lang.String, java.lang.String, com.modcron.node.HttpHandler)
+com.modcron.node.Logger interface
+com.modcron.node.Logger method default void error(java.lang.String)
+com.modcron.node.Logger method void debug(java.lang.String)
+com.modcron.node.Logger method void error(java.lang.String, java.lang.Throwable)
+com.modcron.node.Logger method void info(java.lang.String)
+com.modcron.node.Logger method void warn(java.lang.String)
+com.modcron.node.MemoryEstimate final class
+com.modcron.node.MemoryEstimate method static long bytes(long)
+com.modcron.node.MemoryEstimate method static long jsonText(long)
+com.modcron.node.MemoryEstimate method static long rows(long, long)
+com.modcron.node.MemoryEstimate method static long text(long)
+com.modcron.node.MemoryLease interface implements java.lang.AutoCloseable
+com.modcron.node.MemoryLease method com.modcron.node.Attachment attachment(java.lang.String, java.lang.String, byte[])
+com.modcron.node.MemoryLease method long bytes()
+com.modcron.node.MemoryLease method void close()
+com.modcron.node.MemoryLease method void grow(long) throws com.modcron.node.Overloaded
+com.modcron.node.Message interface
+com.modcron.node.Message method com.modcron.node.ErrorRecord error()
+com.modcron.node.Message method com.modcron.node.Hop previous(int)
+com.modcron.node.Message method com.modcron.node.Hop previousByName(java.lang.String)
+com.modcron.node.Message method com.modcron.node.Hop previousByType(java.lang.String)
+com.modcron.node.Message method com.modcron.node.Message withAttachment(java.lang.String, java.lang.String, byte[])
+com.modcron.node.Message method com.modcron.node.Message withPayload(tools.jackson.databind.JsonNode)
+com.modcron.node.Message method com.modcron.node.Message withPriority(int)
+com.modcron.node.Message method com.modcron.node.Message withReplyHandle(com.modcron.node.PendingReply)
+com.modcron.node.Message method com.modcron.node.Message withTags(java.util.Set<java.lang.String>)
+com.modcron.node.Message method com.modcron.node.Message withValueAt(java.lang.String, tools.jackson.databind.JsonNode)
+com.modcron.node.Message method com.modcron.node.Message withoutAttachment(java.lang.String)
+com.modcron.node.Message method default com.modcron.node.Message withAttachment(com.modcron.node.Attachment)
+com.modcron.node.Message method default com.modcron.node.Message withSources(java.util.List<? extends com.modcron.node.Message>)
+com.modcron.node.Message method default java.time.Instant arrivedAt()
+com.modcron.node.Message method default java.util.List<com.modcron.node.MessageRef> sources()
+com.modcron.node.Message method default long arrivalSeq()
+com.modcron.node.Message method int priority()
+com.modcron.node.Message method java.lang.String id()
+com.modcron.node.Message method java.lang.String parentId()
+com.modcron.node.Message method java.lang.String traceId()
+com.modcron.node.Message method java.util.List<com.modcron.node.Hop> history()
+com.modcron.node.Message method java.util.Map<java.lang.String, com.modcron.node.Attachment> attachments()
+com.modcron.node.Message method java.util.Set<java.lang.String> tags()
+com.modcron.node.Message method tools.jackson.databind.JsonNode payload()
+com.modcron.node.Message method tools.jackson.databind.JsonNode valueAt(java.lang.String)
+com.modcron.node.MessageRef method final boolean equals(java.lang.Object)
+com.modcron.node.MessageRef method final int hashCode()
+com.modcron.node.MessageRef method final java.lang.String toString()
+com.modcron.node.MessageRef method java.lang.String id()
+com.modcron.node.MessageRef method java.lang.String traceId()
+com.modcron.node.MessageRef new(java.lang.String, java.lang.String)
+com.modcron.node.MessageRef record(java.lang.String id, java.lang.String traceId)
+com.modcron.node.NeedsSigningIn class extends com.modcron.node.NodeError
+com.modcron.node.NeedsSigningIn method java.lang.String service()
+com.modcron.node.NeedsSigningIn new(java.lang.String, java.lang.String)
+com.modcron.node.Network field static final int MAX_DATAGRAM_BYTES
+com.modcron.node.Network interface
+com.modcron.node.Network method com.modcron.node.TcpConnection connect(java.lang.String, int, com.modcron.node.TcpOptions) throws com.modcron.node.NodeError
+com.modcron.node.Network method default com.modcron.node.SocketPeer peer(java.lang.String) throws com.modcron.node.NodeError
+com.modcron.node.Network method default com.modcron.node.TcpConnection connect(java.lang.String, int, com.modcron.node.TcpOptions, com.modcron.node.TlsTrust) throws com.modcron.node.NodeError
+com.modcron.node.Network method void sendUdp(java.lang.String, int, byte[]) throws com.modcron.node.NodeError
+com.modcron.node.NoConfig method final boolean equals(java.lang.Object)
+com.modcron.node.NoConfig method final int hashCode()
+com.modcron.node.NoConfig method final java.lang.String toString()
+com.modcron.node.NoConfig new()
+com.modcron.node.NoConfig record()
+com.modcron.node.NodeCategories annotation
+com.modcron.node.NodeCategories method com.modcron.node.NodeCategory[] value()
+com.modcron.node.NodeCategory annotation
+com.modcron.node.NodeCategory method java.lang.String id()
+com.modcron.node.NodeCategory method java.lang.String label()
+com.modcron.node.NodeConnections interface
+com.modcron.node.NodeConnections method com.modcron.node.ConnectionLease open(com.modcron.node.ConnectionNeed)
+com.modcron.node.NodeControl interface
+com.modcron.node.NodeControl method void perform(java.lang.String, java.lang.String) throws com.modcron.node.NodeError
+com.modcron.node.NodeError class extends java.lang.Exception
+com.modcron.node.NodeError new(java.lang.String)
+com.modcron.node.NodeError new(java.lang.String, java.lang.Throwable)
+com.modcron.node.NodeHost interface <C extends java.lang.Record>
+com.modcron.node.NodeHost method C config()
+com.modcron.node.NodeHost method com.modcron.node.Context context(com.modcron.node.Context$Level)
+com.modcron.node.NodeHost method com.modcron.node.Logger log()
+com.modcron.node.NodeHost method com.modcron.node.NodeControl control()
+com.modcron.node.NodeHost method com.modcron.node.NodeInfo node()
+com.modcron.node.NodeHost method default <S extends java.lang.Record> S service(java.lang.String, java.lang.Class<S>) throws com.modcron.node.NodeError
+com.modcron.node.NodeHost method default boolean simulating()
+com.modcron.node.NodeHost method default com.modcron.node.Files files()
+com.modcron.node.NodeHost method default com.modcron.node.Message awaitNext()
+com.modcron.node.NodeHost method default com.modcron.node.Message awaitNext(java.time.Duration)
+com.modcron.node.NodeHost method default com.modcron.node.Message take(java.lang.String)
+com.modcron.node.NodeHost method default com.modcron.node.Network network()
+com.modcron.node.NodeHost method default com.modcron.node.NodeConnections connections()
+com.modcron.node.NodeHost method default com.modcron.node.NodeMemory memory()
+com.modcron.node.NodeHost method default com.modcron.node.OwnSecrets ownSecrets() throws com.modcron.node.NodeError
+com.modcron.node.NodeHost method default com.modcron.node.OwnSecrets ownSecrets(java.lang.String) throws com.modcron.node.NodeError
+com.modcron.node.NodeHost method default com.modcron.node.Scripts scripts()
+com.modcron.node.NodeHost method default com.modcron.node.WebSocketSender webSockets()
+com.modcron.node.NodeHost method default java.lang.String accessToken(java.lang.String) throws com.modcron.node.NodeError
+com.modcron.node.NodeHost method default java.net.http.HttpClient$Builder httpClient()
+com.modcron.node.NodeHost method default java.net.http.HttpClient$Builder httpClient(com.modcron.node.TlsTrust) throws com.modcron.node.NodeError
+com.modcron.node.NodeHost method default java.nio.file.Path pluginData() throws com.modcron.node.NodeError
+com.modcron.node.NodeHost method default java.time.ZoneId timeZone()
+com.modcron.node.NodeHost method default java.util.List<com.modcron.node.Message> take(java.util.Collection<java.lang.String>)
+com.modcron.node.NodeHost method default java.util.List<com.modcron.node.WaitingMessage> inbox()
+com.modcron.node.NodeHost method default java.util.Optional<com.modcron.node.GeoPoint> location()
+com.modcron.node.NodeHost method default javax.net.ssl.SSLSocketFactory tlsSocketFactory(com.modcron.node.TlsTrust) throws com.modcron.node.NodeError
+com.modcron.node.NodeHost method default void sleep(java.time.Duration)
+com.modcron.node.NodeHost method java.lang.String secret(java.lang.String)
+com.modcron.node.NodeHost method java.lang.String variable(java.lang.String)
+com.modcron.node.NodeHost method java.time.Instant now()
+com.modcron.node.NodeHost method java.util.List<com.modcron.node.OutputInfo> outputs()
+com.modcron.node.NodeHost method tools.jackson.databind.node.JsonNodeFactory json()
+com.modcron.node.NodeHost method void alarm(java.lang.String)
+com.modcron.node.NodeHost method void clearAlarm()
+com.modcron.node.NodeHost method void reply(com.modcron.node.Message, com.modcron.node.HttpReply) throws com.modcron.node.NodeError
+com.modcron.node.NodeInfo method final boolean equals(java.lang.Object)
+com.modcron.node.NodeInfo method final int hashCode()
+com.modcron.node.NodeInfo method final java.lang.String toString()
+com.modcron.node.NodeInfo method java.lang.String flowId()
+com.modcron.node.NodeInfo method java.lang.String flowName()
+com.modcron.node.NodeInfo method java.lang.String id()
+com.modcron.node.NodeInfo method java.lang.String name()
+com.modcron.node.NodeInfo method java.lang.String namespaceId()
+com.modcron.node.NodeInfo method java.lang.String namespaceName()
+com.modcron.node.NodeInfo method java.lang.String typeId()
+com.modcron.node.NodeInfo new(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String)
+com.modcron.node.NodeInfo record(java.lang.String id, java.lang.String name, java.lang.String typeId, java.lang.String flowId, java.lang.String flowName, java.lang.String namespaceId, java.lang.String namespaceName)
+com.modcron.node.NodeMemory field static final com.modcron.node.NodeMemory UNCOUNTED
+com.modcron.node.NodeMemory interface
+com.modcron.node.NodeMemory method com.modcron.node.MemoryLease reserve(long) throws com.modcron.node.Overloaded
+com.modcron.node.NodeMemory method com.modcron.node.MemoryLease reserve(long, java.time.Duration) throws com.modcron.node.Overloaded
+com.modcron.node.NodeMemory method default long share()
+com.modcron.node.NodeStatus enum
+com.modcron.node.NodeStatus field static final com.modcron.node.NodeStatus DISABLED
+com.modcron.node.NodeStatus field static final com.modcron.node.NodeStatus ENABLED
+com.modcron.node.NodeStatus field static final com.modcron.node.NodeStatus HARD_FAILED
+com.modcron.node.NodeStatus field static final com.modcron.node.NodeStatus PAUSED
+com.modcron.node.NodeStatus field static final com.modcron.node.NodeStatus SOFT_FAILED
+com.modcron.node.NodeStatus method static com.modcron.node.NodeStatus valueOf(java.lang.String)
+com.modcron.node.NodeStatus method static com.modcron.node.NodeStatus[] values()
+com.modcron.node.NodeType annotation
+com.modcron.node.NodeType method boolean actsOnNodes() default false
+com.modcron.node.NodeType method boolean oneWorker() default false
+com.modcron.node.NodeType method boolean replyConnector() default false
+com.modcron.node.NodeType method boolean simulateSafe() default false
+com.modcron.node.NodeType method boolean takesOutsideInput() default false
+com.modcron.node.NodeType method int streamIdleSeconds() default 0
+com.modcron.node.NodeType method java.lang.String category() default "general"
+com.modcron.node.NodeType method java.lang.String description() default ""
+com.modcron.node.NodeType method java.lang.String icon() default ""
+com.modcron.node.NodeType method java.lang.String id()
+com.modcron.node.NodeType method java.lang.String name()
+com.modcron.node.NodeType method java.lang.String outputsNote() default ""
+com.modcron.node.NodeType method java.lang.String shortName() default ""
+com.modcron.node.NodeType method java.lang.String[] outputs() default {"out"}
+com.modcron.node.NodeType method java.lang.String[] streamInputs() default {}
+com.modcron.node.NodeType method java.lang.String[] streamOutputs() default {}
+com.modcron.node.NotWhenSimulating class extends com.modcron.node.NodeError
+com.modcron.node.NotWhenSimulating new(java.lang.String)
+com.modcron.node.OAuth annotation
+com.modcron.node.OAuth method boolean pkce() default true
+com.modcron.node.OAuth method java.lang.String authorizationUrl()
+com.modcron.node.OAuth method java.lang.String clientIdField() default "clientId"
+com.modcron.node.OAuth method java.lang.String clientSecretField() default "clientSecret"
+com.modcron.node.OAuth method java.lang.String scopesField() default ""
+com.modcron.node.OAuth method java.lang.String tokenUrl()
+com.modcron.node.OAuth method java.lang.String[] scopes() default {}
+com.modcron.node.OutputInfo method boolean wired()
+com.modcron.node.OutputInfo method final boolean equals(java.lang.Object)
+com.modcron.node.OutputInfo method final int hashCode()
+com.modcron.node.OutputInfo method final java.lang.String toString()
+com.modcron.node.OutputInfo method java.lang.String name()
+com.modcron.node.OutputInfo method java.util.List<com.modcron.node.TargetInfo> targets()
+com.modcron.node.OutputInfo new(java.lang.String, boolean, java.util.List<com.modcron.node.TargetInfo>)
+com.modcron.node.OutputInfo record(java.lang.String name, boolean wired, java.util.List<com.modcron.node.TargetInfo> targets)
+com.modcron.node.Outputs final class
+com.modcron.node.Outputs method boolean isAllOrNothing()
+com.modcron.node.Outputs method boolean isError()
+com.modcron.node.Outputs method com.modcron.node.Message errorMessage()
+com.modcron.node.Outputs method com.modcron.node.Outputs allOrNothing()
+com.modcron.node.Outputs method com.modcron.node.Outputs and(java.lang.String, com.modcron.node.Message)
+com.modcron.node.Outputs method com.modcron.node.Outputs andError(com.modcron.node.Message, java.lang.String)
+com.modcron.node.Outputs method com.modcron.node.Outputs andNotYet(com.modcron.node.Message, java.time.Duration)
+com.modcron.node.Outputs method com.modcron.node.Outputs andStream(java.lang.String, com.modcron.node.Message, com.modcron.node.StreamInfo, com.modcron.node.StreamWriter)
+com.modcron.node.Outputs method java.lang.String errorWhat()
+com.modcron.node.Outputs method java.util.List<com.modcron.node.Outputs$Emission> emissions()
+com.modcron.node.Outputs method java.util.List<com.modcron.node.Outputs$Failure> failures()
+com.modcron.node.Outputs method java.util.List<com.modcron.node.Outputs$NotYet> notYet()
+com.modcron.node.Outputs method java.util.List<com.modcron.node.Outputs$Opening> streams()
+com.modcron.node.Outputs method static com.modcron.node.Outputs error(com.modcron.node.Message, java.lang.String)
+com.modcron.node.Outputs method static com.modcron.node.Outputs none()
+com.modcron.node.Outputs method static com.modcron.node.Outputs notYet(com.modcron.node.Message, java.time.Duration)
+com.modcron.node.Outputs method static com.modcron.node.Outputs to(java.lang.String, com.modcron.node.Message)
+com.modcron.node.Outputs method static com.modcron.node.Outputs toAll(java.lang.String, java.util.List<? extends com.modcron.node.Message>)
+com.modcron.node.Outputs$Emission method com.modcron.node.Message message()
+com.modcron.node.Outputs$Emission method final boolean equals(java.lang.Object)
+com.modcron.node.Outputs$Emission method final int hashCode()
+com.modcron.node.Outputs$Emission method final java.lang.String toString()
+com.modcron.node.Outputs$Emission method java.lang.String output()
+com.modcron.node.Outputs$Emission new(java.lang.String, com.modcron.node.Message)
+com.modcron.node.Outputs$Emission record(java.lang.String output, com.modcron.node.Message message)
+com.modcron.node.Outputs$Failure method com.modcron.node.Message message()
+com.modcron.node.Outputs$Failure method final boolean equals(java.lang.Object)
+com.modcron.node.Outputs$Failure method final int hashCode()
+com.modcron.node.Outputs$Failure method final java.lang.String toString()
+com.modcron.node.Outputs$Failure method java.lang.String what()
+com.modcron.node.Outputs$Failure new(com.modcron.node.Message, java.lang.String)
+com.modcron.node.Outputs$Failure record(com.modcron.node.Message message, java.lang.String what)
+com.modcron.node.Outputs$NotYet method com.modcron.node.Message message()
+com.modcron.node.Outputs$NotYet method final boolean equals(java.lang.Object)
+com.modcron.node.Outputs$NotYet method final int hashCode()
+com.modcron.node.Outputs$NotYet method final java.lang.String toString()
+com.modcron.node.Outputs$NotYet method java.time.Duration recallAfter()
+com.modcron.node.Outputs$NotYet new(com.modcron.node.Message, java.time.Duration)
+com.modcron.node.Outputs$NotYet record(com.modcron.node.Message message, java.time.Duration recallAfter)
+com.modcron.node.Outputs$Opening method com.modcron.node.Message origin()
+com.modcron.node.Outputs$Opening method com.modcron.node.StreamInfo info()
+com.modcron.node.Outputs$Opening method com.modcron.node.StreamWriter writer()
+com.modcron.node.Outputs$Opening method final boolean equals(java.lang.Object)
+com.modcron.node.Outputs$Opening method final int hashCode()
+com.modcron.node.Outputs$Opening method final java.lang.String toString()
+com.modcron.node.Outputs$Opening method java.lang.String output()
+com.modcron.node.Outputs$Opening new(java.lang.String, com.modcron.node.Message, com.modcron.node.StreamInfo, com.modcron.node.StreamWriter)
+com.modcron.node.Outputs$Opening record(java.lang.String output, com.modcron.node.Message origin, com.modcron.node.StreamInfo info, com.modcron.node.StreamWriter writer)
+com.modcron.node.Overloaded class extends com.modcron.node.TriggerDisabled
+com.modcron.node.Overloaded new(java.lang.String)
+com.modcron.node.OwnSecrets interface
+com.modcron.node.OwnSecrets method boolean delete(java.lang.String) throws com.modcron.node.NodeError
+com.modcron.node.OwnSecrets method java.util.List<java.lang.String> names()
+com.modcron.node.OwnSecrets method java.util.Optional<java.lang.String> get(java.lang.String)
+com.modcron.node.OwnSecrets method void put(java.lang.String, java.lang.String) throws com.modcron.node.NodeError
+com.modcron.node.Param field static final java.util.List<java.lang.String> TYPES
+com.modcron.node.Param method boolean required()
+com.modcron.node.Param method final boolean equals(java.lang.Object)
+com.modcron.node.Param method final int hashCode()
+com.modcron.node.Param method final java.lang.String toString()
+com.modcron.node.Param method java.lang.String description()
+com.modcron.node.Param method java.lang.String name()
+com.modcron.node.Param method java.lang.String type()
+com.modcron.node.Param method java.util.List<java.lang.String> enumValues()
+com.modcron.node.Param method tools.jackson.databind.JsonNode defaultValue()
+com.modcron.node.Param new(java.lang.String, java.lang.String, boolean, java.lang.String, tools.jackson.databind.JsonNode, java.util.List<java.lang.String>)
+com.modcron.node.Param record(java.lang.String name, java.lang.String type, boolean required, java.lang.String description, tools.jackson.databind.JsonNode defaultValue, java.util.List<java.lang.String> enumValues)
+com.modcron.node.Path field static final java.util.Set<java.lang.String> ROOTS
+com.modcron.node.Path final class
+com.modcron.node.Path method boolean equals(java.lang.Object)
+com.modcron.node.Path method com.modcron.node.Message write(com.modcron.node.Message, tools.jackson.databind.JsonNode)
+com.modcron.node.Path method int hashCode()
+com.modcron.node.Path method java.lang.String root()
+com.modcron.node.Path method java.lang.String toString()
+com.modcron.node.Path method java.util.List<com.modcron.node.Path$Segment> segments()
+com.modcron.node.Path method static boolean isValid(java.lang.String)
+com.modcron.node.Path method static com.modcron.node.Path parse(java.lang.String)
+com.modcron.node.Path method static java.lang.String render(java.lang.String, com.modcron.node.Message)
+com.modcron.node.Path method static java.lang.String renderUrl(java.lang.String, com.modcron.node.Message)
+com.modcron.node.Path method static java.lang.String renderUrlPath(java.lang.String, com.modcron.node.Message)
+com.modcron.node.Path method static java.util.List<java.lang.String> checkUrlPathTemplate(java.lang.String)
+com.modcron.node.Path method static java.util.List<java.lang.String> checkUrlTemplate(java.lang.String)
+com.modcron.node.Path method static java.util.List<java.lang.String> templatePaths(java.lang.String)
+com.modcron.node.Path method static tools.jackson.databind.JsonNode navigate(tools.jackson.databind.JsonNode, java.util.List<com.modcron.node.Path$Segment>)
+com.modcron.node.Path method static tools.jackson.databind.JsonNode writeInto(tools.jackson.databind.JsonNode, java.util.List<com.modcron.node.Path$Segment>, tools.jackson.databind.JsonNode)
+com.modcron.node.Path method tools.jackson.databind.JsonNode read(com.modcron.node.Message)
+com.modcron.node.Path$HistoryByName method final boolean equals(java.lang.Object)
+com.modcron.node.Path$HistoryByName method final int hashCode()
+com.modcron.node.Path$HistoryByName method final java.lang.String toString()
+com.modcron.node.Path$HistoryByName method java.lang.String nodeName()
+com.modcron.node.Path$HistoryByName new(java.lang.String)
+com.modcron.node.Path$HistoryByName record(java.lang.String nodeName) implements com.modcron.node.Path$Segment
+com.modcron.node.Path$HistoryByType method final boolean equals(java.lang.Object)
+com.modcron.node.Path$HistoryByType method final int hashCode()
+com.modcron.node.Path$HistoryByType method final java.lang.String toString()
+com.modcron.node.Path$HistoryByType method java.lang.String nodeTypeId()
+com.modcron.node.Path$HistoryByType new(java.lang.String)
+com.modcron.node.Path$HistoryByType record(java.lang.String nodeTypeId) implements com.modcron.node.Path$Segment
+com.modcron.node.Path$Index method final boolean equals(java.lang.Object)
+com.modcron.node.Path$Index method final int hashCode()
+com.modcron.node.Path$Index method final java.lang.String toString()
+com.modcron.node.Path$Index method int index()
+com.modcron.node.Path$Index new(int)
+com.modcron.node.Path$Index record(int index) implements com.modcron.node.Path$Segment
+com.modcron.node.Path$Name method final boolean equals(java.lang.Object)
+com.modcron.node.Path$Name method final int hashCode()
+com.modcron.node.Path$Name method final java.lang.String toString()
+com.modcron.node.Path$Name method java.lang.String name()
+com.modcron.node.Path$Name new(java.lang.String)
+com.modcron.node.Path$Name record(java.lang.String name) implements com.modcron.node.Path$Segment
+com.modcron.node.Path$Segment sealed interface permits com.modcron.node.Path$HistoryByName,com.modcron.node.Path$HistoryByType,com.modcron.node.Path$Index,com.modcron.node.Path$Name
+com.modcron.node.PayloadNotKept final class extends java.lang.RuntimeException
+com.modcron.node.PayloadNotKept method com.modcron.node.Hop hop()
+com.modcron.node.PayloadNotKept new(com.modcron.node.Hop)
+com.modcron.node.PayloadNotKept new(com.modcron.node.Hop, java.lang.String)
+com.modcron.node.PendingReply interface
+com.modcron.node.PendingReply method boolean isOpen()
+com.modcron.node.PendingReply method boolean send(com.modcron.node.HttpReply)
+com.modcron.node.Problem method com.modcron.node.Severity severity()
+com.modcron.node.Problem method final boolean equals(java.lang.Object)
+com.modcron.node.Problem method final int hashCode()
+com.modcron.node.Problem method final java.lang.String toString()
+com.modcron.node.Problem method java.lang.Integer column()
+com.modcron.node.Problem method java.lang.Integer line()
+com.modcron.node.Problem method java.lang.String field()
+com.modcron.node.Problem method java.lang.String message()
+com.modcron.node.Problem method static com.modcron.node.Problem error(java.lang.String, int, int, java.lang.String)
+com.modcron.node.Problem method static com.modcron.node.Problem error(java.lang.String, java.lang.String)
+com.modcron.node.Problem method static com.modcron.node.Problem warning(java.lang.String, java.lang.String)
+com.modcron.node.Problem new(com.modcron.node.Severity, java.lang.String, java.lang.String)
+com.modcron.node.Problem new(com.modcron.node.Severity, java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer)
+com.modcron.node.Problem record(com.modcron.node.Severity severity, java.lang.String field, java.lang.String message, java.lang.Integer line, java.lang.Integer column)
+com.modcron.node.ProcessNode interface <C extends java.lang.Record>
+com.modcron.node.ProcessNode method com.modcron.node.Outputs onMessage(com.modcron.node.Message, com.modcron.node.NodeHost<C>) throws java.lang.Exception
+com.modcron.node.ProcessNode method default boolean skipsTlsChecks(C, com.modcron.node.ServiceView)
+com.modcron.node.ProcessNode method default java.util.List<com.modcron.node.Choice> options(java.lang.String, C, com.modcron.node.FormView) throws com.modcron.node.NodeError
+com.modcron.node.ProcessNode method default java.util.List<com.modcron.node.ConnectionNeed> connections(C, com.modcron.node.ServiceView)
+com.modcron.node.ProcessNode method default java.util.List<com.modcron.node.Param> params(java.lang.String, C, com.modcron.node.FormView) throws com.modcron.node.NodeError
+com.modcron.node.ProcessNode method default java.util.List<com.modcron.node.Problem> validate(C, com.modcron.node.DraftView)
+com.modcron.node.ProcessNode method default java.util.List<java.lang.String> outputs(C)
+com.modcron.node.ProcessNode method default void start(com.modcron.node.NodeHost<C>) throws java.lang.Exception
+com.modcron.node.ProcessNode method default void stop(com.modcron.node.NodeHost<C>)
+com.modcron.node.Registration interface implements java.lang.AutoCloseable
+com.modcron.node.Registration method void close()
+com.modcron.node.ScheduleSource interface
+com.modcron.node.ScheduleSource method com.modcron.node.Registration cron(java.lang.String, java.time.ZoneId, java.util.function.Consumer<com.modcron.node.ScheduledRun>)
+com.modcron.node.ScheduleSource method com.modcron.node.Registration every(java.time.Duration, java.util.function.Consumer<com.modcron.node.ScheduledRun>)
+com.modcron.node.ScheduleSource method default com.modcron.node.Registration cron(java.lang.String, java.time.ZoneId, java.time.Instant, boolean, java.util.function.Consumer<com.modcron.node.ScheduledRun>)
+com.modcron.node.ScheduleSource method default com.modcron.node.Registration every(java.time.Duration, java.time.Instant, java.util.function.Consumer<com.modcron.node.ScheduledRun>)
+com.modcron.node.ScheduledRun method final boolean equals(java.lang.Object)
+com.modcron.node.ScheduledRun method final int hashCode()
+com.modcron.node.ScheduledRun method final java.lang.String toString()
+com.modcron.node.ScheduledRun method java.time.Instant scheduledAt()
+com.modcron.node.ScheduledRun method java.time.Instant startedAt()
+com.modcron.node.ScheduledRun new(java.time.Instant, java.time.Instant)
+com.modcron.node.ScheduledRun record(java.time.Instant scheduledAt, java.time.Instant startedAt)
+com.modcron.node.ScriptResult method boolean timedOut()
+com.modcron.node.ScriptResult method boolean truncated()
+com.modcron.node.ScriptResult method byte[] stderr()
+com.modcron.node.ScriptResult method byte[] stdout()
+com.modcron.node.ScriptResult method final boolean equals(java.lang.Object)
+com.modcron.node.ScriptResult method final int hashCode()
+com.modcron.node.ScriptResult method final java.lang.String toString()
+com.modcron.node.ScriptResult method int exitCode()
+com.modcron.node.ScriptResult method java.lang.String errorText()
+com.modcron.node.ScriptResult method java.lang.String text()
+com.modcron.node.ScriptResult method java.time.Duration took()
+com.modcron.node.ScriptResult new(int, byte[], byte[], boolean, boolean, java.time.Duration)
+com.modcron.node.ScriptResult record(int exitCode, byte[] stdout, byte[] stderr, boolean truncated, boolean timedOut, java.time.Duration took)
+com.modcron.node.ScriptRun method byte[] stdin()
+com.modcron.node.ScriptRun method com.modcron.node.ScriptRun args(java.util.List<java.lang.String>)
+com.modcron.node.ScriptRun method com.modcron.node.ScriptRun env(java.util.Map<java.lang.String, java.lang.String>)
+com.modcron.node.ScriptRun method com.modcron.node.ScriptRun outputMax(long)
+com.modcron.node.ScriptRun method com.modcron.node.ScriptRun stdin(byte[])
+com.modcron.node.ScriptRun method com.modcron.node.ScriptRun timeLimit(java.time.Duration)
+com.modcron.node.ScriptRun method final boolean equals(java.lang.Object)
+com.modcron.node.ScriptRun method final int hashCode()
+com.modcron.node.ScriptRun method final java.lang.String toString()
+com.modcron.node.ScriptRun method java.lang.String folder()
+com.modcron.node.ScriptRun method java.lang.String name()
+com.modcron.node.ScriptRun method java.time.Duration timeLimit()
+com.modcron.node.ScriptRun method java.util.List<java.lang.String> args()
+com.modcron.node.ScriptRun method java.util.Map<java.lang.String, java.lang.String> env()
+com.modcron.node.ScriptRun method long outputMax()
+com.modcron.node.ScriptRun method static com.modcron.node.ScriptRun of(java.lang.String, java.lang.String)
+com.modcron.node.ScriptRun new(java.lang.String, java.lang.String, java.util.List<java.lang.String>, byte[], java.util.Map<java.lang.String, java.lang.String>, java.time.Duration, long)
+com.modcron.node.ScriptRun record(java.lang.String folder, java.lang.String name, java.util.List<java.lang.String> args, byte[] stdin, java.util.Map<java.lang.String, java.lang.String> env, java.time.Duration timeLimit, long outputMax)
+com.modcron.node.Scripts field static final com.modcron.node.Scripts NONE
+com.modcron.node.Scripts interface
+com.modcron.node.Scripts method com.modcron.node.ScriptResult run(com.modcron.node.ScriptRun) throws com.modcron.node.NodeError
+com.modcron.node.Scripts method java.util.List<java.lang.String> list(java.lang.String) throws com.modcron.node.NodeError
+com.modcron.node.ServiceType annotation
+com.modcron.node.ServiceType method java.lang.String description() default ""
+com.modcron.node.ServiceType method java.lang.String icon() default ""
+com.modcron.node.ServiceType method java.lang.String id()
+com.modcron.node.ServiceType method java.lang.String name()
+com.modcron.node.ServiceView field static final com.modcron.node.ServiceView NONE
+com.modcron.node.ServiceView interface
+com.modcron.node.ServiceView method <S extends java.lang.Record> S service(java.lang.String, java.lang.Class<S>)
+com.modcron.node.Severity enum
+com.modcron.node.Severity field static final com.modcron.node.Severity ERROR
+com.modcron.node.Severity field static final com.modcron.node.Severity WARNING
+com.modcron.node.Severity method static com.modcron.node.Severity valueOf(java.lang.String)
+com.modcron.node.Severity method static com.modcron.node.Severity[] values()
+com.modcron.node.SocketHandler interface
+com.modcron.node.SocketHandler method default void closed(com.modcron.node.SocketPeer)
+com.modcron.node.SocketHandler method default void opened(com.modcron.node.SocketPeer)
+com.modcron.node.SocketHandler method void received(com.modcron.node.SocketPeer, byte[])
+com.modcron.node.SocketOptions field static final com.modcron.node.SocketOptions DEFAULTS
+com.modcron.node.SocketOptions method com.modcron.node.SocketOptions withIdleClose(java.time.Duration)
+com.modcron.node.SocketOptions method com.modcron.node.SocketOptions withMaxConnections(int)
+com.modcron.node.SocketOptions method com.modcron.node.SocketOptions withMaxFrameBytes(int)
+com.modcron.node.SocketOptions method final boolean equals(java.lang.Object)
+com.modcron.node.SocketOptions method final int hashCode()
+com.modcron.node.SocketOptions method final java.lang.String toString()
+com.modcron.node.SocketOptions method int maxConnections()
+com.modcron.node.SocketOptions method int maxFrameBytes()
+com.modcron.node.SocketOptions method java.time.Duration idleClose()
+com.modcron.node.SocketOptions new(int, java.time.Duration, int)
+com.modcron.node.SocketOptions record(int maxFrameBytes, java.time.Duration idleClose, int maxConnections)
+com.modcron.node.SocketPeer interface
+com.modcron.node.SocketPeer method boolean tcp()
+com.modcron.node.SocketPeer method default void close()
+com.modcron.node.SocketPeer method int port()
+com.modcron.node.SocketPeer method java.lang.String address()
+com.modcron.node.SocketPeer method java.lang.String id()
+com.modcron.node.SocketPeer method void send(byte[]) throws com.modcron.node.NodeError
+com.modcron.node.SocketSource interface
+com.modcron.node.SocketSource method com.modcron.node.Registration listen(java.lang.String, com.modcron.node.Framing, com.modcron.node.SocketHandler) throws com.modcron.node.NodeError
+com.modcron.node.SocketSource method default com.modcron.node.Registration accept(java.lang.String, com.modcron.node.SocketOptions, com.modcron.node.ConnectionHandler) throws com.modcron.node.NodeError
+com.modcron.node.SocketSource method default com.modcron.node.Registration listen(java.lang.String, com.modcron.node.Framing, com.modcron.node.SocketOptions, com.modcron.node.SocketHandler) throws com.modcron.node.NodeError
+com.modcron.node.StreamFailed class extends java.io.IOException
+com.modcron.node.StreamFailed new(java.lang.String)
+com.modcron.node.StreamHost interface <C extends java.lang.Record> implements com.modcron.node.NodeHost<C>
+com.modcron.node.StreamHost method void send(java.lang.String, com.modcron.node.Message) throws com.modcron.node.StreamFailed
+com.modcron.node.StreamIn interface
+com.modcron.node.StreamIn method com.modcron.node.Message origin()
+com.modcron.node.StreamIn method com.modcron.node.StreamInfo info()
+com.modcron.node.StreamIn method java.io.InputStream body()
+com.modcron.node.StreamIn method java.lang.String input()
+com.modcron.node.StreamInfo field static final com.modcron.node.StreamInfo NONE
+com.modcron.node.StreamInfo method final boolean equals(java.lang.Object)
+com.modcron.node.StreamInfo method final int hashCode()
+com.modcron.node.StreamInfo method final java.lang.String toString()
+com.modcron.node.StreamInfo method java.lang.String contentType()
+com.modcron.node.StreamInfo method java.lang.String name()
+com.modcron.node.StreamInfo method long length()
+com.modcron.node.StreamInfo new(java.lang.String, java.lang.String, long)
+com.modcron.node.StreamInfo record(java.lang.String name, java.lang.String contentType, long length)
+com.modcron.node.StreamNode interface <C extends java.lang.Record>
+com.modcron.node.StreamNode method void onStream(com.modcron.node.StreamIn, com.modcron.node.StreamOuts, com.modcron.node.StreamHost<C>) throws java.lang.Exception
+com.modcron.node.StreamOuts interface
+com.modcron.node.StreamOuts method java.io.OutputStream open(java.lang.String, com.modcron.node.StreamInfo)
+com.modcron.node.StreamWriter interface
+com.modcron.node.StreamWriter method void write(java.io.OutputStream) throws java.lang.Exception
+com.modcron.node.TargetInfo method boolean accepting()
+com.modcron.node.TargetInfo method com.modcron.node.NodeStatus status()
+com.modcron.node.TargetInfo method final boolean equals(java.lang.Object)
+com.modcron.node.TargetInfo method final int hashCode()
+com.modcron.node.TargetInfo method final java.lang.String toString()
+com.modcron.node.TargetInfo method java.lang.Integer inboxDepth()
+com.modcron.node.TargetInfo method java.lang.String nodeId()
+com.modcron.node.TargetInfo new(java.lang.String, com.modcron.node.NodeStatus, java.lang.Integer, boolean)
+com.modcron.node.TargetInfo record(java.lang.String nodeId, com.modcron.node.NodeStatus status, java.lang.Integer inboxDepth, boolean accepting)
+com.modcron.node.TcpConnection interface implements java.lang.AutoCloseable
+com.modcron.node.TcpConnection method boolean isOpen()
+com.modcron.node.TcpConnection method byte[] read() throws com.modcron.node.NodeError
+com.modcron.node.TcpConnection method byte[] request(byte[]) throws com.modcron.node.NodeError
+com.modcron.node.TcpConnection method void close()
+com.modcron.node.TcpConnection method void write(byte[]) throws com.modcron.node.NodeError
+com.modcron.node.TcpOptions field static final com.modcron.node.TcpOptions DEFAULTS
+com.modcron.node.TcpOptions field static final int MAX_FRAME_BYTES
+com.modcron.node.TcpOptions method boolean tls()
+com.modcron.node.TcpOptions method com.modcron.node.Framing framing()
+com.modcron.node.TcpOptions method com.modcron.node.TcpOptions withFraming(com.modcron.node.Framing)
+com.modcron.node.TcpOptions method com.modcron.node.TcpOptions withMaxFrameBytes(int)
+com.modcron.node.TcpOptions method com.modcron.node.TcpOptions withTimeouts(java.time.Duration, java.time.Duration, java.time.Duration)
+com.modcron.node.TcpOptions method com.modcron.node.TcpOptions withTls(boolean)
+com.modcron.node.TcpOptions method final boolean equals(java.lang.Object)
+com.modcron.node.TcpOptions method final int hashCode()
+com.modcron.node.TcpOptions method final java.lang.String toString()
+com.modcron.node.TcpOptions method int maxFrameBytes()
+com.modcron.node.TcpOptions method java.time.Duration connectTimeout()
+com.modcron.node.TcpOptions method java.time.Duration readTimeout()
+com.modcron.node.TcpOptions method java.time.Duration writeTimeout()
+com.modcron.node.TcpOptions new(boolean, java.time.Duration, java.time.Duration, java.time.Duration, com.modcron.node.Framing, int)
+com.modcron.node.TcpOptions record(boolean tls, java.time.Duration connectTimeout, java.time.Duration readTimeout, java.time.Duration writeTimeout, com.modcron.node.Framing framing, int maxFrameBytes)
+com.modcron.node.TlsTrust enum
+com.modcron.node.TlsTrust field static final com.modcron.node.TlsTrust UNVERIFIED
+com.modcron.node.TlsTrust field static final com.modcron.node.TlsTrust VERIFIED
+com.modcron.node.TlsTrust method static com.modcron.node.TlsTrust valueOf(java.lang.String)
+com.modcron.node.TlsTrust method static com.modcron.node.TlsTrust[] values()
+com.modcron.node.TriggerDisabled class extends java.lang.RuntimeException
+com.modcron.node.TriggerDisabled new(java.lang.String)
+com.modcron.node.TriggerHost interface <C extends java.lang.Record> implements com.modcron.node.NodeHost<C>
+com.modcron.node.TriggerHost method com.modcron.node.HttpSource http()
+com.modcron.node.TriggerHost method com.modcron.node.Message newMessage(tools.jackson.databind.JsonNode)
+com.modcron.node.TriggerHost method com.modcron.node.ScheduleSource schedule()
+com.modcron.node.TriggerHost method default com.modcron.node.FileWatchSource fileWatch()
+com.modcron.node.TriggerHost method default com.modcron.node.Files files()
+com.modcron.node.TriggerHost method default com.modcron.node.HttpSource http(java.lang.String)
+com.modcron.node.TriggerHost method default com.modcron.node.Network network()
+com.modcron.node.TriggerHost method default com.modcron.node.NodeMemory memory()
+com.modcron.node.TriggerHost method default com.modcron.node.SocketSource sockets()
+com.modcron.node.TriggerHost method default com.modcron.node.WebSocketSource webSocket()
+com.modcron.node.TriggerHost method default com.modcron.node.WebSocketSource webSocket(java.lang.String)
+com.modcron.node.TriggerHost method default java.nio.file.Path pluginData() throws com.modcron.node.NodeError
+com.modcron.node.TriggerHost method default void emitHeld(java.lang.String, com.modcron.node.Message, java.time.Duration, com.modcron.node.HeldCaller)
+com.modcron.node.TriggerHost method void emit(java.lang.String, com.modcron.node.Message)
+com.modcron.node.TriggerHost method void fail(java.lang.Throwable)
+com.modcron.node.TriggerNode interface <C extends java.lang.Record>
+com.modcron.node.TriggerNode method default boolean skipsTlsChecks(C, com.modcron.node.ServiceView)
+com.modcron.node.TriggerNode method default java.util.List<com.modcron.node.Choice> options(java.lang.String, C, com.modcron.node.FormView) throws com.modcron.node.NodeError
+com.modcron.node.TriggerNode method default java.util.List<com.modcron.node.ConnectionNeed> connections(C, com.modcron.node.ServiceView)
+com.modcron.node.TriggerNode method default java.util.List<com.modcron.node.Param> params(java.lang.String, C, com.modcron.node.FormView) throws com.modcron.node.NodeError
+com.modcron.node.TriggerNode method default java.util.List<com.modcron.node.Problem> validate(C, com.modcron.node.DraftView)
+com.modcron.node.TriggerNode method default java.util.List<java.lang.String> outputs(C)
+com.modcron.node.TriggerNode method default void stop(com.modcron.node.TriggerHost<C>)
+com.modcron.node.TriggerNode method void start(com.modcron.node.TriggerHost<C>) throws java.lang.Exception
+com.modcron.node.Triggerable interface <C extends java.lang.Record>
+com.modcron.node.Triggerable method default void trigger(com.modcron.node.TriggerHost<C>, tools.jackson.databind.JsonNode) throws java.lang.Exception
+com.modcron.node.WaitCancelled final class extends java.lang.Error
+com.modcron.node.WaitCancelled new(java.lang.String)
+com.modcron.node.WaitingMessage method boolean notYet()
+com.modcron.node.WaitingMessage method final boolean equals(java.lang.Object)
+com.modcron.node.WaitingMessage method final int hashCode()
+com.modcron.node.WaitingMessage method final java.lang.String toString()
+com.modcron.node.WaitingMessage method int priority()
+com.modcron.node.WaitingMessage method java.lang.String id()
+com.modcron.node.WaitingMessage method java.lang.String traceId()
+com.modcron.node.WaitingMessage method java.time.Instant arrivedAt()
+com.modcron.node.WaitingMessage method java.util.Set<java.lang.String> tags()
+com.modcron.node.WaitingMessage method long arrivalSeq()
+com.modcron.node.WaitingMessage method tools.jackson.databind.JsonNode payload()
+com.modcron.node.WaitingMessage new(java.lang.String, java.lang.String, java.time.Instant, long, int, java.util.Set<java.lang.String>, tools.jackson.databind.JsonNode, boolean)
+com.modcron.node.WaitingMessage record(java.lang.String id, java.lang.String traceId, java.time.Instant arrivedAt, long arrivalSeq, int priority, java.util.Set<java.lang.String> tags, tools.jackson.databind.JsonNode payload, boolean notYet)
+com.modcron.node.WatchOptions field static final com.modcron.node.WatchOptions DEFAULTS
+com.modcron.node.WatchOptions method boolean recursive()
+com.modcron.node.WatchOptions method final boolean equals(java.lang.Object)
+com.modcron.node.WatchOptions method final int hashCode()
+com.modcron.node.WatchOptions method final java.lang.String toString()
+com.modcron.node.WatchOptions method java.time.Duration pollEvery()
+com.modcron.node.WatchOptions method java.time.Duration settle()
+com.modcron.node.WatchOptions new(boolean, java.time.Duration, java.time.Duration)
+com.modcron.node.WatchOptions record(boolean recursive, java.time.Duration settle, java.time.Duration pollEvery)
+com.modcron.node.WebSocketConnection interface
+com.modcron.node.WebSocketConnection method boolean isOpen()
+com.modcron.node.WebSocketConnection method boolean send(byte[])
+com.modcron.node.WebSocketConnection method boolean send(java.lang.String)
+com.modcron.node.WebSocketConnection method default void close(int, java.lang.String)
+com.modcron.node.WebSocketConnection method java.lang.String id()
+com.modcron.node.WebSocketConnection method java.lang.String path()
+com.modcron.node.WebSocketConnection method java.util.Map<java.lang.String, java.lang.String> query()
+com.modcron.node.WebSocketConnection method java.util.Map<java.lang.String, java.util.List<java.lang.String>> headers()
+com.modcron.node.WebSocketConnection method static java.lang.String closeReason(int, java.lang.String)
+com.modcron.node.WebSocketConnection method void close()
+com.modcron.node.WebSocketHandler field static final int REFUSED_BY_SERVER
+com.modcron.node.WebSocketHandler interface
+com.modcron.node.WebSocketHandler method default void binary(com.modcron.node.WebSocketConnection, byte[])
+com.modcron.node.WebSocketHandler method default void closed(com.modcron.node.WebSocketConnection, int, java.lang.String)
+com.modcron.node.WebSocketHandler method default void opened(com.modcron.node.WebSocketConnection)
+com.modcron.node.WebSocketHandler method void text(com.modcron.node.WebSocketConnection, java.lang.String)
+com.modcron.node.WebSocketSender interface
+com.modcron.node.WebSocketSender method boolean send(java.lang.String, byte[])
+com.modcron.node.WebSocketSender method boolean send(java.lang.String, java.lang.String)
+com.modcron.node.WebSocketSender method default com.modcron.node.WebSocketSender$Broadcast broadcast(java.lang.String, byte[])
+com.modcron.node.WebSocketSender method default com.modcron.node.WebSocketSender$Broadcast broadcast(java.lang.String, java.lang.String)
+com.modcron.node.WebSocketSender method int sendToAll(java.lang.String, byte[])
+com.modcron.node.WebSocketSender method int sendToAll(java.lang.String, java.lang.String)
+com.modcron.node.WebSocketSender$Broadcast method final boolean equals(java.lang.Object)
+com.modcron.node.WebSocketSender$Broadcast method final int hashCode()
+com.modcron.node.WebSocketSender$Broadcast method final java.lang.String toString()
+com.modcron.node.WebSocketSender$Broadcast method int dropped()
+com.modcron.node.WebSocketSender$Broadcast method int queued()
+com.modcron.node.WebSocketSender$Broadcast new(int, int)
+com.modcron.node.WebSocketSender$Broadcast record(int queued, int dropped)
+com.modcron.node.WebSocketSource interface
+com.modcron.node.WebSocketSource method com.modcron.node.Registration connect(java.net.URI, java.util.Map<java.lang.String, java.lang.String>, com.modcron.node.WebSocketHandler)
+com.modcron.node.WebSocketSource method com.modcron.node.Registration listen(java.lang.String, com.modcron.node.WebSocketHandler)
+com.modcron.node.WebSocketSource method default com.modcron.node.Registration connect(java.net.URI, java.util.Map<java.lang.String, java.lang.String>, com.modcron.node.WebSocketHandler, com.modcron.node.TlsTrust) throws com.modcron.node.NodeError
+com.modcron.node.WriteMode enum
+com.modcron.node.WriteMode field static final com.modcron.node.WriteMode APPEND
+com.modcron.node.WriteMode field static final com.modcron.node.WriteMode CREATE_NEW
+com.modcron.node.WriteMode field static final com.modcron.node.WriteMode REPLACE
+com.modcron.node.WriteMode method static com.modcron.node.WriteMode valueOf(java.lang.String)
+com.modcron.node.WriteMode method static com.modcron.node.WriteMode[] values()
+com.modcron.node.processing.NodeTypeIndexProcessor field static final java.lang.String BUILT_FOR
+com.modcron.node.processing.NodeTypeIndexProcessor field static final java.lang.String INDEX
+com.modcron.node.processing.NodeTypeIndexProcessor final class extends javax.annotation.processing.AbstractProcessor
+com.modcron.node.processing.NodeTypeIndexProcessor method boolean process(java.util.Set<? extends javax.lang.model.element.TypeElement>, javax.annotation.processing.RoundEnvironment)
+com.modcron.node.processing.NodeTypeIndexProcessor method javax.lang.model.SourceVersion getSupportedSourceVersion()
+com.modcron.node.processing.NodeTypeIndexProcessor method static java.nio.charset.Charset charset()
+com.modcron.node.processing.NodeTypeIndexProcessor new()

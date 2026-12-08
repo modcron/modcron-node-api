@@ -1,0 +1,5 @@
+Modcron Node API
+Copyright 2026 Luumo Factory Limited
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+It has no bundled third-party code; it depends on Jackson (tools.jackson.core:jackson-databind, Apache 2.0) at run time.

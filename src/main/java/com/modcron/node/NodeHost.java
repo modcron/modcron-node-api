@@ -1,0 +1,334 @@
+// SPDX-License-Identifier: Apache-2.0
+package com.modcron.node;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+import tools.jackson.databind.node.JsonNodeFactory;
+
+/** The handle a node receives from the engine. */
+public interface NodeHost<C extends Record> {
+  /** The node config. */
+  C config();
+
+  /** Who this node is. */
+  NodeInfo node();
+
+  /**
+   * The engine's clock, the same one that stamps {@code arrivedAt}. Use it for every comparison
+   * with message times and for every deadline.
+   */
+  Instant now();
+
+  /**
+   * The server's time zone: the setting {@code modcron.time-zone} (UTC unless the operator set it),
+   * the zone a Schedule's cron runs in when it names none, shown by the Server API and the UI. A
+   * node that reads a local time with no zone of its own should read it here, and say so. It does
+   * not follow the JVM's default zone, which nothing sets. Default UTC, for a hand-written test
+   * host.
+   */
+  default java.time.ZoneId timeZone() {
+    return java.time.ZoneId.of("UTC");
+  }
+
+  /**
+   * Whether this node is being simulated (since Node API 0.5): run on one message to show what it
+   * would do, with nothing delivered onward. A node may use it to do <b>less</b> (one try, no
+   * waiting, a preview of what it would send); it must never use it to do something a real run
+   * wouldn't, or the preview stops being a preview. False on a running node, true in simulate (and
+   * {@code NodeTester}); {@code NodeHarness.Builder.simulating(true)} sets it in a test. Default
+   * false, for a hand-written test host.
+   */
+  default boolean simulating() {
+    return false;
+  }
+
+  /**
+   * The server's location: the setting {@code modcron.location} (since Node API 0.5), for a node
+   * that needs a place and has none of its own, such as a Schedule following sunrise and sunset.
+   * Empty when the operator has not set one (and on hosts from before 0.5).
+   */
+  default java.util.Optional<GeoPoint> location() {
+    return java.util.Optional.empty();
+  }
+
+  /** The node log. Lines are labelled by the engine. */
+  Logger log();
+
+  /**
+   * Raises this node's alarm: the node is in trouble but still trying, such as a trigger that
+   * cannot reach its service. A node has at most one alarm; while it is raised, this replaces its
+   * text. The text is plain words for the operator, up to 200 characters (longer is cut short), for
+   * example "Has not reached Microsoft Graph since 01:02; still retrying." No secrets, tokens,
+   * payload contents or personal data: the text is shown to operators and written to the event log;
+   * Monitor keys see only that there is an alarm and since when. Not a failure: the node's status
+   * and counts are untouched. The engine ends it when the node stops for any reason (deploy, reset,
+   * disable, crash, shutdown). Ignored while the node is disabled, hard failed or stopping.
+   *
+   * @throws IllegalArgumentException if the text is null or blank
+   */
+  void alarm(String text);
+
+  /** Ends this node's alarm. Does nothing if none is raised. */
+  void clearAlarm();
+
+  /** The context at one level. */
+  Context context(Context.Level level);
+
+  /** A namespace variable, or null. */
+  String variable(String name);
+
+  /** A secret's value (namespace secret, then server secret), or null. */
+  String secret(String name);
+
+  /** A read-only view of this node's outputs and their targets, for Load Balancer style nodes. */
+  List<OutputInfo> outputs();
+
+  /**
+   * Answers the HTTP request this message came from.
+   *
+   * @throws NodeError if the message carries no request, or it was already answered or timed out
+   */
+  void reply(Message message, HttpReply reply) throws NodeError;
+
+  /**
+   * A service's settings, with its secret fields filled in: the namespace's service of that name,
+   * else the server's.
+   *
+   * @throws NodeError if there is no such service, or it is not of that type
+   */
+  default <S extends Record> S service(String name, Class<S> type) throws NodeError {
+    throw new UnsupportedOperationException("This host offers no services");
+  }
+
+  /**
+   * A current access token for a service whose type signs in with {@link OAuth}. The server
+   * refreshes it when needed.
+   *
+   * @throws NodeError if there is no such service, it does not sign in, or it is not signed in
+   */
+  default String accessToken(String serviceName) throws NodeError {
+    throw new UnsupportedOperationException("This host offers no services");
+  }
+
+  /**
+   * Long-lived connections' places in the server's memory (since 0.3): before a node opens a
+   * connection it keeps, such as an MQTT client, it opens the {@link ConnectionNeed} its type
+   * declares in {@code connections(config)}, and closes the lease when the connection ends. The
+   * server's connections share every such place with its WebSockets and live streams.
+   */
+  default NodeConnections connections() {
+    throw new UnsupportedOperationException("This host offers no connection leases");
+  }
+
+  /** Sends to WebSocket connections in this node's namespace. */
+  default WebSocketSender webSockets() {
+    throw new UnsupportedOperationException("This host offers no WebSockets");
+  }
+
+  /**
+   * Acts on other nodes.
+   *
+   * @throws IllegalStateException unless the node type declares {@code actsOnNodes = true}
+   */
+  NodeControl control();
+
+  JsonNodeFactory json();
+
+  /**
+   * Inside {@code onMessage}: waits for this node's next message and takes it from the inbox (most
+   * urgent priority first, then oldest), or returns null once the limit has passed. The handler is
+   * then processing it as well as its input, and returns one {@link Outputs} for every message it
+   * has taken. Time spent waiting does not count towards the time limit per message. A paused node
+   * gets nothing until a release hands it exactly one message.
+   *
+   * @param limit how long to wait at most; zero or less only takes a message already waiting
+   * @throws WaitCancelled if the engine ends the wait (reset, deploy, stop): let it propagate
+   * @throws IllegalStateException outside {@code onMessage} of a processing node
+   */
+  default Message awaitNext(Duration limit) {
+    throw new UnsupportedOperationException("This host cannot wait for messages");
+  }
+
+  /**
+   * Inside {@code onMessage}: the messages waiting in this node's inbox, in the order they would be
+   * handled, including those handed back as "not yet". A cheap read-only view: nothing is copied.
+   *
+   * @throws IllegalStateException outside {@code onMessage} of a processing node
+   */
+  default List<WaitingMessage> inbox() {
+    throw new UnsupportedOperationException("This host has no inbox");
+  }
+
+  /**
+   * Inside {@code onMessage}: takes one particular message from the inbox, whether it is offered or
+   * handed back, even while the node is paused. The handler is then processing it, as with {@link
+   * #awaitNext}.
+   *
+   * @return the message, or null if it is no longer waiting
+   * @throws IllegalStateException outside {@code onMessage} of a processing node
+   */
+  default Message take(String messageId) {
+    throw new UnsupportedOperationException("This host has no inbox");
+  }
+
+  /** As {@link #take(String)} for several: those still waiting, in inbox order. */
+  default List<Message> take(java.util.Collection<String> messageIds) {
+    throw new UnsupportedOperationException("This host has no inbox");
+  }
+
+  /** {@link #awaitNext(Duration)} without a limit. */
+  default Message awaitNext() {
+    throw new UnsupportedOperationException("This host cannot wait for messages");
+  }
+
+  /**
+   * Inside {@code onMessage}: waits for a time. Like {@link #awaitNext}, the time does not count
+   * towards the time limit per message and the engine can end it.
+   *
+   * @throws WaitCancelled if the engine ends the wait (reset, deploy, stop): let it propagate
+   * @throws IllegalStateException outside {@code onMessage} of a processing node
+   */
+  default void sleep(Duration time) {
+    throw new UnsupportedOperationException("This host cannot wait");
+  }
+
+  /** The server's file areas this node's namespace may use; none if the server names none. */
+  /**
+   * The scripts the server's operator put in named folders (since Node API 0.6): see {@link
+   * Scripts}. {@link Scripts#NONE} on a server with no script folders.
+   */
+  default Scripts scripts() {
+    return Scripts.NONE;
+  }
+
+  default Files files() {
+    return Files.NONE;
+  }
+
+  /**
+   * This plugin's own folder for this node's namespace, for data the plugin keeps between messages
+   * and restarts: a SQLite database, a cache, an index. It is made on the first call and the plugin
+   * chooses what goes inside. All nodes of the plugin in the namespace share it; another plugin or
+   * namespace never sees it.
+   *
+   * <p>It stays when a node or flow is removed and when the plugin is uninstalled; it goes when its
+   * namespace is deleted, and moves with it when the namespace's id changes. It is not part of an
+   * export. A plugin keeps its folder across versions when its jar names a {@code
+   * Modcron-Plugin-Id} in its manifest; without one, the jar's file name stands in for the id.
+   *
+   * <p>The server does not meter writes here: keep what you write bounded, and expect the disk to
+   * fill like any other. While the node is being simulated (a test run) this throws {@link
+   * NotWhenSimulating}: a test run changes nothing, and a folder cannot be handed out read-only.
+   *
+   * @return the folder, existing
+   * @throws NotWhenSimulating in a test run
+   * @throws NodeError if this server keeps no plugin data, or the folder cannot be made (the words
+   *     say why)
+   */
+  default java.nio.file.Path pluginData() throws NodeError {
+    throw new NodeError("This server keeps no plugin data.");
+  }
+
+  /**
+   * This node's own secrets (since Node API 0.5): what it made itself and must keep secret, in the
+   * server's encrypted store. Only this node reads them (a clone has its own); they go when the
+   * node is removed or becomes another type. For what every node using a service shares, such as
+   * the service's generated key, use {@link #ownSecrets(String)}.
+   *
+   * @throws NodeError if this server keeps no own secrets
+   */
+  default OwnSecrets ownSecrets() throws NodeError {
+    throw new NodeError("This server keeps no secrets for nodes.");
+  }
+
+  /**
+   * A service's own secrets (since Node API 0.5): what the nodes using it made for it, such as a
+   * generated private key. The service is found as {@link #service} finds it, and must be of a type
+   * from this node's own plugin. A server service's (one shared with the namespaces) can be read by
+   * every node that may use it, and written only inside a control action called with a whole-server
+   * key, so one namespace's flow cannot replace what others rely on. They go when the service is
+   * removed or becomes another type.
+   *
+   * @throws NodeError if there is no such service, it is of another plugin's type, or this server
+   *     keeps no own secrets
+   */
+  default OwnSecrets ownSecrets(String serviceName) throws NodeError {
+    throw new NodeError("This server keeps no secrets for services.");
+  }
+
+  /**
+   * A builder for this node's HTTP client (since Node API 0.4): a fresh JDK {@link
+   * java.net.http.HttpClient.Builder} on every call, already set with the server's outbound proxy
+   * (and its Basic sign-in, sent to the proxy only, never to a site; a proxy asking for Digest,
+   * NTLM or Kerberos is not signed in to), the certificate authorities the server trusts, and a 10
+   * s connect timeout. Set the rest yourself (redirects, executor, a time limit per request), build
+   * it, and shut the client down when the node stops, as with any client.
+   *
+   * <p>A failure at the proxy (it cannot be reached, refuses the host with a 403, or wants a
+   * sign-in this server does not give: 407) is an {@code IOException} in words, never a 407 answer.
+   *
+   * <p>Calling {@code proxy(…)}, {@code authenticator(…)} or {@code sslContext(…)} on it replaces
+   * the server's proxy, its proxy sign-in or the authorities it trusts. A client built with {@code
+   * HttpClient.newBuilder()} instead still goes through the server's proxy and trusts its
+   * authorities, but cannot sign in to a proxy that asks. In a test run (simulate) it is a builder
+   * all the same: building a client sends nothing.
+   *
+   * @throws UnsupportedOperationException on a host from before Node API 0.4
+   */
+  default java.net.http.HttpClient.Builder httpClient() {
+    throw new UnsupportedOperationException("This host gives no HTTP client builder");
+  }
+
+  /**
+   * As {@link #httpClient()}, with or without checking the servers' certificates (since Node API
+   * 0.5). {@link TlsTrust#UNVERIFIED} only for a node whose type says {@code skipsTlsChecks} for
+   * its config; for that client alone, never the server's other calls.
+   *
+   * @throws NodeError in words when this node's type does not say it skips TLS checks
+   */
+  default java.net.http.HttpClient.Builder httpClient(TlsTrust trust) throws NodeError {
+    if (trust == TlsTrust.VERIFIED) return httpClient();
+    throw new UnsupportedOperationException("This host gives no unverified TLS");
+  }
+
+  /**
+   * A socket factory for a library that opens its own TLS sockets (an MQTT client, say), with or
+   * without checking the servers' certificates (since Node API 0.5); {@link TlsTrust#UNVERIFIED}
+   * only for a node whose type says {@code skipsTlsChecks}. With it, also switch off the library's
+   * own host name check, if it has one.
+   *
+   * @throws NodeError in words when this node's type does not say it skips TLS checks
+   */
+  default javax.net.ssl.SSLSocketFactory tlsSocketFactory(TlsTrust trust) throws NodeError {
+    if (trust == TlsTrust.VERIFIED)
+      return (javax.net.ssl.SSLSocketFactory) javax.net.ssl.SSLSocketFactory.getDefault();
+    throw new UnsupportedOperationException("This host gives no unverified TLS");
+  }
+
+  /**
+   * TCP and UDP for this node: connections the engine opens, counts and closes (see {@link
+   * Network}). In a test run every call throws {@link NotWhenSimulating}.
+   */
+  /**
+   * Working memory for something large this node builds while it handles a message: reserve before
+   * building (see {@link NodeMemory}). Without a server, nothing is counted.
+   */
+  default NodeMemory memory() {
+    return NodeMemory.UNCOUNTED;
+  }
+
+  default Network network() {
+    return new Network() {
+      @Override
+      public TcpConnection connect(String host, int port, TcpOptions options) throws NodeError {
+        throw new NodeError("This host cannot use the network.");
+      }
+
+      @Override
+      public void sendUdp(String host, int port, byte[] datagram) throws NodeError {
+        throw new NodeError("This host cannot use the network.");
+      }
+    };
+  }
+}

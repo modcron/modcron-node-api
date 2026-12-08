@@ -1,0 +1,91 @@
+// SPDX-License-Identifier: Apache-2.0
+package com.modcron.node;
+
+import java.time.Instant;
+import java.util.Map;
+import java.util.Set;
+import tools.jackson.databind.JsonNode;
+
+/**
+ * One entry of a message's history: the message as it left one node.
+ *
+ * <p>With the server setting {@code modcron.message.history-payload-bytes}, a message's history
+ * keeps only its newest payloads up to that many bytes: an older entry keeps its line (node,
+ * output, time, tags) and loses its payload ({@link #payloadNotKept()} says so and how large it
+ * was). Reading such a payload ({@link #payload()}) throws {@link PayloadNotKept} in words, never a
+ * silent null; read {@link #payloadNotKept()} first where an old payload is optional. Off by
+ * default.
+ *
+ * @param payloadNotKept null, or why this entry's payload is not kept and how large it was; never
+ *     set unless the server's operator set {@code modcron.message.history-payload-bytes}
+ */
+public record Hop(
+    String nodeId,
+    String nodeName,
+    String nodeTypeId,
+    String output,
+    Instant at,
+    JsonNode payload,
+    Set<String> tags,
+    int priority,
+    Map<String, Attachment> attachments,
+    NotKept payloadNotKept) {
+
+  /**
+   * Why an entry's payload is not kept: {@code reason} "history-limit" (the history keeps its
+   * newest payloads up to the setting), {@code bytes} what it took.
+   */
+  public record NotKept(String reason, long bytes) {}
+
+  public Hop {
+    if (payloadNotKept != null) payload = null;
+  }
+
+  public Hop(
+      String nodeId,
+      String nodeName,
+      String nodeTypeId,
+      String output,
+      Instant at,
+      JsonNode payload,
+      Set<String> tags,
+      int priority,
+      Map<String, Attachment> attachments) {
+    this(nodeId, nodeName, nodeTypeId, output, at, payload, tags, priority, attachments, null);
+  }
+
+  /**
+   * The payload as it left the node.
+   *
+   * @throws PayloadNotKept if the history no longer keeps it ({@link #payloadNotKept()}): only on a
+   *     server whose operator set modcron.message.history-payload-bytes; test {@link
+   *     #payloadNotKept()} first to read an earlier payload without catching anything
+   */
+  @Override
+  public JsonNode payload() {
+    if (payloadNotKept != null) throw new PayloadNotKept(this);
+    return payload;
+  }
+
+  /**
+   * The payload, or null when it is not kept: for code that reads an old payload if it is there.
+   */
+  public JsonNode payloadIfKept() {
+    return payload;
+  }
+
+  /** This entry without its payload, said in {@link #payloadNotKept()}. */
+  public Hop withoutPayload(String reason, long bytes) {
+    return new Hop(
+        nodeId,
+        nodeName,
+        nodeTypeId,
+        output,
+        at,
+        null,
+        tags,
+        priority,
+        attachments,
+        new NotKept(reason, bytes));
+  }
+}

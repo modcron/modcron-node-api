@@ -1,0 +1,263 @@
+// SPDX-License-Identifier: Apache-2.0
+package com.modcron.node;
+
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
+
+/** What a processing node returns: messages, each for one named output. Immutable. */
+public final class Outputs {
+
+  /** One message for one output. */
+  public record Emission(String output, Message message) {
+    public Emission {
+      Objects.requireNonNull(output, "output");
+      Objects.requireNonNull(message, "message");
+    }
+  }
+
+  /** One message the handler is processing, for the error output, with what went wrong. */
+  public record Failure(Message message, String what) {
+    public Failure {
+      Objects.requireNonNull(message, "message");
+      what = what == null ? "" : what;
+    }
+  }
+
+  /**
+   * One message the handler is processing, handed back: it returns to its place in the inbox and is
+   * not offered again until {@code recallAfter} has passed. Something new arriving does not recall
+   * it: the new message is offered, and that handler call sees it in {@link NodeHost#inbox()} and
+   * can {@link NodeHost#take(String) take} it. With {@code recallAfter} null it is offered again
+   * only to a new instance (reset, a deploy that changes the node, a restart); until then only a
+   * later handler call can take it.
+   */
+  public record NotYet(Message message, Duration recallAfter) {
+    public NotYet {
+      Objects.requireNonNull(message, "message");
+      if (recallAfter != null && (recallAfter.isZero() || recallAfter.isNegative())) {
+        throw new IllegalArgumentException("recallAfter must be above zero, or null");
+      }
+    }
+  }
+
+  /**
+   * A stream this result opens on one of the node's stream outputs (see {@link #andStream}).
+   *
+   * @param origin the message the stream starts from and carries: its {@code ended} messages
+   *     descend from it, as its errors do
+   */
+  public record Opening(String output, Message origin, StreamInfo info, StreamWriter writer) {
+    public Opening {
+      Objects.requireNonNull(output, "output");
+      Objects.requireNonNull(origin, "origin");
+      Objects.requireNonNull(writer, "writer");
+      info = info == null ? StreamInfo.NONE : info;
+    }
+  }
+
+  private static final Outputs NONE =
+      new Outputs(List.of(), List.of(), List.of(), null, null, false, List.of());
+
+  private final List<Emission> emissions;
+  private final List<Failure> failures;
+  private final List<NotYet> notYet;
+  private final Message errorMessage;
+  private final String errorWhat;
+  private final boolean allOrNothing;
+  private final List<Opening> streams;
+
+  private Outputs(
+      List<Emission> emissions,
+      List<Failure> failures,
+      List<NotYet> notYet,
+      Message errorMessage,
+      String errorWhat,
+      boolean allOrNothing,
+      List<Opening> streams) {
+    this.allOrNothing = allOrNothing;
+    this.streams = streams;
+    this.emissions = emissions;
+    this.failures = failures;
+    this.notYet = notYet;
+    this.errorMessage = errorMessage;
+    this.errorWhat = errorWhat;
+  }
+
+  /** Nothing goes onward. */
+  public static Outputs none() {
+    return NONE;
+  }
+
+  /** One message to one output. */
+  public static Outputs to(String output, Message message) {
+    return NONE.and(output, message);
+  }
+
+  /** Several messages to one output, in that order. */
+  public static Outputs toAll(String output, List<? extends Message> messages) {
+    Objects.requireNonNull(output, "output");
+    List<Emission> list = new ArrayList<>(messages.size());
+    for (Message m : messages) {
+      list.add(new Emission(output, m));
+    }
+    return new Outputs(
+        Collections.unmodifiableList(list), List.of(), List.of(), null, null, false, List.of());
+  }
+
+  /**
+   * Hands a message it is processing back ("not yet"): offered again once {@code recallAfter} has
+   * passed, not when something new arrives. With {@code recallAfter} null it is offered again only
+   * to a new instance; until then only a later handler call can take it. See {@link NotYet}.
+   */
+  public static Outputs notYet(Message message, Duration recallAfter) {
+    return NONE.andNotYet(message, recallAfter);
+  }
+
+  /** Also sends a message to an output (the same output may be named more than once). */
+  public Outputs and(String output, Message message) {
+    requireNotError();
+    return new Outputs(
+        add(emissions, new Emission(output, message)),
+        failures,
+        notYet,
+        null,
+        null,
+        allOrNothing,
+        streams);
+  }
+
+  /** Also sends one message it is processing to the error output, with what went wrong. */
+  public Outputs andError(Message message, String what) {
+    requireNotError();
+    return new Outputs(
+        emissions,
+        add(failures, new Failure(message, what)),
+        notYet,
+        null,
+        null,
+        allOrNothing,
+        streams);
+  }
+
+  /** Also hands a message it is processing back ("not yet"); see {@link NotYet}. */
+  public Outputs andNotYet(Message message, Duration recallAfter) {
+    requireNotError();
+    return new Outputs(
+        emissions,
+        failures,
+        add(notYet, new NotYet(message, recallAfter)),
+        null,
+        null,
+        allOrNothing,
+        streams);
+  }
+
+  /**
+   * The messages of this result are delivered all or nothing: room is reserved at every node they
+   * go to (this node's own inbox too, for a message it sends back to itself) before any is
+   * delivered. If any of them cannot be taken in now, for want of memory, none is delivered: the
+   * message it was processing leaves by the error output once, in words saying how many messages
+   * for which outputs were not delivered, so a flow can wait and try again from there. Use it where
+   * a part of a result without the rest would be wrong, such as a page of rows and the request for
+   * the next page.
+   *
+   * <p><b>Provisional: may change before 1.0.</b> It is not yet a way to read large files in pages;
+   * that comes later as a designed piece.
+   */
+  public Outputs allOrNothing() {
+    requireNotError();
+    return new Outputs(emissions, failures, notYet, null, null, true, streams);
+  }
+
+  /**
+   * Also opens a stream on one of the node's stream outputs ({@link NodeType#streamOutputs}),
+   * starting from {@code origin} (usually the message being handled). The engine runs {@code
+   * writer} on the stream's own virtual thread once this result has been accepted, so the node's
+   * worker is not held while the bytes flow, and nothing is sent before the handler returns. The
+   * writer's writes wait while the nodes reading the stream are behind. Returning from it ends the
+   * stream cleanly; throwing fails the whole stream.
+   *
+   * <p>The stream is part of the result, which is then all or nothing ({@link #allOrNothing()}):
+   * when the server has no room for another stream, nothing of the result is delivered and the
+   * message leaves by the error output in words. A stream output connected to nothing opens no
+   * stream and runs no writer.
+   *
+   * <p><b>Provisional: may change before 1.0</b>, with {@link #allOrNothing()}.
+   */
+  public Outputs andStream(String output, Message origin, StreamInfo info, StreamWriter writer) {
+    requireNotError();
+    return new Outputs(
+        emissions,
+        failures,
+        notYet,
+        null,
+        null,
+        true,
+        add(streams, new Opening(output, origin, info, writer)));
+  }
+
+  /** The streams this result opens (from {@link #andStream}). */
+  public List<Opening> streams() {
+    return streams;
+  }
+
+  /** Whether {@link #allOrNothing()} was asked for. */
+  public boolean isAllOrNothing() {
+    return allOrNothing;
+  }
+
+  private void requireNotError() {
+    if (isError()) {
+      throw new IllegalStateException("An error result cannot carry other outputs");
+    }
+  }
+
+  private static <T> List<T> add(List<T> list, T item) {
+    List<T> out = new ArrayList<>(list.size() + 1);
+    out.addAll(list);
+    out.add(item);
+    return Collections.unmodifiableList(out);
+  }
+
+  /**
+   * Every message the handler is processing leaves by the error output; this one in place of the
+   * message with its id. Same effect as throwing {@link NodeError}.
+   */
+  public static Outputs error(Message message, String what) {
+    Objects.requireNonNull(message, "message");
+    return new Outputs(
+        List.of(), List.of(), List.of(), message, what == null ? "" : what, false, List.of());
+  }
+
+  public List<Emission> emissions() {
+    return emissions;
+  }
+
+  /** Messages it was processing, for the error output, one by one (from {@link #andError}). */
+  public List<Failure> failures() {
+    return failures;
+  }
+
+  /** Messages it was processing, handed back. */
+  public List<NotYet> notYet() {
+    return notYet;
+  }
+
+  /** True for {@link #error}: every message it is processing leaves by the error output. */
+  public boolean isError() {
+    return errorMessage != null;
+  }
+
+  /** The message for the error output, or null. */
+  public Message errorMessage() {
+    return errorMessage;
+  }
+
+  /** What went wrong, or null. */
+  public String errorWhat() {
+    return errorWhat;
+  }
+}

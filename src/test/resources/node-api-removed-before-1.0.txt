@@ -1,0 +1,4 @@
+# Removals from the Node API's public surface that rode a minor version bump before 1.0, allowed
+# only when no released plugin of ours used them, each named in the release notes too. From 1.0 a
+# removal is always a major version. One line each: <version that removed it> | <surface line> | why
+0.4.0 | com.modcron.node.NodeHost method default com.modcron.node.ConnectionLease connections(java.lang.String, long, int) | replaced by NodeHost.connections() and declared connection needs; in one pre-release image (edge, 0.3.0-SNAPSHOT) for a day, used by no plugin

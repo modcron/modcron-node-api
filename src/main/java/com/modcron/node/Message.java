@@ -1,0 +1,120 @@
+// SPDX-License-Identifier: Apache-2.0
+package com.modcron.node;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import tools.jackson.databind.JsonNode;
+
+/**
+ * What travels along a connection. Immutable: every {@code with...} returns a new message with the
+ * same ids; the engine assigns a new own id and sets the parent id when it delivers. A returned
+ * {@link JsonNode} must be treated as read-only.
+ */
+public interface Message {
+  String id();
+
+  String parentId();
+
+  String traceId();
+
+  JsonNode payload();
+
+  Set<String> tags();
+
+  /** 0 to 9; 0 is the most urgent. Default 5. */
+  int priority();
+
+  Map<String, Attachment> attachments();
+
+  /** Null unless it left by an error output. */
+  ErrorRecord error();
+
+  /** Oldest first. */
+  List<Hop> history();
+
+  /**
+   * The messages this one was built from with {@link #withSources}, first source first; empty for
+   * an ordinary message. Descendants carry the list until a node builds a message from several
+   * again.
+   */
+  default List<MessageRef> sources() {
+    return List.of();
+  }
+
+  /**
+   * A message built from several messages (Join, Batch): it has exactly one parent, one trace and
+   * one history (and arrival time), all of the first source, and lists every source by id and trace
+   * id. It keeps this message's payload, tags, priority and attachments, so set those first or
+   * after; the first source's error record and HTTP reply handle (unless this message has one) come
+   * with it.
+   *
+   * @param sources at least one; the first gives the ids, trace and history
+   */
+  default Message withSources(List<? extends Message> sources) {
+    throw new UnsupportedOperationException("This message cannot list sources");
+  }
+
+  Message withPayload(JsonNode payload);
+
+  /** Writes a value at a path (see the paths spec). Only under payload, or tags and priority. */
+  Message withValueAt(String path, JsonNode value);
+
+  /** The value at a path, or null if absent. */
+  JsonNode valueAt(String path);
+
+  Message withTags(Set<String> tags);
+
+  Message withPriority(int priority);
+
+  /**
+   * The bytes are copied: for small attachments. A node building a large one makes it from its
+   * working memory without a copy, {@link MemoryLease#attachment}, and attaches that with {@link
+   * #withAttachment(Attachment)}.
+   */
+  Message withAttachment(String name, String contentType, byte[] bytes);
+
+  /**
+   * Attaches an attachment made by the server (from working memory, {@link
+   * MemoryLease#attachment}), as it is, under its own name; one of another kind is copied.
+   */
+  default Message withAttachment(Attachment attachment) {
+    return withAttachment(attachment.name(), attachment.contentType(), attachment.copyBytes());
+  }
+
+  Message withoutAttachment(String name);
+
+  /** Attaches the answer owed to an HTTP request; descendants carry it. */
+  Message withReplyHandle(PendingReply reply);
+
+  /**
+   * When this message entered this node's inbox; null for a message a trigger has just made. Kept
+   * by the {@code with...} copies of it; set afresh when it enters the next inbox. In a simulation,
+   * when the simulation started.
+   */
+  default java.time.Instant arrivedAt() {
+    return null;
+  }
+
+  /**
+   * Its place in the arrival order of this node's inbox: within one inbox, a lower number arrived
+   * earlier. It never changes while the message waits, also when it is handed back as "not yet" and
+   * offered again, taken and put back, moved to another inbox at a deploy, or saved over a restart.
+   * Nothing more: the numbers are not consecutive, mean nothing across inboxes, and say nothing
+   * about priority (the inbox orders by priority first). Travels with {@link #arrivedAt}; use it to
+   * break a tie of equal arrival times. 0 outside an inbox (a trigger's new message, a simulation),
+   * where it has no meaning.
+   */
+  default long arrivalSeq() {
+    return 0;
+  }
+
+  /** 1 = the node before this one; null if none. */
+  Hop previous(int hopsBack);
+
+  /** The most recent hop through a node of that node type, or null. */
+  Hop previousByType(String nodeTypeId);
+
+  /** The most recent hop through a node with that name, or null. */
+  Hop previousByName(String nodeName);
+}

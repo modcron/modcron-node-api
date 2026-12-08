@@ -1,0 +1,71 @@
+// SPDX-License-Identifier: Apache-2.0
+package com.modcron.node;
+
+import java.time.Instant;
+import java.time.ZoneId;
+
+/**
+ * What a node type has when a configuration form asks it for live choices or parameters (since Node
+ * API 0.6; {@code options(source, config, form)} and {@code params(source, config, form)}): the
+ * services its configuration names, and HTTP as a running node has it (the server's proxy, its
+ * extra certificates). Nothing else: no context, secrets by name, files or plugin data.
+ *
+ * <p>The call runs on a thread of its own and is interrupted after 5 seconds. What it returns is
+ * shown in the form and kept in the server's memory for a minute; it is never saved in the
+ * configuration.
+ */
+public interface FormView extends ServiceView {
+
+  /** An HTTP client builder for the outside world, as {@link NodeHost#httpClient()}. */
+  java.net.http.HttpClient.Builder httpClient();
+
+  /**
+   * As {@link NodeHost#httpClient(TlsTrust)}: {@link TlsTrust#UNVERIFIED} only for a node type that
+   * says it skips TLS checks for this configuration.
+   */
+  java.net.http.HttpClient.Builder httpClient(TlsTrust trust) throws NodeError;
+
+  /**
+   * A current access token of a service that signs in with OAuth, as {@link NodeHost#accessToken}.
+   */
+  String accessToken(String serviceName) throws NodeError;
+
+  Instant now();
+
+  ZoneId timeZone();
+
+  /**
+   * The script folders the node's namespace may use, and their scripts' names (since Node API 0.6):
+   * for a Folder and a Script field whose choices come live. Names only; nothing runs. Empty on a
+   * server with no script folders (and on a host from before).
+   */
+  default ScriptNames scripts() {
+    return ScriptNames.NONE;
+  }
+
+  /** Names of script folders and scripts, for a configuration form ({@link FormView#scripts()}). */
+  interface ScriptNames {
+    /** The folders the node's namespace may use, sorted. */
+    java.util.List<String> folders();
+
+    /**
+     * The scripts in a folder, names relative to it, sorted.
+     *
+     * @throws NodeError no such folder for this namespace
+     */
+    java.util.List<String> list(String folder) throws NodeError;
+
+    ScriptNames NONE =
+        new ScriptNames() {
+          @Override
+          public java.util.List<String> folders() {
+            return java.util.List.of();
+          }
+
+          @Override
+          public java.util.List<String> list(String folder) throws NodeError {
+            throw new NodeError("This server runs no scripts: it has no script folders.");
+          }
+        };
+  }
+}

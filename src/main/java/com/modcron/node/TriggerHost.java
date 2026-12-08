@@ -1,0 +1,140 @@
+// SPDX-License-Identifier: Apache-2.0
+package com.modcron.node;
+
+import tools.jackson.databind.JsonNode;
+
+/** The handle a trigger receives from the engine. */
+public interface TriggerHost<C extends Record> extends NodeHost<C> {
+
+  /** A new message with a new own id and trace id, default priority 5. */
+  Message newMessage(JsonNode payload);
+
+  /**
+   * Emits through the engine, into the inboxes of the nodes wired to that output.
+   *
+   * @throws TriggerDisabled if the trigger is disabled
+   */
+  void emit(String output, Message message);
+
+  /**
+   * Emits a message whose caller this trigger holds, owed one answer: a message that later reaches
+   * this node's reply connector and descends from {@code request} (through any nodes, Joins
+   * included) is handed to {@code caller}, written at once (no inbox, nothing queued). The engine
+   * keeps the caller until then, or until {@code deadline} ({@link HeldCaller#timedOut}), or until
+   * the exchange cannot finish ({@link HeldCaller#gone}); one way or the other, exactly once. Each
+   * finished exchange is reported by the node's {@code done} output. Only for a node type with
+   * {@link NodeType#replyConnector}, and one held caller per request (a message from {@link
+   * #newMessage}). Since Node API 0.6.
+   *
+   * @param deadline longer than zero; it starts once the request is on its way
+   * @throws TriggerDisabled if the trigger is disabled or the server is stopping (the caller is not
+   *     kept: answer it yourself)
+   * @throws Overloaded if the flow is backed up (the caller is not kept: answer it yourself)
+   * @throws IllegalArgumentException if the deadline is missing or not positive
+   * @throws IllegalStateException if the node type has no reply connector
+   */
+  default void emitHeld(
+      String output, Message request, java.time.Duration deadline, HeldCaller caller) {
+    throw new UnsupportedOperationException("This host holds no callers");
+  }
+
+  /** The engine-provided HTTP listener. */
+  HttpSource http();
+
+  /** The engine-provided WebSocket listener and client, on the default HTTP listener. */
+  default WebSocketSource webSocket() {
+    throw new UnsupportedOperationException("This host offers no WebSockets");
+  }
+
+  /**
+   * The HTTP listener for flows of that name, a server setting. The default listener ({@code
+   * "default"}) puts the namespace in the path; others may have free paths.
+   */
+  default HttpSource http(String listener) {
+    throw new UnsupportedOperationException("This host offers no other HTTP listeners");
+  }
+
+  /** WebSocket on the HTTP listener of that name. */
+  default WebSocketSource webSocket(String listener) {
+    throw new UnsupportedOperationException("This host offers no other HTTP listeners");
+  }
+
+  /** The engine-provided scheduler. */
+  ScheduleSource schedule();
+
+  /** Reports that the listener died. Counts as a crash. */
+  void fail(Throwable cause);
+
+  /** The server's file areas this node's namespace may use; none if the server names none. */
+  default Files files() {
+    return Files.NONE;
+  }
+
+  /**
+   * This plugin's own folder for this node's namespace, for data the plugin keeps between messages
+   * and restarts: a SQLite database, a cache, an index. It is made on the first call and the plugin
+   * chooses what goes inside. All nodes of the plugin in the namespace share it; another plugin or
+   * namespace never sees it.
+   *
+   * <p>It stays when a node or flow is removed and when the plugin is uninstalled; it goes when its
+   * namespace is deleted, and moves with it when the namespace's id changes. It is not part of an
+   * export. A plugin keeps its folder across versions when its jar names a {@code
+   * Modcron-Plugin-Id} in its manifest; without one, the jar's file name stands in for the id.
+   *
+   * <p>The server does not meter writes here: keep what you write bounded, and expect the disk to
+   * fill like any other. While the node is being simulated (a test run) this throws {@link
+   * NotWhenSimulating}: a test run changes nothing, and a folder cannot be handed out read-only.
+   *
+   * @return the folder, existing
+   * @throws NotWhenSimulating in a test run
+   * @throws NodeError if this server keeps no plugin data, or the folder cannot be made (the words
+   *     say why)
+   */
+  default java.nio.file.Path pluginData() throws NodeError {
+    throw new NodeError("This server keeps no plugin data.");
+  }
+
+  /**
+   * TCP and UDP for this node: connections the engine opens, counts and closes (see {@link
+   * Network}). In a test run every call throws {@link NotWhenSimulating}.
+   */
+  /**
+   * Working memory for something large this trigger builds: reserve before building (see {@link
+   * NodeMemory}) and close each lease when done. A trigger has no handler that returns, so what it
+   * does not close is given back only when it stops. Without a server, nothing is counted.
+   */
+  default NodeMemory memory() {
+    return NodeMemory.UNCOUNTED;
+  }
+
+  default Network network() {
+    return new Network() {
+      @Override
+      public TcpConnection connect(String host, int port, TcpOptions options) throws NodeError {
+        throw new NodeError("This host cannot use the network.");
+      }
+
+      @Override
+      public void sendUdp(String host, int port, byte[] datagram) throws NodeError {
+        throw new NodeError("This host cannot use the network.");
+      }
+    };
+  }
+
+  /**
+   * The network sockets the server's operator named for flows (TCP and UDP); none by default, so
+   * listening is refused in words.
+   */
+  default SocketSource sockets() {
+    return (name, framing, handler) -> {
+      throw new NodeError("This server has no network sockets for flows.");
+    };
+  }
+
+  /** The engine's watch of folders in file areas; none on a server without file areas. */
+  default FileWatchSource fileWatch() {
+    return (folder, options, on) -> {
+      throw new NodeError("This server cannot watch folders for this node.");
+    };
+  }
+}
