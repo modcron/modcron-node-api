@@ -413,6 +413,7 @@ A trigger whose callers can be answered by a stream (a proxy: the provider's ans
 - **Status and headers come from `origin`**, written with the first byte (or at the end, for an empty body), so that until then the caller can still be told otherwise: a read throwing **`StreamTimedOut`** means no byte came within the caller's wait time (HTTP In: 504); a read throwing `StreamFailed` before the first byte means the stream failed upstream (HTTP In: 502). After the first byte a failure can only cut the answer short. After the first byte the stream's idle time applies.
 - **The caller going away** is an exception thrown from `answer(origin, body)`, in words: the stream is taken down and its source is told (an HTTP Request reading an upstream answer stops reading it).
 - **No room for another stream:** the stream does not start, and the caller is told at once (`gone`, HTTP In: 503) with how many such answers the server holds.
+- **Writing an HTTP answer as it comes:** a trigger listening for HTTP answers its `PendingReply` with **`open(status, headers, length)`**, which sends the status and headers and returns a **`ReplyBody`**: an `OutputStream` whose `flush()` pushes what was written onto the wire at once (server-sent events reach the client event by event), `close()` ends the answer cleanly and `abort()` cuts it short. `length` -1 sends the body in chunks. A write after the caller left throws an `IOException`.
 
 ### Trigger by hand
 

@@ -611,6 +611,7 @@ com.modcron.node.PayloadNotKept new(com.modcron.node.Hop, java.lang.String)
 com.modcron.node.PendingReply interface
 com.modcron.node.PendingReply method boolean isOpen()
 com.modcron.node.PendingReply method boolean send(com.modcron.node.HttpReply)
+com.modcron.node.PendingReply method default com.modcron.node.ReplyBody open(int, java.util.Map<java.lang.String, java.util.List<java.lang.String>>, long) throws java.io.IOException
 com.modcron.node.Problem method com.modcron.node.Severity severity()
 com.modcron.node.Problem method final boolean equals(java.lang.Object)
 com.modcron.node.Problem method final int hashCode()
@@ -637,6 +638,9 @@ com.modcron.node.ProcessNode method default void start(com.modcron.node.NodeHost
 com.modcron.node.ProcessNode method default void stop(com.modcron.node.NodeHost<C>)
 com.modcron.node.Registration interface implements java.lang.AutoCloseable
 com.modcron.node.Registration method void close()
+com.modcron.node.ReplyBody abstract class extends java.io.OutputStream
+com.modcron.node.ReplyBody method void abort()
+com.modcron.node.ReplyBody new()
 com.modcron.node.ScheduleSource interface
 com.modcron.node.ScheduleSource method com.modcron.node.Registration cron(java.lang.String, java.time.ZoneId, java.util.function.Consumer<com.modcron.node.ScheduledRun>)
 com.modcron.node.ScheduleSource method com.modcron.node.Registration every(java.time.Duration, java.util.function.Consumer<com.modcron.node.ScheduledRun>)
