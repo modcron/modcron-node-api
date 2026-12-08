@@ -24,6 +24,19 @@ public interface MemoryLease extends AutoCloseable {
   void grow(long more) throws Overloaded;
 
   /**
+   * Asks for more, waiting up to {@code wait} for room, by the rules of {@link
+   * NodeMemory#reserve(long, java.time.Duration)}: the wait is bounded by the node's time limit,
+   * whose clock does not run while it waits; a stop, reset or deploy ends it at once; more than
+   * this server could ever give the lease is refused at once. A wait counts once among the
+   * server's refused reservations, when it ends without room. Since Node API 0.7.
+   *
+   * @throws Overloaded in words if there is no room within the wait; what is held stays held
+   */
+  default void grow(long more, java.time.Duration wait) throws Overloaded {
+    grow(more);
+  }
+
+  /**
    * An attachment of these bytes, without copying them: the array is given up (the node must not
    * change or reuse it), and the lease shrinks by its length. Put it on a message with {@link
    * Message#withAttachment(Attachment)}.

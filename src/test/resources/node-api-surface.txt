@@ -329,6 +329,7 @@ com.modcron.node.MemoryEstimate method static long rows(long, long)
 com.modcron.node.MemoryEstimate method static long text(long)
 com.modcron.node.MemoryLease interface implements java.lang.AutoCloseable
 com.modcron.node.MemoryLease method com.modcron.node.Attachment attachment(java.lang.String, java.lang.String, byte[])
+com.modcron.node.MemoryLease method default void grow(long, java.time.Duration) throws com.modcron.node.Overloaded
 com.modcron.node.MemoryLease method long bytes()
 com.modcron.node.MemoryLease method void close()
 com.modcron.node.MemoryLease method void grow(long) throws com.modcron.node.Overloaded
