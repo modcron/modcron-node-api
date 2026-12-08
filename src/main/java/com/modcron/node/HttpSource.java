@@ -6,6 +6,11 @@ public interface HttpSource {
   /**
    * Starts listening on a path, relative to the namespace (for example {@code /orders}).
    *
+   * <p>A path ending in {@code /*} (since Node API 0.7) is a wildcard: {@code /api/*} receives
+   * {@code /api} and every path under it, and each request carries the rest in {@link
+   * HttpRequest#pathRest()}. An exact path wins over a wildcard, and a longer prefix over a shorter
+   * one. A request whose path has a {@code ..} segment is refused (400), never normalised.
+   *
    * @param method an HTTP method such as "POST", or "*" for any
    */
   Registration listen(String method, String path, HttpHandler handler);

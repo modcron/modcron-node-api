@@ -305,6 +305,7 @@ com.modcron.node.HttpReply new(int, java.util.Map<java.lang.String, java.lang.St
 com.modcron.node.HttpReply record(int status, java.util.Map<java.lang.String, java.lang.String> headers, byte[] body)
 com.modcron.node.HttpRequest method boolean equals(java.lang.Object)
 com.modcron.node.HttpRequest method byte[] body()
+com.modcron.node.HttpRequest method com.modcron.node.HttpRequest withBody(byte[])
 com.modcron.node.HttpRequest method final java.lang.String toString()
 com.modcron.node.HttpRequest method int hashCode()
 com.modcron.node.HttpRequest method java.lang.String bodyText()
@@ -312,10 +313,13 @@ com.modcron.node.HttpRequest method java.lang.String contentType()
 com.modcron.node.HttpRequest method java.lang.String header(java.lang.String)
 com.modcron.node.HttpRequest method java.lang.String method()
 com.modcron.node.HttpRequest method java.lang.String path()
+com.modcron.node.HttpRequest method java.lang.String pathRest()
+com.modcron.node.HttpRequest method java.lang.String url()
 com.modcron.node.HttpRequest method java.util.Map<java.lang.String, java.lang.String> query()
 com.modcron.node.HttpRequest method java.util.Map<java.lang.String, java.util.List<java.lang.String>> headers()
 com.modcron.node.HttpRequest new(java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.String>, java.util.Map<java.lang.String, java.util.List<java.lang.String>>, java.lang.String, byte[])
-com.modcron.node.HttpRequest record(java.lang.String method, java.lang.String path, java.util.Map<java.lang.String, java.lang.String> query, java.util.Map<java.lang.String, java.util.List<java.lang.String>> headers, java.lang.String contentType, byte[] body)
+com.modcron.node.HttpRequest new(java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.String>, java.util.Map<java.lang.String, java.util.List<java.lang.String>>, java.lang.String, byte[], java.lang.String, java.lang.String)
+com.modcron.node.HttpRequest record(java.lang.String method, java.lang.String path, java.util.Map<java.lang.String, java.lang.String> query, java.util.Map<java.lang.String, java.util.List<java.lang.String>> headers, java.lang.String contentType, byte[] body, java.lang.String pathRest, java.lang.String url)
 com.modcron.node.HttpSource interface
 com.modcron.node.HttpSource method com.modcron.node.Registration listen(java.lang.String, java.lang.String, com.modcron.node.HttpHandler)
 com.modcron.node.HttpSource method default com.modcron.node.Registration listenStreamingBody(java.lang.String, java.lang.String, com.modcron.node.StreamingHttpHandler)
@@ -750,8 +754,8 @@ com.modcron.node.StreamInfo record(java.lang.String name, java.lang.String conte
 com.modcron.node.StreamNode interface <C extends java.lang.Record>
 com.modcron.node.StreamNode method void onStream(com.modcron.node.StreamIn, com.modcron.node.StreamOuts, com.modcron.node.StreamHost<C>) throws java.lang.Exception
 com.modcron.node.StreamOuts interface
-com.modcron.node.StreamOuts method java.io.OutputStream open(java.lang.String, com.modcron.node.StreamInfo)
 com.modcron.node.StreamOuts method default java.io.OutputStream open(java.lang.String, com.modcron.node.Message, com.modcron.node.StreamInfo)
+com.modcron.node.StreamOuts method java.io.OutputStream open(java.lang.String, com.modcron.node.StreamInfo)
 com.modcron.node.StreamTimedOut class extends com.modcron.node.StreamFailed
 com.modcron.node.StreamTimedOut new(java.lang.String)
 com.modcron.node.StreamWriter interface
