@@ -757,6 +757,7 @@ com.modcron.node.TcpConnection interface implements java.lang.AutoCloseable
 com.modcron.node.TcpConnection method boolean isOpen()
 com.modcron.node.TcpConnection method byte[] read() throws com.modcron.node.NodeError
 com.modcron.node.TcpConnection method byte[] request(byte[]) throws com.modcron.node.NodeError
+com.modcron.node.TcpConnection method default boolean peerClosed()
 com.modcron.node.TcpConnection method void close()
 com.modcron.node.TcpConnection method void write(byte[]) throws com.modcron.node.NodeError
 com.modcron.node.TcpOptions field static final com.modcron.node.TcpOptions DEFAULTS
