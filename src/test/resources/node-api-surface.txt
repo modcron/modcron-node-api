@@ -751,6 +751,7 @@ com.modcron.node.StreamNode interface <C extends java.lang.Record>
 com.modcron.node.StreamNode method void onStream(com.modcron.node.StreamIn, com.modcron.node.StreamOuts, com.modcron.node.StreamHost<C>) throws java.lang.Exception
 com.modcron.node.StreamOuts interface
 com.modcron.node.StreamOuts method java.io.OutputStream open(java.lang.String, com.modcron.node.StreamInfo)
+com.modcron.node.StreamOuts method default java.io.OutputStream open(java.lang.String, com.modcron.node.Message, com.modcron.node.StreamInfo)
 com.modcron.node.StreamTimedOut class extends com.modcron.node.StreamFailed
 com.modcron.node.StreamTimedOut new(java.lang.String)
 com.modcron.node.StreamWriter interface

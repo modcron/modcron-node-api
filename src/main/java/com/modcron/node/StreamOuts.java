@@ -15,4 +15,20 @@ public interface StreamOuts {
    *     before
    */
   OutputStream open(String output, StreamInfo info);
+
+  /**
+   * As {@link #open(String, StreamInfo)}, the new stream starting from {@code origin}: a message
+   * made from the stream's origin during the stream (for example what an upstream answered, at a
+   * result path), which the nodes reading it see as their stream's origin. It keeps the stream's
+   * trace, so a stream reply still finds its caller. Since Node API 0.7.
+   *
+   * @param origin a message made from {@link StreamIn#origin()}; null is the same as {@link
+   *     #open(String, StreamInfo)}
+   * @throws IllegalArgumentException for an origin not made from the stream's own, or as {@link
+   *     #open(String, StreamInfo)}
+   */
+  default OutputStream open(String output, Message origin, StreamInfo info) {
+    if (origin == null) return open(output, info);
+    throw new UnsupportedOperationException("This engine cannot start a stream from a new origin");
+  }
 }
