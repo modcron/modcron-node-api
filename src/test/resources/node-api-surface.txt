@@ -1,4 +1,4 @@
-version=0.6.0
+version=0.7.0-SNAPSHOT
 com.modcron.node.AcceptedConnection interface
 com.modcron.node.AcceptedConnection method com.modcron.node.SocketPeer peer()
 com.modcron.node.AcceptedConnection method java.nio.channels.SocketChannel channel()
@@ -89,6 +89,7 @@ com.modcron.node.DraftView method default java.util.List<java.lang.String> outsi
 com.modcron.node.DraftView method default java.util.List<java.lang.String> scriptFolders()
 com.modcron.node.DraftView method default java.util.List<tools.jackson.databind.JsonNode> otherConfigs(java.lang.String)
 com.modcron.node.DraftView method default java.util.Optional<com.modcron.node.GeoPoint> location()
+com.modcron.node.DraftView method default long workingMemory()
 com.modcron.node.ErrorRecord method boolean crash()
 com.modcron.node.ErrorRecord method final boolean equals(java.lang.Object)
 com.modcron.node.ErrorRecord method final int hashCode()

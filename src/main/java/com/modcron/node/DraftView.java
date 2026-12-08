@@ -47,6 +47,16 @@ public interface DraftView {
     return java.util.List.of();
   }
 
+  /**
+   * The server's working memory in bytes, as the node will have it ({@code host.memory().share()}):
+   * for a warning such as "the largest file, 64 MiB, is more than this server can hold at once (16
+   * MiB of working memory)". Never refuse a config on it: the server's memory can change. 0 when
+   * not known. Since Node API 0.7.
+   */
+  default long workingMemory() {
+    return 0;
+  }
+
   boolean variableExists(String name);
 
   boolean outputWired(String output);
