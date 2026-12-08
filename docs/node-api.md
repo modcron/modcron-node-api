@@ -404,6 +404,16 @@ host.emitHeld("out", m, Duration.ofSeconds(30), new HeldCaller() {
 - **`DraftView.replyConnected()`** tells a node type's `validate` whether anything is connected to its reply connector (HTTP In warns when it waits and nothing is).
 - **`@Field(newNodeValue = "…")`**: the value the editor gives a field on a new node, where it differs from `defaultValue`. The engine never uses it: a saved node without the field keeps `defaultValue`. So a new behaviour can be the default for new nodes only.
 
+### Stream reply (since Node API 0.7)
+
+A trigger whose callers can be answered by a stream (a proxy: the provider's answer, as it arrives) declares `@NodeType(streamReply = true)`, with or without `replyConnector`. The editor draws a **stream reply connector** on top of the node, the stream input `reply` (`HeldCaller.STREAM_REPLY`); a stream output of the flow may connect to it. The engine adds the output `done`.
+
+- **Matched as a reply message is:** a stream reaching it is handed to the held caller its origin (the message it started from) descends from, and the engine calls **`HeldCaller.answer(Message origin, StreamIn body)`** on the stream's own thread. **Unlike `answer(Message)`, it blocks:** it writes the body to the caller as it reads it, at the caller's pace, which is the stream's pace back to its source, and returns what was written when the body has ended. Its default says the trigger does not answer with a stream.
+- **One end per caller:** the caller is taken when the stream is matched, before any byte; from then on no reply message and no deadline answers it. The first to arrive, message or stream, answers; the other leaves by the trigger's error output in words.
+- **Status and headers come from `origin`**, written with the first byte (or at the end, for an empty body), so that until then the caller can still be told otherwise: a read throwing **`StreamTimedOut`** means no byte came within the caller's wait time (HTTP In: 504); a read throwing `StreamFailed` before the first byte means the stream failed upstream (HTTP In: 502). After the first byte a failure can only cut the answer short. After the first byte the stream's idle time applies.
+- **The caller going away** is an exception thrown from `answer(origin, body)`, in words: the stream is taken down and its source is told (an HTTP Request reading an upstream answer stops reading it).
+- **No room for another stream:** the stream does not start, and the caller is told at once (`gone`, HTTP In: 503) with how many such answers the server holds.
+
 ### Trigger by hand
 
 A trigger type that can be **triggered by hand** (from the UI's button or `POST /nodes/{nodeId}/trigger`) implements `Triggerable` next to `TriggerNode`; one that does not is refused ("This trigger cannot be triggered by hand"). The catalogue shows it as `triggerable`.

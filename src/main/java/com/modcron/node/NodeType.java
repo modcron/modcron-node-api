@@ -77,6 +77,17 @@ public @interface NodeType {
   boolean replyConnector() default false;
 
   /**
+   * A trigger that holds a caller owed one answer and can answer it with a stream: the editor shows
+   * a stream reply connector on the node, the stream input {@value HeldCaller#STREAM_REPLY}, and a
+   * stream output of the flow may connect to it. A stream arriving there is matched to its caller as
+   * a reply message is (its origin descends from the request) and handed to {@link
+   * HeldCaller#answer(Message, StreamIn)}. With or without {@link #replyConnector}: the first answer
+   * to arrive, message or stream, answers the caller. The engine adds the message output {@code
+   * done}. Since Node API 0.7.
+   */
+  boolean streamReply() default false;
+
+  /**
    * The node type's stream outputs, opened by a message handler's result ({@link
    * Outputs#andStream}) or by a stream handler ({@link StreamOuts#open}). A stream output connects
    * only to a stream input. A node type with any stream input or output also has the message output

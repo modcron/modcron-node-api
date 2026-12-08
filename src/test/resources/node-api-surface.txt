@@ -249,10 +249,12 @@ com.modcron.node.GeoPoint method final int hashCode()
 com.modcron.node.GeoPoint method final java.lang.String toString()
 com.modcron.node.GeoPoint new(double, double)
 com.modcron.node.GeoPoint record(double latitude, double longitude)
+com.modcron.node.HeldCaller field static final java.lang.String STREAM_REPLY
 com.modcron.node.HeldCaller interface
 com.modcron.node.HeldCaller method com.modcron.node.HeldCaller$Answered answer(com.modcron.node.Message) throws com.modcron.node.NodeError
 com.modcron.node.HeldCaller method com.modcron.node.HeldCaller$Answered gone(java.lang.String)
 com.modcron.node.HeldCaller method com.modcron.node.HeldCaller$Answered timedOut()
+com.modcron.node.HeldCaller method default com.modcron.node.HeldCaller$Answered answer(com.modcron.node.Message, com.modcron.node.StreamIn) throws java.lang.Exception
 com.modcron.node.HeldCaller$Answered method boolean answeredEarlier()
 com.modcron.node.HeldCaller$Answered method final boolean equals(java.lang.Object)
 com.modcron.node.HeldCaller$Answered method final int hashCode()
@@ -459,6 +461,7 @@ com.modcron.node.NodeType method boolean actsOnNodes() default false
 com.modcron.node.NodeType method boolean oneWorker() default false
 com.modcron.node.NodeType method boolean replyConnector() default false
 com.modcron.node.NodeType method boolean simulateSafe() default false
+com.modcron.node.NodeType method boolean streamReply() default false
 com.modcron.node.NodeType method boolean takesOutsideInput() default false
 com.modcron.node.NodeType method int streamIdleSeconds() default 0
 com.modcron.node.NodeType method java.lang.String category() default "general"
@@ -743,6 +746,8 @@ com.modcron.node.StreamNode interface <C extends java.lang.Record>
 com.modcron.node.StreamNode method void onStream(com.modcron.node.StreamIn, com.modcron.node.StreamOuts, com.modcron.node.StreamHost<C>) throws java.lang.Exception
 com.modcron.node.StreamOuts interface
 com.modcron.node.StreamOuts method java.io.OutputStream open(java.lang.String, com.modcron.node.StreamInfo)
+com.modcron.node.StreamTimedOut class extends com.modcron.node.StreamFailed
+com.modcron.node.StreamTimedOut new(java.lang.String)
 com.modcron.node.StreamWriter interface
 com.modcron.node.StreamWriter method void write(java.io.OutputStream) throws java.lang.Exception
 com.modcron.node.TargetInfo method boolean accepting()
