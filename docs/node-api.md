@@ -419,6 +419,8 @@ A trigger whose callers can be answered by a stream (a proxy: the provider's ans
 
 A trigger may declare `streamOutputs` (never stream inputs besides a stream reply) and open a stream with a message it emits: **`emit(output, message, Outputs.Opening stream)`**, or **`emitHeld(output, request, deadline, caller, stream)`** for a held caller. The stream starts from the message as emitted (its origin), so whatever it reaches descends from that request. **All or nothing:** the stream's room is taken before the message is admitted; with no room for it, `ConnectionsFull` is thrown and nothing is emitted (HTTP Stream In answers 503); with the message refused (`Overloaded`), the stream does not start and its room is given back. The stream's writer runs once the message is on its way.
 
+**A request's body as a stream:** listen with **`HttpSource.listenStreamingBody(method, path, handler)`** and a **`StreamingHttpHandler`**: the listener does not read the body first, and the handler gets it as an `InputStream` beside the request (whose `body()` is then empty), to read as it arrives at the sender's pace, for instance as the writer of the stream it emits. It can be read until the request is answered, so answer after the stream has read it (or answer by a stream reply). A size limit is the node's to count as it reads.
+
 ### Trigger by hand
 
 A trigger type that can be **triggered by hand** (from the UI's button or `POST /nodes/{nodeId}/trigger`) implements `Triggerable` next to `TriggerNode`; one that does not is refused ("This trigger cannot be triggered by hand"). The catalogue shows it as `triggerable`.

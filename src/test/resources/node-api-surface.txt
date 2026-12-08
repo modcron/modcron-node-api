@@ -318,6 +318,7 @@ com.modcron.node.HttpRequest new(java.lang.String, java.lang.String, java.util.M
 com.modcron.node.HttpRequest record(java.lang.String method, java.lang.String path, java.util.Map<java.lang.String, java.lang.String> query, java.util.Map<java.lang.String, java.util.List<java.lang.String>> headers, java.lang.String contentType, byte[] body)
 com.modcron.node.HttpSource interface
 com.modcron.node.HttpSource method com.modcron.node.Registration listen(java.lang.String, java.lang.String, com.modcron.node.HttpHandler)
+com.modcron.node.HttpSource method default com.modcron.node.Registration listenStreamingBody(java.lang.String, java.lang.String, com.modcron.node.StreamingHttpHandler)
 com.modcron.node.Logger interface
 com.modcron.node.Logger method default void error(java.lang.String)
 com.modcron.node.Logger method void debug(java.lang.String)
@@ -754,6 +755,8 @@ com.modcron.node.StreamTimedOut class extends com.modcron.node.StreamFailed
 com.modcron.node.StreamTimedOut new(java.lang.String)
 com.modcron.node.StreamWriter interface
 com.modcron.node.StreamWriter method void write(java.io.OutputStream) throws java.lang.Exception
+com.modcron.node.StreamingHttpHandler interface
+com.modcron.node.StreamingHttpHandler method void handle(com.modcron.node.HttpRequest, java.io.InputStream, com.modcron.node.PendingReply)
 com.modcron.node.TargetInfo method boolean accepting()
 com.modcron.node.TargetInfo method com.modcron.node.NodeStatus status()
 com.modcron.node.TargetInfo method final boolean equals(java.lang.Object)
