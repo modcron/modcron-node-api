@@ -807,7 +807,9 @@ com.modcron.node.TriggerHost method default com.modcron.node.SocketSource socket
 com.modcron.node.TriggerHost method default com.modcron.node.WebSocketSource webSocket()
 com.modcron.node.TriggerHost method default com.modcron.node.WebSocketSource webSocket(java.lang.String)
 com.modcron.node.TriggerHost method default java.nio.file.Path pluginData() throws com.modcron.node.NodeError
+com.modcron.node.TriggerHost method default void emit(java.lang.String, com.modcron.node.Message, com.modcron.node.Outputs$Opening)
 com.modcron.node.TriggerHost method default void emitHeld(java.lang.String, com.modcron.node.Message, java.time.Duration, com.modcron.node.HeldCaller)
+com.modcron.node.TriggerHost method default void emitHeld(java.lang.String, com.modcron.node.Message, java.time.Duration, com.modcron.node.HeldCaller, com.modcron.node.Outputs$Opening)
 com.modcron.node.TriggerHost method void emit(java.lang.String, com.modcron.node.Message)
 com.modcron.node.TriggerHost method void fail(java.lang.Throwable)
 com.modcron.node.TriggerNode interface <C extends java.lang.Record>

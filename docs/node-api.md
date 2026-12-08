@@ -415,6 +415,10 @@ A trigger whose callers can be answered by a stream (a proxy: the provider's ans
 - **No room for another stream:** the stream does not start, and the caller is told at once (`gone`, HTTP In: 503) with how many such answers the server holds.
 - **Writing an HTTP answer as it comes:** a trigger listening for HTTP answers its `PendingReply` with **`open(status, headers, length)`**, which sends the status and headers and returns a **`ReplyBody`**: an `OutputStream` whose `flush()` pushes what was written onto the wire at once (server-sent events reach the client event by event), `close()` ends the answer cleanly and `abort()` cuts it short. `length` -1 sends the body in chunks. A write after the caller left throws an `IOException`.
 
+### Streams started by a trigger (since Node API 0.7)
+
+A trigger may declare `streamOutputs` (never stream inputs besides a stream reply) and open a stream with a message it emits: **`emit(output, message, Outputs.Opening stream)`**, or **`emitHeld(output, request, deadline, caller, stream)`** for a held caller. The stream starts from the message as emitted (its origin), so whatever it reaches descends from that request. **All or nothing:** the stream's room is taken before the message is admitted; with no room for it, `ConnectionsFull` is thrown and nothing is emitted (HTTP Stream In answers 503); with the message refused (`Overloaded`), the stream does not start and its room is given back. The stream's writer runs once the message is on its way.
+
 ### Trigger by hand
 
 A trigger type that can be **triggered by hand** (from the UI's button or `POST /nodes/{nodeId}/trigger`) implements `Triggerable` next to `TriggerNode`; one that does not is refused ("This trigger cannot be triggered by hand"). The catalogue shows it as `triggerable`.

@@ -38,6 +38,30 @@ public interface TriggerHost<C extends Record> extends NodeHost<C> {
     throw new UnsupportedOperationException("This host holds no callers");
   }
 
+  /**
+   * Emits a message and opens a stream with it, on one of the trigger's stream outputs (the body of
+   * a request, say): the stream starts from the message, which is its origin. All or nothing: the
+   * stream's room is taken before the message is admitted; with no room for the stream, {@link
+   * ConnectionsFull} is thrown and nothing is emitted (HTTP Stream In answers 503); with the message
+   * refused ({@link Overloaded}), the stream is not started either. Since Node API 0.7.
+   */
+  default void emit(String output, Message message, Outputs.Opening stream) {
+    throw new UnsupportedOperationException("This host starts no streams");
+  }
+
+  /**
+   * As {@link #emitHeld(String, Message, java.time.Duration, HeldCaller)}, opening a stream with
+   * the request as {@link #emit(String, Message, Outputs.Opening)} does. Since Node API 0.7.
+   */
+  default void emitHeld(
+      String output,
+      Message request,
+      java.time.Duration deadline,
+      HeldCaller caller,
+      Outputs.Opening stream) {
+    throw new UnsupportedOperationException("This host starts no streams");
+  }
+
   /** The engine-provided HTTP listener. */
   HttpSource http();
 
