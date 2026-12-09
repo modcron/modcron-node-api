@@ -102,6 +102,10 @@ the wall, so nothing in the skipped hour and both times in the repeated one. Ran
   nearest weekday inside it. `28W` in February 2021 (the 28th is a Sunday, the last day) runs on Friday the 26th;
   Spring runs next on 29 March. The same for `29W`, `30W` and `31W` at the end of a month, which is what `nW` means
   in Quartz, where it comes from.
+- `nW` where day `n` is a weekend day: Modcron runs on the weekday it moves to (Saturday the 1st: Monday the 3rd).
+  Spring skips the month when its search stands on a day between the two: asked from Sunday the 2nd, or when the
+  day of week allows Sunday (`0 0 18 1W 4-9 7,1` from 31 March 2023: Modcron 3 April, which both day fields match;
+  Spring 1 May).
 - `L-n` with `n` at least the month's length: Modcron runs on the 1st; Spring gives a day of the month before (even
   one earlier than the time it was asked for the next run after).
 
