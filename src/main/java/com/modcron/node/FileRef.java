@@ -74,6 +74,27 @@ public interface FileRef {
   void moveTo(FileRef to) throws NodeError;
 
   /**
+   * As {@link #moveTo(FileRef)}, saying what to do when {@code to} exists (since Node API 0.8):
+   * {@link IfExists#FAIL} is the one-argument call; {@link IfExists#REPLACE} replaces it in one
+   * step, the old one staying whole until the new one is in place (a move to another disk is a copy
+   * beside the target, then a rename over it). Refused with a {@link NodeError} in words, and
+   * nothing changed, when {@code to} is a folder, while a stream writes either, or when the disk
+   * has no room; onto the same file under another name, nothing is done, in words.
+   *
+   * @throws NodeError in words when it is refused or fails; {@link NotWhenSimulating} when
+   *     simulating
+   * @throws UnsupportedOperationException for {@link IfExists#REPLACE} on a server before Node API
+   *     0.8 (a plugin built for 0.8 is not loaded there)
+   */
+  default void moveTo(FileRef to, IfExists ifExists) throws NodeError {
+    if (ifExists == IfExists.FAIL) {
+      moveTo(to);
+      return;
+    }
+    throw new UnsupportedOperationException("This host does not replace files");
+  }
+
+  /**
    * Whether this and {@code other} are the same real file (since Node API 0.8): the same file
    * reached through a symbolic link, a hard link, overlapping areas, an area path and a whole path,
    * or another case on a disk that ignores case. For a file that does not exist yet, whether both
@@ -105,5 +126,25 @@ public interface FileRef {
    */
   default void copyTo(FileRef to) throws NodeError {
     throw new UnsupportedOperationException("This host does not copy files");
+  }
+
+  /**
+   * As {@link #copyTo(FileRef)}, saying what to do when {@code to} exists (since Node API 0.8):
+   * {@link IfExists#FAIL} is the one-argument call; {@link IfExists#REPLACE} replaces it in one
+   * step, the old one staying whole until the copy is complete. Refused with a {@link NodeError} in
+   * words, and nothing changed, when {@code to} is a folder, besides the refusals of {@link
+   * #copyTo(FileRef)}.
+   *
+   * @throws NodeError in words when it is refused or fails; {@link NotWhenSimulating} when
+   *     simulating
+   * @throws UnsupportedOperationException on a server before Node API 0.8 (a plugin built for 0.8
+   *     is not loaded there)
+   */
+  default void copyTo(FileRef to, IfExists ifExists) throws NodeError {
+    if (ifExists == IfExists.FAIL) {
+      copyTo(to);
+      return;
+    }
+    throw new UnsupportedOperationException("This host does not replace files");
   }
 }

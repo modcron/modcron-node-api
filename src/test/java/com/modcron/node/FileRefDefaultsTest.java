@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 /** A host older than Node API 0.8 has neither {@code sameFile} nor {@code copyTo}, and says so. */
 class FileRefDefaultsTest {
   /** A file ref of a host that knows only the calls before 0.8. */
-  static final class Old implements FileRef {
+  static class Old implements FileRef {
     public String area() {
       return "files";
     }
@@ -59,5 +59,25 @@ class FileRefDefaultsTest {
     assertThatThrownBy(() -> f.copyTo(new Old()))
         .isInstanceOf(UnsupportedOperationException.class)
         .hasMessage("This host does not copy files");
+    assertThatThrownBy(() -> f.copyTo(new Old(), IfExists.REPLACE))
+        .isInstanceOf(UnsupportedOperationException.class)
+        .hasMessage("This host does not replace files");
+    assertThatThrownBy(() -> f.moveTo(new Old(), IfExists.REPLACE))
+        .isInstanceOf(UnsupportedOperationException.class)
+        .hasMessage("This host does not replace files");
+  }
+
+  @Test
+  void failIsTheOneArgumentCall() throws Exception {
+    java.util.List<String> called = new java.util.ArrayList<>();
+    FileRef f =
+        new Old() {
+          @Override
+          public void moveTo(FileRef to) {
+            called.add("move");
+          }
+        };
+    f.moveTo(new Old(), IfExists.FAIL);
+    org.assertj.core.api.Assertions.assertThat(called).containsExactly("move");
   }
 }

@@ -213,6 +213,8 @@ com.modcron.node.FileRef method com.modcron.node.FilePage list(java.lang.String,
 com.modcron.node.FileRef method default boolean sameFile(com.modcron.node.FileRef) throws com.modcron.node.NodeError
 com.modcron.node.FileRef method default java.lang.String text()
 com.modcron.node.FileRef method default void copyTo(com.modcron.node.FileRef) throws com.modcron.node.NodeError
+com.modcron.node.FileRef method default void copyTo(com.modcron.node.FileRef, com.modcron.node.IfExists) throws com.modcron.node.NodeError
+com.modcron.node.FileRef method default void moveTo(com.modcron.node.FileRef, com.modcron.node.IfExists) throws com.modcron.node.NodeError
 com.modcron.node.FileRef method java.io.InputStream read() throws com.modcron.node.NodeError
 com.modcron.node.FileRef method java.lang.String area()
 com.modcron.node.FileRef method java.lang.String path()
@@ -360,6 +362,11 @@ com.modcron.node.HttpRequest record(java.lang.String method, java.lang.String pa
 com.modcron.node.HttpSource interface
 com.modcron.node.HttpSource method com.modcron.node.Registration listen(java.lang.String, java.lang.String, com.modcron.node.HttpHandler)
 com.modcron.node.HttpSource method default com.modcron.node.Registration listenStreamingBody(java.lang.String, java.lang.String, com.modcron.node.StreamingHttpHandler)
+com.modcron.node.IfExists enum
+com.modcron.node.IfExists field static final com.modcron.node.IfExists FAIL
+com.modcron.node.IfExists field static final com.modcron.node.IfExists REPLACE
+com.modcron.node.IfExists method static com.modcron.node.IfExists valueOf(java.lang.String)
+com.modcron.node.IfExists method static com.modcron.node.IfExists[] values()
 com.modcron.node.Logger interface
 com.modcron.node.Logger method default void error(java.lang.String)
 com.modcron.node.Logger method void debug(java.lang.String)
