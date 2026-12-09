@@ -7,8 +7,9 @@ package com.modcron.node;
  * before the body is read, on the request's thread, so it must be cheap (arithmetic, no I/O). The
  * listener uses it to turn away, before reading it, a body whose memory could not be given yet,
  * with 503 and {@code Retry-After}, so a large body that cannot be served does not hold the
- * listener's room for bodies in flight while it waits; one such body at a time is let through to
- * wait its turn.
+ * listener's room for bodies in flight while it waits; one such body at a time on the listener is
+ * let through to wait its turn. The server decides what counts as large (a quarter of a MiB at
+ * present); smaller bodies are not turned away this way.
  *
  * @since 0.9
  */
