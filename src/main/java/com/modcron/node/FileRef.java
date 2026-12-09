@@ -42,11 +42,15 @@ public interface FileRef {
 
   /**
    * Writes the file: {@code body} writes to the stream it is given, and the file is put in place
-   * only if it returns normally (closing is not saying a write is complete). For
-   * {@link WriteMode#REPLACE} and {@link WriteMode#CREATE_NEW} a failed write (the body throws, the
-   * disk fills, the free-space floor is reached) leaves the file as it was and nothing beside it;
-   * {@link WriteMode#APPEND} writes in place and cannot be undone: a failed append may leave a
-   * partial last part. Refused in words when the area's disk is below its free-space floor.
+   * only if it returns normally (closing is not saying a write is complete). For {@link
+   * WriteMode#REPLACE} and {@link WriteMode#CREATE_NEW} a failed write (the body throws, the disk
+   * fills, the free-space floor is reached) leaves the file as it was and nothing beside it; {@link
+   * WriteMode#APPEND} writes in place and cannot be undone: a failed append may leave a partial
+   * last part. Refused in words when the area's disk is below its free-space floor.
+   *
+   * <p>One writer of a file at a time: while a stream writes a file, the file is held, and another
+   * stream's write, a message's write, a delete or a move of it is refused in words naming the
+   * writer; messages appending to one file take turns, each written whole.
    */
   void write(WriteMode mode, FileWriter body) throws NodeError;
 
@@ -56,12 +60,50 @@ public interface FileRef {
    */
   FilePage list(String after, int max) throws NodeError;
 
-  /** Deletes the file, or an empty directory; a symbolic link is removed, not what it points to. */
+  /**
+   * Deletes the file, or an empty directory; a symbolic link is removed, not what it points to.
+   * Refused in words while a stream writes the file.
+   */
   void delete() throws NodeError;
 
   /**
    * Moves it to {@code to}, in this area or another this node may use; refused if {@code to}
-   * exists.
+   * exists, and while a stream writes either. Onto the same file under another name it is refused
+   * with a {@link NodeError} in words, and nothing changes.
    */
   void moveTo(FileRef to) throws NodeError;
+
+  /**
+   * Whether this and {@code other} are the same real file (since Node API 0.8): the same file
+   * reached through a symbolic link, a hard link, overlapping areas, an area path and a whole path,
+   * or another case on a disk that ignores case. For a file that does not exist yet, whether both
+   * would name the same file: the same name in the same real folder (by the disk's rules for case).
+   * Use it before changing a file by way of another (a copy or a move onto a name that may be the
+   * same file).
+   *
+   * @throws NodeError in words when the server cannot tell (a folder it may not read)
+   * @throws UnsupportedOperationException on a server before Node API 0.8 (a plugin built for 0.8
+   *     is not loaded there)
+   */
+  default boolean sameFile(FileRef other) throws NodeError {
+    throw new UnsupportedOperationException("This host cannot tell whether two files are the same");
+  }
+
+  /**
+   * Copies the file to {@code to}, in this area or another this node may use (since Node API 0.8).
+   * Whole or not at all: the copy is written beside the target and put in place only when complete.
+   * Refused with a {@link NodeError} in words, and nothing copied, when {@code to} exists, when
+   * this is a folder (folders are not copied), while a stream writes {@code to}, or while a stream
+   * appends to this file ("copied" means the whole file). Onto the same file under another name it
+   * is refused in words, and nothing changes. A stream that starts writing {@code to} during the
+   * copy is refused.
+   *
+   * @throws NodeError in words when it is refused or fails; {@link NotWhenSimulating} when
+   *     simulating
+   * @throws UnsupportedOperationException on a server before Node API 0.8 (a plugin built for 0.8
+   *     is not loaded there)
+   */
+  default void copyTo(FileRef to) throws NodeError {
+    throw new UnsupportedOperationException("This host does not copy files");
+  }
 }

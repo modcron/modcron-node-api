@@ -210,7 +210,9 @@ com.modcron.node.FileRef interface
 com.modcron.node.FileRef method boolean exists() throws com.modcron.node.NodeError
 com.modcron.node.FileRef method boolean isDirectory() throws com.modcron.node.NodeError
 com.modcron.node.FileRef method com.modcron.node.FilePage list(java.lang.String, int) throws com.modcron.node.NodeError
+com.modcron.node.FileRef method default boolean sameFile(com.modcron.node.FileRef) throws com.modcron.node.NodeError
 com.modcron.node.FileRef method default java.lang.String text()
+com.modcron.node.FileRef method default void copyTo(com.modcron.node.FileRef) throws com.modcron.node.NodeError
 com.modcron.node.FileRef method java.io.InputStream read() throws com.modcron.node.NodeError
 com.modcron.node.FileRef method java.lang.String area()
 com.modcron.node.FileRef method java.lang.String path()
