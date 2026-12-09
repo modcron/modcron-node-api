@@ -827,8 +827,21 @@ public interface Attachment {
     ByteBuffer asReadOnlyBuffer();
     byte[] copyBytes();
     byte[] bytesDoNotModify();            // the real array; the engine checks it afterwards
+    default boolean kept() { return true; }      // 0.8: false in history once a later node removed it
+    default String removedBy() { return null; }  // 0.8: the node that removed (or replaced) it
+    default boolean replaced() { return false; } // 0.8: replaced with new content, same name
 }
+// AttachmentNotKept (0.8): unchecked, naming the attachment and the node that removed it
 ```
+
+**An attachment a node removes is released from the history (0.8).** When a node emits a message without an
+attachment its input carried (`withoutAttachment`, a new message without it, or new content under the same name: a
+transform, a re-encode, an encryption), the message's history no longer keeps that attachment's data, so removing it frees its memory: the history entries that carried it list it with its name,
+content type, size and checksum, `kept()` false, `removedBy()` the node's name and `replaced()` true if it put new content in its place. Reading its data (`openStream`,
+`asReadOnlyBuffer`, `copyBytes`, `bytesDoNotModify`) throws `AttachmentNotKept` in words ("The data of attachment
+'call.mp3' (audio/mpeg, 24 MiB) is no longer kept: 'Speech to Text' removed it from the message, …"); a path reading
+`history[...].attachments` lists it with `"kept": false` and `"removedBy"`. Another branch that still carries the
+attachment keeps it. Test `kept()` first where an attachment from history is optional, without catching anything.
 
 **A history that keeps only its newest payloads (0.3).** With the server setting
 `modcron.message.history-payload-bytes` (off by default), a message's history keeps its newest payloads up to that

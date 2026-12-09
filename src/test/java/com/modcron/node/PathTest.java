@@ -288,7 +288,10 @@ class PathTest {
     assertThat(Path.templatePaths("a {{{payload.x}}")).containsExactly("payload.x}}");
   }
 
-  /** Path.render exactly as it was before relative URL templates, to check nothing changed for existing templates. */
+  /**
+   * Path.render exactly as it was before relative URL templates, to check nothing changed for
+   * existing templates.
+   */
   static String oldRender(String template, Message message) {
     if (template == null || template.indexOf('{') < 0) {
       return template;
@@ -573,5 +576,85 @@ class PathTest {
     // {{{ }}} is inserted as it is: the node type's own address check is the guard there.
     assertThat(Path.renderUrlPath("/me/{{{payload.two}}}", m)).isEqualTo("/me/..");
     assertThat(Path.render("{{payload.two}}", m)).isEqualTo("..");
+  }
+
+  /** A history entry's attachment a later node removed: its description, not its data. */
+  static final class Released implements Attachment {
+    @Override
+    public String name() {
+      return "call.mp3";
+    }
+
+    @Override
+    public String contentType() {
+      return "audio/mpeg";
+    }
+
+    @Override
+    public long size() {
+      return 24L << 20;
+    }
+
+    @Override
+    public String checksum() {
+      return "ab12";
+    }
+
+    @Override
+    public java.io.InputStream openStream() {
+      throw new AttachmentNotKept(this);
+    }
+
+    @Override
+    public java.nio.ByteBuffer asReadOnlyBuffer() {
+      throw new AttachmentNotKept(this);
+    }
+
+    @Override
+    public byte[] copyBytes() {
+      throw new AttachmentNotKept(this);
+    }
+
+    @Override
+    public byte[] bytesDoNotModify() {
+      throw new AttachmentNotKept(this);
+    }
+
+    @Override
+    public boolean kept() {
+      return false;
+    }
+
+    @Override
+    public String removedBy() {
+      return "Speech to Text";
+    }
+  }
+
+  @Test
+  void aHistoryAttachmentNoLongerKeptIsListedAsSuchAndItsWordsSayWhoRemovedIt() {
+    Hop h =
+        new Hop(
+            "id-rec",
+            "Recording",
+            "rec",
+            "out",
+            Instant.EPOCH,
+            json("{}"),
+            Set.of(),
+            5,
+            Map.of("call.mp3", new Released()));
+    Message m = new TestMessage(json("{}"), Set.of(), 4, List.of(h), null);
+    JsonNode a = m.valueAt("history[0].attachments[\"call.mp3\"]");
+    assertThat(a.path("size").asLong()).isEqualTo(24L << 20);
+    assertThat(a.path("kept").asBoolean(true)).isFalse();
+    assertThat(a.path("removedBy").asString()).isEqualTo("Speech to Text");
+    assertThat(m.valueAt("attachments")).isEmpty(); // a kept one lists neither
+    assertThatThrownBy(() -> new Released().copyBytes())
+        .isInstanceOf(AttachmentNotKept.class)
+        .hasMessage(
+            "The data of attachment 'call.mp3' (audio/mpeg, 24 MiB) is no longer kept: 'Speech"
+                + " to Text' removed it from the message, and the message's history keeps only its"
+                + " description");
   }
 }

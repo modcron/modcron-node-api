@@ -319,6 +319,12 @@ public final class Path {
       meta.put("contentType", a.contentType());
       meta.put("size", a.size());
       meta.put("checksum", a.checksum());
+      if (!a.kept()) {
+        // removed by a later node: listed, its data not kept (said, not thrown)
+        meta.put("kept", false);
+        meta.put("removedBy", a.removedBy());
+        if (a.replaced()) meta.put("replaced", true);
+      }
       o.set(a.name(), meta);
     }
     return o;

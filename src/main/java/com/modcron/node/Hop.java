@@ -16,6 +16,12 @@ import tools.jackson.databind.JsonNode;
  * silent null; read {@link #payloadNotKept()} first where an old payload is optional. Off by
  * default.
  *
+ * <p>An attachment a later node removed from the message is no longer kept in its history: the
+ * entries that carried it list it with {@link Attachment#kept()} false and the node that removed
+ * it, and reading its data throws {@link AttachmentNotKept}.
+ *
+ * @param attachments the message's attachments as it left this node; one a later node removed is
+ *     its description only ({@link Attachment#kept()} false)
  * @param payloadNotKept null, or why this entry's payload is not kept and how large it was; never
  *     set unless the server's operator set {@code modcron.message.history-payload-bytes}
  */
