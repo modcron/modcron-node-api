@@ -19,7 +19,7 @@ The Node API is not on Maven Central yet. Each release on this repository's
 jar and their SHA-256 sums. Install it into your local Maven repository once:
 
 ```sh
-mvn install:install-file -Dfile=modcron-node-api-0.6.0.jar -DpomFile=modcron-node-api-0.6.0.pom
+mvn install:install-file -Dfile=modcron-node-api-0.7.0.jar -DpomFile=modcron-node-api-0.7.0.pom
 ```
 
 and depend on it with `provided` scope (the server supplies it at run time; never bundle it):
@@ -28,7 +28,7 @@ and depend on it with `provided` scope (the server supplies it at run time; neve
 <dependency>
   <groupId>com.modcron</groupId>
   <artifactId>modcron-node-api</artifactId>
-  <version>0.6.0</version>
+  <version>0.7.0</version>
   <scope>provided</scope>
 </dependency>
 ```
@@ -64,6 +64,17 @@ version and is listed in `src/test/resources/node-api-removed-before-1.0.txt`.
 its own and a minor version that is not newer. A server with Node API 0.6 runs plugins built for 0.0
 to 0.6, and refuses one built for 0.7 or 1.0. A server says its version in `GET /api/v1/server`
 (`nodeApiVersion`).
+
+**Branches and releases.** `main` is the last release; `next` is where work lands, and is never
+rewritten: every commit on it is reviewed and goes on as a fast-forward. Each night every Modcron
+repository is built and tested together from its `next`. When the Node API's `next` names a `-SNAPSHOT`,
+a commit that changes only the version (`X.Y.0-SNAPSHOT` to `X.Y.0`) is put on it before that run; if
+the run passes, the commit it tested becomes `main` and is released as `X.Y.0` (a tag, and the jar, pom,
+sources, Javadoc and checksums on the Releases page), so a published Modcron server never carries an
+unreleased Node API. The first addition after a release raises `next` to the next minor `-SNAPSHOT`. A
+night whose run fails releases nothing, and `next` keeps the version (additions may still go into it)
+until a run passes. Tests that draw random inputs run a fixed list of seeds in that nightly run, so it
+is repeatable; exploring new seeds happens apart and never fails the run.
 
 The public surface is recorded in `src/test/resources/node-api-surface.txt`; `NodeApiSurfaceTest`
 fails when the surface changes without the version going up first. After a deliberate change, record
