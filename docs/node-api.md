@@ -915,8 +915,10 @@ Fact.mayDrop()  Fact.holdsBack()  Fact.addsTag(tag)  Fact.needsTag(tag)  Fact.ne
 Fact.callsOut()  Fact.streamPerMessage()  Fact.keepsLastStreamOnly()
 ```
 
-Declare what holds **for the config given**: Stream Buffer adds `end-of-stream` only when *Mark the end* is not `no`;
-File Write keeps only the last stream only in mode `replace`. A type that does not declare (null, the default, and every
+**Declare a fact only when it's true for this config; when it depends on the message, don't declare it.** Stream
+Buffer adds `end-of-stream` only when *Mark the end* is not `no`; File Write declares `keepsLastStreamOnly()` only in
+mode `replace` with a fixed path (a path taken from the message may write a file per message). A rule that cannot be
+sure then keeps quiet instead of nagging a flow that is right. A type that does not declare (null, the default, and every
 type built before 0.8) counts as `Facts.script()`: the rules keep quiet around it, so it never causes a hint. The set of
 facts is closed; a new one is an addition to the Node API. Hints never block a deploy, and a person can dismiss one on a
 node for good; some rules give a warning instead, as for anything `validate` finds.

@@ -13,8 +13,10 @@ import java.util.Objects;
  * <p>The set is closed: only the factories below make facts, and the engine's rules understand
  * these and no others. A new fact is an addition to the Node API (a new factory).
  *
- * <p>Declare only what holds for the config given. A fact that holds for some messages and not
- * others (a path taken from the message) is still declared; the rules word such hints as "might".
+ * <p>Declare a fact only when it is true for this config; when it depends on the message, do not
+ * declare it. A File Write whose path takes something from the message does not declare {@link
+ * #keepsLastStreamOnly()}, since each message may write a file of its own: the rule then keeps
+ * quiet rather than nag a flow that is right.
  */
 public final class Fact {
   private final String name;
