@@ -24,4 +24,15 @@ public @interface ServiceType {
 
   /** A Tabler outline icon name. */
   String icon() default "";
+
+  /**
+   * The endpoint a service of this type runs (since Node API 0.8): a handler that owns one path on
+   * a flows listener and hands requests to the nodes that name the service (its members, {@link
+   * Served}). The listener and path are fields of the service's settings, declared as a trigger's
+   * are ({@code @Field(kind = LISTENER, pathField = "path")}). The engine runs one instance per
+   * service, only while at least one deployed node names it; the default, {@code
+   * ServiceEndpoint.class}, is none.
+   */
+  @SuppressWarnings("rawtypes")
+  Class<? extends ServiceEndpoint> endpoint() default ServiceEndpoint.class;
 }

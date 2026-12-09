@@ -63,6 +63,14 @@ public record HttpRequest(
     return values == null || values.isEmpty() ? null : values.getFirst();
   }
 
+  /**
+   * The body's length in bytes, without copying it as {@link #body()} does: for a check of its size
+   * before reading it. Since Node API 0.8.
+   */
+  public int bodyLength() {
+    return body.length;
+  }
+
   /** A copy of the body. */
   @Override
   public byte[] body() {

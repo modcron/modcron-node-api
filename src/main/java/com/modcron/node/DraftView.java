@@ -76,4 +76,17 @@ public interface DraftView {
   default java.util.List<tools.jackson.databind.JsonNode> otherConfigs(String nodeTypeId) {
     return java.util.List.of();
   }
+
+  /**
+   * For a node type that is {@link Served}: the {@link Member#shown} JSON of the other members of
+   * the same service in the draft, across namespaces for a server service, so a type can refuse a
+   * duplicate (a tool name twice) before deploy. Empty for other nodes, or a host without the
+   * information. Fields of kind SECRET are removed by name, as in {@link Member#shown}. For a
+   * server service they come from other namespaces too: a problem's words must not quote them (say
+   * "a tool named X exists elsewhere on this service", never another member's flow or node name).
+   * Since Node API 0.8.
+   */
+  default java.util.List<tools.jackson.databind.JsonNode> serviceMembers() {
+    return java.util.List.of();
+  }
 }

@@ -7,7 +7,14 @@ package com.modcron.node;
  * Message#withReplyHandle(PendingReply)}; a node downstream answers with {@link NodeHost#reply}.
  */
 public interface PendingReply {
-  /** Answers the request. Returns false if it was already answered or has timed out. */
+  /**
+   * Answers the request. Returns false if it was already answered or has timed out.
+   *
+   * <p>A large answer may wait here while answers being written fill the listener's room (since
+   * Node API 0.8): the wait is the node's like its other waits (its time limit's clock stopped,
+   * ended by its stop, reset or a deploy) and ends as soon as the request no longer waits, which
+   * returns false with nothing kept. Hold none of your own locks across this call.
+   */
   boolean send(HttpReply reply);
 
   /** True while the request still waits for an answer. */
