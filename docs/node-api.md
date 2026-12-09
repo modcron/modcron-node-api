@@ -894,8 +894,10 @@ public record Problem(Severity severity, String field, String message,
 public enum Severity { ERROR, WARNING }
 
 public interface DraftView {
-    boolean reachableDownstream(String nodeTypeId);   // from this node, following connections
-    boolean reachableUpstream(String nodeTypeId);
+    @Deprecated boolean reachableDownstream(String nodeTypeId);   // since 0.9: ask by fact, downstreamHas
+    @Deprecated boolean reachableUpstream(String nodeTypeId);
+    default Reach downstreamHas(Fact fact);   // 0.9: a node reached from this one declares it? YES, NO or CANT_TELL
+    default Reach upstreamHas(Fact fact);
     default List<String> outsideInputTriggersUpstream();   // names of the upstream triggers that declare takesOutsideInput
     boolean secretExists(String name);
     boolean variableExists(String name);
@@ -928,6 +930,7 @@ Facts.script()                            // depends on code (JS Function, scrip
 
 Fact.mayDrop()  Fact.holdsBack()  Fact.addsTag(tag)  Fact.needsTag(tag)  Fact.needsOrder()
 Fact.callsOut()  Fact.streamPerMessage()  Fact.keepsLastStreamOnly()
+Fact.holdsCaller()  Fact.answersCaller()   // since 0.9
 ```
 
 **Declare a fact only when it's true for this config; when it depends on the message, don't declare it.** Stream
@@ -937,6 +940,19 @@ sure then keeps quiet instead of nagging a flow that is right. A type that does 
 type built before 0.8) counts as `Facts.script()`: the rules keep quiet around it, so it never causes a hint. The set of
 facts is closed; a new one is an addition to the Node API. Hints never block a deploy, and a person can dismiss one on a
 node for good; some rules give a warning instead, as for anything `validate` finds.
+
+**Callers (since 0.9).** A trigger whose messages come with someone outside waiting on the connection (HTTP In, HTTP
+Stream In, an MCP tool) declares `holdsCaller()`, whatever it does about answering; a node that answers that caller
+(HTTP Response) declares `answersCaller()`. The draft check gives one rule over them: a node declaring `answersCaller()`
+with nothing upstream that declares `holdsCaller()` is an **error** ("Nothing upstream of 'x' brings a caller, so there is
+no request to answer"), quiet when a node on the way declares nothing or depends on code. What depends on a node's own
+config and reply connector (Reply is *wait* and nothing answers; answered twice) stays in its own `validate`, asked by
+fact: `draft.downstreamHas(Fact.answersCaller())` answers `YES`, `NO` or `CANT_TELL` (a node on the way declares
+nothing or depends on code: keep quiet then), following message connections through uses of components as the flow
+runs. A server before 0.9 answers `CANT_TELL`. Every fact knows the Node API version it came in (`fact.since()`): a type
+built for an older Node API could not declare it, so the check takes that type as "can't tell" for it, never a
+definite no, and a new fact never turns an older plugin's flow into a problem. `reachableDownstream(typeId)`/`reachableUpstream(typeId)` are deprecated:
+a check that names another node type misses a plugin's node that does the same.
 
 ## Native Function (core node)
 

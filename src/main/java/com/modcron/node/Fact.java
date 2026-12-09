@@ -21,10 +21,16 @@ import java.util.Objects;
 public final class Fact {
   private final String name;
   private final String tag;
+  private final String since;
 
   private Fact(String name, String tag) {
+    this(name, tag, "0.8");
+  }
+
+  private Fact(String name, String tag, String since) {
     this.name = name;
     this.tag = tag;
+    this.since = since;
   }
 
   private static Fact tagged(String name, String tag) {
@@ -78,9 +84,33 @@ public final class Fact {
     return new Fact("keeps-last-stream-only", null);
   }
 
+  /**
+   * A caller comes in with this node's messages: someone outside waits on the connection the
+   * message came by (an HTTP request, an MCP tool call). Declared whatever the node does about
+   * answering. Since Node API 0.9.
+   */
+  public static Fact holdsCaller() {
+    return new Fact("holds-caller", null, "0.9");
+  }
+
+  /** The node answers the caller its message came with (HTTP Response). Since Node API 0.9. */
+  public static Fact answersCaller() {
+    return new Fact("answers-caller", null, "0.9");
+  }
+
   /** The fact's name: {@code adds-tag}, {@code needs-order}, … (the factory's, in words). */
   public String name() {
     return name;
+  }
+
+  /**
+   * The Node API version this fact came in ({@code "0.8"}, {@code "0.9"}). A node type built for an
+   * older Node API could not declare it, so its silence about the fact says nothing: the draft
+   * check takes such a type as "can't tell" for it, never as a definite no, and a newer fact never
+   * turns an older plugin's flow into a problem. Since Node API 0.9.
+   */
+  public String since() {
+    return since;
   }
 
   /** The tag of {@code adds-tag} and {@code needs-tag}; null for the others. */

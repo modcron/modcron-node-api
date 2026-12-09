@@ -13,10 +13,52 @@ public interface DraftView {
     return name == null || name.isBlank() || "default".equals(name);
   }
 
-  /** Whether a node of this type is reachable from this node, following connections. */
+  /**
+   * Whether a node of this type is reachable from this node, following connections.
+   *
+   * @deprecated since 0.9: a check that names another node type misses a plugin's node that does
+   *     the same. Ask by fact instead: {@link #downstreamHas(Fact)}.
+   */
+  @Deprecated(since = "0.9", forRemoval = true)
   boolean reachableDownstream(String nodeTypeId);
 
+  /**
+   * Whether a node of this type is upstream of this node, following connections.
+   *
+   * @deprecated since 0.9, as {@link #reachableDownstream(String)}: ask {@link #upstreamHas(Fact)}.
+   */
+  @Deprecated(since = "0.9", forRemoval = true)
   boolean reachableUpstream(String nodeTypeId);
+
+  /**
+   * What a search of the flow for a fact found (since Node API 0.9): {@link #YES} a node there
+   * declares it; {@link #NO} none does and every node on the way declares its facts; {@link
+   * #CANT_TELL} none declares it, but a node on the way declares nothing or depends on code ({@link
+   * Facts#script()}), so it might: a check should then keep quiet.
+   *
+   * <p>More values may come in a later release: act on {@code == YES} and {@code == NO} and treat
+   * anything else as can't tell; do not write an exhaustive {@code switch} over it.
+   */
+  enum Reach {
+    YES,
+    NO,
+    CANT_TELL
+  }
+
+  /**
+   * Whether a node reached from this one, following message connections (through uses of
+   * components, as the flow runs), declares {@code fact}: {@code
+   * downstreamHas(Fact.answersCaller())} asks whether anything downstream answers this node's
+   * callers. Since Node API 0.9; a server before it answers {@link Reach#CANT_TELL}.
+   */
+  default Reach downstreamHas(Fact fact) {
+    return Reach.CANT_TELL;
+  }
+
+  /** As {@link #downstreamHas(Fact)}, following connections back to the nodes upstream. */
+  default Reach upstreamHas(Fact fact) {
+    return Reach.CANT_TELL;
+  }
 
   /**
    * The names of the triggers upstream of this node, following connections within this flow, whose
