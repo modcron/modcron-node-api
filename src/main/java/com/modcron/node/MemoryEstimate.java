@@ -19,11 +19,19 @@ public final class MemoryEstimate {
   }
 
   /**
-   * A JSON value parsed from this many characters of text: structured data (many small objects and
-   * fields) takes about six times its text; long strings about twice.
+   * A JSON value parsed from this many characters of text, as the tree holds it once parsed. One
+   * factor for every shape, the worst common one, so that what is reserved is enough: measured after
+   * a collection, a tree takes 5 to 10 times its text for records of a few fields, about 6 times
+   * for arrays of short strings and 3 times for numbers, but more for small objects and arrays,
+   * nested or not: about 16 for {@code {"k":[1,"v",{"x":null}]}}, up to about 24 for {@code
+   * {"a":1}} each. 12 covers records with room; a node that parses small containers in bulk
+   * reserves more itself. The factors are for compressed object pointers (heaps under 32 GB);
+   * without them they are about 1.5 times higher.
+   *
+   * @since 0.8 (12 times; 6 before, which records outgrew)
    */
   public static long jsonText(long chars) {
-    return 6 * chars + 64;
+    return 12 * chars + 64;
   }
 
   /** Rows of text, each about {@code avgRowChars} characters, held as JSON objects. */
