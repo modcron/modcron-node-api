@@ -20,6 +20,17 @@ public interface ProcessNode<C extends Record> {
    */
   Outputs onMessage(Message in, NodeHost<C> host) throws Exception;
 
+  /**
+   * Called when the wake this node asked for with {@link NodeHost#wakeAfter} is due (since Node API
+   * 0.9): between messages, on one of its workers; the result is sent as {@link #onMessage}'s is
+   * (time limit, error output, crash). Throw {@link NodeError} for an expected failure: its words
+   * are logged and the node's error count goes up (there is no message to send on). Nothing by
+   * default.
+   */
+  default Outputs onWake(NodeHost<C> host) throws Exception {
+    return Outputs.none();
+  }
+
   /** Called after the last message. */
   default void stop(NodeHost<C> host) {}
 

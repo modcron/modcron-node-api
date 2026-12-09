@@ -918,6 +918,27 @@ public final class Cron {
 
 **`Cron.check(expression)`** is the scheduler's own parser ([cron.md](cron.md)), so an expression that passes it starts when a trigger registers it, and one that fails it would fail the trigger's start. It refuses an expression that can never run (`0 0 30 2 *`). A pure function: call it from `validate`, `Problem.error("cron", problem)` for each. The parser itself (`com.modcron.node.internal.CronSchedule`) is not part of the Node API.
 
+## Waking a processing node (since Node API 0.9)
+
+A processing node emits only from `onMessage`, unless it asks to be woken: a Watchdog that sends a message when
+nothing arrived for a while.
+
+```java
+host.wakeAfter(Duration.ofSeconds(30));   // one wake per node; asking again replaces it; at least 100 ms
+host.cancelWake();
+default Outputs onWake(NodeHost<C> host) { return Outputs.none(); }   // ProcessNode
+host.newMessage(payload, lastSeen);       // own trace, no history; lastSeen named in sources()
+```
+
+The engine calls `onWake` once, on one of the node's workers between messages: never while a handler of it runs,
+and ahead of the messages waiting then, so a backlog does not hold it up. Its result is sent as a handler's
+(time limit, crash; a `NodeError` is logged and counted, there being no message for the error output). Ask from
+`start` to count from the deploy. The time stops while the node is paused or disabled; a stop, a redeploy, a reset
+or a restart ends the wake. A simulation never wakes. **At least 100 ms:** a node that asks again from `onWake`
+is a loop with no hop limit, so it runs at most 10 times a second, the same bound as a Control node's Trigger now.
+The node's status counts `wakes` and says when it wakes itself. In tests, `NodeHarness.advance(d)` fires a due
+wake, `wake()` fires the one pending now and `pendingWake()` says how long until it.
+
 ## Facts and hints (since Node API 0.8)
 
 A node type may say what is true of a node of a given config, so the draft check can give **hints**: quiet notes that a

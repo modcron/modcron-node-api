@@ -474,6 +474,7 @@ com.modcron.node.NodeControl method void perform(java.lang.String, java.lang.Str
 com.modcron.node.NodeError class extends java.lang.Exception
 com.modcron.node.NodeError new(java.lang.String)
 com.modcron.node.NodeError new(java.lang.String, java.lang.Throwable)
+com.modcron.node.NodeHost field static final java.time.Duration MIN_WAKE
 com.modcron.node.NodeHost interface <C extends java.lang.Record>
 com.modcron.node.NodeHost method C config()
 com.modcron.node.NodeHost method com.modcron.node.Context context(com.modcron.node.Context$Level)
@@ -485,6 +486,7 @@ com.modcron.node.NodeHost method default boolean simulating()
 com.modcron.node.NodeHost method default com.modcron.node.Files files()
 com.modcron.node.NodeHost method default com.modcron.node.Message awaitNext()
 com.modcron.node.NodeHost method default com.modcron.node.Message awaitNext(java.time.Duration)
+com.modcron.node.NodeHost method default com.modcron.node.Message newMessage(tools.jackson.databind.JsonNode, com.modcron.node.Message[])
 com.modcron.node.NodeHost method default com.modcron.node.Message take(java.lang.String)
 com.modcron.node.NodeHost method default com.modcron.node.Network network()
 com.modcron.node.NodeHost method default com.modcron.node.NodeConnections connections()
@@ -506,7 +508,9 @@ com.modcron.node.NodeHost method default java.util.Optional<com.modcron.node.Geo
 com.modcron.node.NodeHost method default javax.net.ssl.SSLSocketFactory tlsSocketFactory(com.modcron.node.TlsTrust) throws com.modcron.node.NodeError
 com.modcron.node.NodeHost method default javax.net.ssl.X509ExtendedTrustManager trustManager(com.modcron.node.TlsTrust, java.lang.String) throws com.modcron.node.NodeError
 com.modcron.node.NodeHost method default javax.net.ssl.X509TrustManager trustManager(com.modcron.node.TlsTrust) throws com.modcron.node.NodeError
+com.modcron.node.NodeHost method default void cancelWake()
 com.modcron.node.NodeHost method default void sleep(java.time.Duration)
+com.modcron.node.NodeHost method default void wakeAfter(java.time.Duration)
 com.modcron.node.NodeHost method java.lang.String secret(java.lang.String)
 com.modcron.node.NodeHost method java.lang.String variable(java.lang.String)
 com.modcron.node.NodeHost method java.time.Instant now()
@@ -715,6 +719,7 @@ com.modcron.node.ProcessNode interface <C extends java.lang.Record>
 com.modcron.node.ProcessNode method com.modcron.node.Outputs onMessage(com.modcron.node.Message, com.modcron.node.NodeHost<C>) throws java.lang.Exception
 com.modcron.node.ProcessNode method default boolean skipsTlsChecks(C, com.modcron.node.ServiceView)
 com.modcron.node.ProcessNode method default com.modcron.node.Facts facts(C)
+com.modcron.node.ProcessNode method default com.modcron.node.Outputs onWake(com.modcron.node.NodeHost<C>) throws java.lang.Exception
 com.modcron.node.ProcessNode method default java.util.List<com.modcron.node.Choice> options(java.lang.String, C, com.modcron.node.FormView) throws com.modcron.node.NodeError
 com.modcron.node.ProcessNode method default java.util.List<com.modcron.node.ConnectionNeed> connections(C, com.modcron.node.ServiceView)
 com.modcron.node.ProcessNode method default java.util.List<com.modcron.node.Param> params(java.lang.String, C, com.modcron.node.FormView) throws com.modcron.node.NodeError

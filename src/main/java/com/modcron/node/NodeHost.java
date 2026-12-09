@@ -210,6 +210,43 @@ public interface NodeHost<C extends Record> {
     throw new UnsupportedOperationException("This host has no inbox");
   }
 
+  /** The least time {@link #wakeAfter} takes: 100 ms. */
+  Duration MIN_WAKE = Duration.ofMillis(100);
+
+  /**
+   * A processing node asks to be woken (since Node API 0.9): after {@code after}, the engine calls
+   * {@link ProcessNode#onWake} once, on one of the node's workers between messages (never while one
+   * of its handlers runs, and ahead of messages waiting then), and sends its result as a handler's.
+   * One wake per node: asking again replaces the one pending. May be asked from {@code start}
+   * (count from the deploy), {@code onMessage} or {@code onWake}. The time stops while the node is
+   * paused or disabled and goes on when it resumes; a stop, a redeploy, a reset or a restart ends
+   * it ({@code start} asks again if it wants). Never in a simulation.
+   *
+   * <p>At least {@link #MIN_WAKE}: a node that asks again from {@code onWake} is a loop with no hop
+   * limit (its messages are new), so it runs at most 10 times a second, the same bound as a Control
+   * node's Trigger now.
+   *
+   * @throws IllegalArgumentException for less than {@link #MIN_WAKE}, in words
+   */
+  default void wakeAfter(Duration after) {
+    throw new UnsupportedOperationException("This host cannot wake a node");
+  }
+
+  /** Ends the wake pending, if any (since Node API 0.9). */
+  default void cancelWake() {
+    throw new UnsupportedOperationException("This host cannot wake a node");
+  }
+
+  /**
+   * A new message (since Node API 0.9): its own id and trace, no history, this payload; {@code
+   * sources} named in {@link Message#sources()} without taking their trace (as a message a Control
+   * node's Trigger now starts). For a node's result that is not the next step of a message, such as
+   * what {@link ProcessNode#onWake} sends.
+   */
+  default Message newMessage(tools.jackson.databind.JsonNode payload, Message... sources) {
+    throw new UnsupportedOperationException("This host cannot make a new message");
+  }
+
   /** {@link #awaitNext(Duration)} without a limit. */
   default Message awaitNext() {
     throw new UnsupportedOperationException("This host cannot wait for messages");
