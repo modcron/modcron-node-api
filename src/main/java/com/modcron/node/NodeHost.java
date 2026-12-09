@@ -307,6 +307,23 @@ public interface NodeHost<C extends Record> {
   }
 
   /**
+   * The trust manager behind {@link #tlsSocketFactory(TlsTrust)} (since Node API 0.8), for a
+   * library that does TLS inside its own protocol and takes a trust manager rather than a socket
+   * factory (a database driver, say). {@link TlsTrust#VERIFIED}: the authorities this server trusts
+   * (Java's own and {@code modcron.tls.extra-certificates}), checking each chain as every
+   * connection of the server does; {@link TlsTrust#UNVERIFIED}: any chain, only for a node whose
+   * type says {@code skipsTlsChecks}. It checks the chain only: turn on the library's own host name
+   * check where it has one (and off with {@link TlsTrust#UNVERIFIED}).
+   *
+   * @throws NodeError in words when this node's type does not say it skips TLS checks
+   * @throws UnsupportedOperationException on a server before Node API 0.8 (a plugin built for 0.8
+   *     is not loaded there)
+   */
+  default javax.net.ssl.X509TrustManager trustManager(TlsTrust trust) throws NodeError {
+    throw new UnsupportedOperationException("This host gives no trust manager");
+  }
+
+  /**
    * TCP and UDP for this node: connections the engine opens, counts and closes (see {@link
    * Network}). In a test run every call throws {@link NotWhenSimulating}.
    */

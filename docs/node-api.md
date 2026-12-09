@@ -706,9 +706,11 @@ HttpClient http = host.httpClient(TlsTrust.UNVERIFIED).build();
 host.network().connect(host, port, TcpOptions.DEFAULTS.withTls(true), TlsTrust.UNVERIFIED);
 host.webSocket().connect(url, headers, handler, TlsTrust.UNVERIFIED);
 SSLSocketFactory f = host.tlsSocketFactory(TlsTrust.UNVERIFIED); // a library's own sockets (MQTT)
+X509TrustManager t = host.trustManager(TlsTrust.UNVERIFIED); // TLS inside a library's protocol (since 0.8)
 ```
 
 - **Only a node whose type says so for its config** gets `TlsTrust.UNVERIFIED`; any other is refused with a `NodeError` in words. It is for that client or connection alone: never the JVM's default, the server's other connections, or the server's own calls (plugin catalogue, downloads, update checks, sign-in).
+- **A library that does TLS inside its own protocol** (a database driver that takes a trust manager, such as SQL Server's) gets `host.trustManager(trust)` (since 0.8): the same trust as `tlsSocketFactory`, for the chain only; the library's own host name check stays on with `VERIFIED`.
 - **What it switches off:** the chain (any issuer, self-signed, expired) and the host name, nothing else; protocol versions and ciphers are as for any connection, and a client certificate is still offered. A library that checks the host name itself (Paho's `setHttpsHostnameVerificationEnabled`) is told so by the node.
 - **It is made visible:** the draft check warns in one line ("'Name' does not check the server's certificate: anything it sends can be read or changed on the way."), the node log says the same when the node starts, and `GET /running` carries `skipsTlsChecks: true` on the node.
 - **A node that checks and meets a certificate no authority vouches for** is refused in words naming both ways out: put that authority's certificate in `modcron.tls.extra-certificates` and restart, or turn on the node's option, if it has one.
