@@ -199,6 +199,25 @@ public final class Outputs {
         add(streams, new Opening(output, origin, info, writer)));
   }
 
+  /**
+   * As {@link #andStream(String, Message, StreamInfo, StreamWriter)}, with a writer that ends with a
+   * result of its own ({@link ResultWriter}). Since Node API 0.8.
+   *
+   * <ul>
+   *   <li>The stream ended cleanly ({@code write} returned without throwing and the stream was not
+   *       cut afterwards by a reader failing or a stop): the writer's result is sent after the
+   *       stream's {@code ended}, as a handler's result is.
+   *   <li>No room for another stream: as with a plain writer, nothing of this result is delivered
+   *       and the message leaves by the error output in words; {@link ResultWriter#refused} is
+   *       called besides, and its result is sent.
+   *   <li>Nothing connected to the output: this result is delivered as usual (no stream, no
+   *       {@code write}); {@link ResultWriter#refused} is called besides, and its result is sent.
+   * </ul>
+   */
+  public Outputs andStream(String output, Message origin, StreamInfo info, ResultWriter writer) {
+    return andStream(output, origin, info, new ResultWriter.Writing(writer));
+  }
+
   /** The streams this result opens (from {@link #andStream}). */
   public List<Opening> streams() {
     return streams;

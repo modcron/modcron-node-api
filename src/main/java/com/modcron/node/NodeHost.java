@@ -85,6 +85,19 @@ public interface NodeHost<C extends Record> {
   List<OutputInfo> outputs();
 
   /**
+   * The node's stream outputs, as {@link #outputs()} gives its message outputs: each with whether
+   * it is wired and to whom, current across deploys. A node that pays for what it streams can skip
+   * the call when nothing is connected. In Simulate every stream output counts as wired. An engine
+   * that does not list stream outputs gives an empty list: treat an output missing from the list
+   * as wired. For a stream target, {@link TargetInfo#inboxDepth()} is null (a stream input has no
+   * inbox) and {@link TargetInfo#accepting()} is false while the node there is disabled or failed.
+   * Since Node API 0.8.
+   */
+  default List<OutputInfo> streamOutputs() {
+    return List.of();
+  }
+
+  /**
    * Answers the HTTP request this message came from.
    *
    * @throws NodeError if the message carries no request, or it was already answered or timed out

@@ -488,6 +488,7 @@ com.modcron.node.NodeHost method default java.net.http.HttpClient$Builder httpCl
 com.modcron.node.NodeHost method default java.nio.file.Path pluginData() throws com.modcron.node.NodeError
 com.modcron.node.NodeHost method default java.time.ZoneId timeZone()
 com.modcron.node.NodeHost method default java.util.List<com.modcron.node.Message> take(java.util.Collection<java.lang.String>)
+com.modcron.node.NodeHost method default java.util.List<com.modcron.node.OutputInfo> streamOutputs()
 com.modcron.node.NodeHost method default java.util.List<com.modcron.node.WaitingMessage> inbox()
 com.modcron.node.NodeHost method default java.util.Optional<com.modcron.node.GeoPoint> location()
 com.modcron.node.NodeHost method default javax.net.ssl.SSLSocketFactory tlsSocketFactory(com.modcron.node.TlsTrust) throws com.modcron.node.NodeError
@@ -570,6 +571,7 @@ com.modcron.node.Outputs method com.modcron.node.Outputs allOrNothing()
 com.modcron.node.Outputs method com.modcron.node.Outputs and(java.lang.String, com.modcron.node.Message)
 com.modcron.node.Outputs method com.modcron.node.Outputs andError(com.modcron.node.Message, java.lang.String)
 com.modcron.node.Outputs method com.modcron.node.Outputs andNotYet(com.modcron.node.Message, java.time.Duration)
+com.modcron.node.Outputs method com.modcron.node.Outputs andStream(java.lang.String, com.modcron.node.Message, com.modcron.node.StreamInfo, com.modcron.node.ResultWriter)
 com.modcron.node.Outputs method com.modcron.node.Outputs andStream(java.lang.String, com.modcron.node.Message, com.modcron.node.StreamInfo, com.modcron.node.StreamWriter)
 com.modcron.node.Outputs method java.lang.String errorWhat()
 com.modcron.node.Outputs method java.util.List<com.modcron.node.Outputs$Emission> emissions()
@@ -712,6 +714,13 @@ com.modcron.node.Registration method void close()
 com.modcron.node.ReplyBody abstract class extends java.io.OutputStream
 com.modcron.node.ReplyBody method void abort()
 com.modcron.node.ReplyBody new()
+com.modcron.node.ResultWriter interface
+com.modcron.node.ResultWriter method com.modcron.node.Outputs write(java.io.OutputStream, com.modcron.node.WriterContext) throws java.lang.Exception
+com.modcron.node.ResultWriter method default com.modcron.node.Outputs refused(java.lang.String, com.modcron.node.WriterContext) throws java.lang.Exception
+com.modcron.node.ResultWriter$Writing final class implements com.modcron.node.StreamWriter
+com.modcron.node.ResultWriter$Writing method com.modcron.node.ResultWriter writer()
+com.modcron.node.ResultWriter$Writing method void write(java.io.OutputStream) throws java.lang.Exception
+com.modcron.node.ResultWriter$Writing new(com.modcron.node.ResultWriter)
 com.modcron.node.ScheduleSource interface
 com.modcron.node.ScheduleSource method com.modcron.node.Registration cron(java.lang.String, java.time.ZoneId, java.util.function.Consumer<com.modcron.node.ScheduledRun>)
 com.modcron.node.ScheduleSource method com.modcron.node.Registration every(java.time.Duration, java.util.function.Consumer<com.modcron.node.ScheduledRun>)
@@ -971,6 +980,10 @@ com.modcron.node.WriteMode field static final com.modcron.node.WriteMode CREATE_
 com.modcron.node.WriteMode field static final com.modcron.node.WriteMode REPLACE
 com.modcron.node.WriteMode method static com.modcron.node.WriteMode valueOf(java.lang.String)
 com.modcron.node.WriteMode method static com.modcron.node.WriteMode[] values()
+com.modcron.node.WriterContext field static final com.modcron.node.WriterContext NONE
+com.modcron.node.WriterContext interface
+com.modcron.node.WriterContext method com.modcron.node.Logger log()
+com.modcron.node.WriterContext method com.modcron.node.NodeMemory memory()
 com.modcron.node.processing.NodeTypeIndexProcessor field static final java.lang.String BUILT_FOR
 com.modcron.node.processing.NodeTypeIndexProcessor field static final java.lang.String INDEX
 com.modcron.node.processing.NodeTypeIndexProcessor final class extends javax.annotation.processing.AbstractProcessor
