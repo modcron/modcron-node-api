@@ -32,6 +32,8 @@ com.modcron.node.Attachment method long size()
 com.modcron.node.AttachmentNotKept final class extends java.lang.RuntimeException
 com.modcron.node.AttachmentNotKept method com.modcron.node.Attachment attachment()
 com.modcron.node.AttachmentNotKept new(com.modcron.node.Attachment)
+com.modcron.node.BodyNeed interface
+com.modcron.node.BodyNeed method long bytes(java.lang.String, long)
 com.modcron.node.Choice method final boolean equals(java.lang.Object)
 com.modcron.node.Choice method final int hashCode()
 com.modcron.node.Choice method final java.lang.String toString()
@@ -406,6 +408,7 @@ com.modcron.node.HttpRequest new(java.lang.String, java.lang.String, java.util.M
 com.modcron.node.HttpRequest record(java.lang.String method, java.lang.String path, java.util.Map<java.lang.String, java.lang.String> query, java.util.Map<java.lang.String, java.util.List<java.lang.String>> headers, java.lang.String contentType, byte[] body, java.lang.String pathRest, java.lang.String url)
 com.modcron.node.HttpSource interface
 com.modcron.node.HttpSource method com.modcron.node.Registration listen(java.lang.String, java.lang.String, com.modcron.node.HttpHandler)
+com.modcron.node.HttpSource method default com.modcron.node.Registration listen(java.lang.String, java.lang.String, com.modcron.node.HttpHandler, com.modcron.node.BodyNeed)
 com.modcron.node.HttpSource method default com.modcron.node.Registration listenStreamingBody(java.lang.String, java.lang.String, com.modcron.node.StreamingHttpHandler)
 com.modcron.node.IfExists enum
 com.modcron.node.IfExists field static final com.modcron.node.IfExists FAIL

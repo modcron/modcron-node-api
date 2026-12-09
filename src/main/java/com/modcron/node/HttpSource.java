@@ -16,8 +16,18 @@ public interface HttpSource {
   Registration listen(String method, String path, HttpHandler handler);
 
   /**
-   * As {@link #listen}, handing each request's body on unread to the handler, so a body of any
-   * size goes through at the sender's pace (an upload into a stream). Since Node API 0.7.
+   * As {@link #listen}, saying what each body will need of the server's working memory once read
+   * ({@link BodyNeed}, asked before the body is read): a body whose memory could not be given yet
+   * is turned away unread with 503 and {@code Retry-After}, one such at a time let through to wait.
+   * A host that cannot ask listens as {@link #listen} does. Since Node API 0.9.
+   */
+  default Registration listen(String method, String path, HttpHandler handler, BodyNeed need) {
+    return listen(method, path, handler);
+  }
+
+  /**
+   * As {@link #listen}, handing each request's body on unread to the handler, so a body of any size
+   * goes through at the sender's pace (an upload into a stream). Since Node API 0.7.
    */
   default Registration listenStreamingBody(
       String method, String path, StreamingHttpHandler handler) {
