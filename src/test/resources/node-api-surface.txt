@@ -1,4 +1,4 @@
-version=0.7.0
+version=0.8.0-SNAPSHOT
 com.modcron.node.AcceptedConnection interface
 com.modcron.node.AcceptedConnection method com.modcron.node.SocketPeer peer()
 com.modcron.node.AcceptedConnection method java.nio.channels.SocketChannel channel()
@@ -100,6 +100,31 @@ com.modcron.node.ErrorRecord method java.lang.String what()
 com.modcron.node.ErrorRecord method java.time.Instant at()
 com.modcron.node.ErrorRecord new(java.lang.String, java.lang.String, java.lang.String, boolean, java.time.Instant)
 com.modcron.node.ErrorRecord record(java.lang.String nodeId, java.lang.String nodeName, java.lang.String what, boolean crash, java.time.Instant at)
+com.modcron.node.Fact final class
+com.modcron.node.Fact method boolean equals(java.lang.Object)
+com.modcron.node.Fact method int hashCode()
+com.modcron.node.Fact method java.lang.String name()
+com.modcron.node.Fact method java.lang.String tag()
+com.modcron.node.Fact method java.lang.String toString()
+com.modcron.node.Fact method static com.modcron.node.Fact addsTag(java.lang.String)
+com.modcron.node.Fact method static com.modcron.node.Fact callsOut()
+com.modcron.node.Fact method static com.modcron.node.Fact holdsBack()
+com.modcron.node.Fact method static com.modcron.node.Fact keepsLastStreamOnly()
+com.modcron.node.Fact method static com.modcron.node.Fact mayDrop()
+com.modcron.node.Fact method static com.modcron.node.Fact needsOrder()
+com.modcron.node.Fact method static com.modcron.node.Fact needsTag(java.lang.String)
+com.modcron.node.Fact method static com.modcron.node.Fact streamPerMessage()
+com.modcron.node.Facts final class
+com.modcron.node.Facts method boolean equals(java.lang.Object)
+com.modcron.node.Facts method boolean has(com.modcron.node.Fact)
+com.modcron.node.Facts method boolean isScript()
+com.modcron.node.Facts method int hashCode()
+com.modcron.node.Facts method java.lang.String toString()
+com.modcron.node.Facts method java.util.List<com.modcron.node.Fact> list()
+com.modcron.node.Facts method static com.modcron.node.Facts none()
+com.modcron.node.Facts method static com.modcron.node.Facts of(com.modcron.node.Fact[])
+com.modcron.node.Facts method static com.modcron.node.Facts of(java.util.List<com.modcron.node.Fact>)
+com.modcron.node.Facts method static com.modcron.node.Facts script()
 com.modcron.node.Field annotation
 com.modcron.node.Field method boolean notCopiedOnDuplicate() default false
 com.modcron.node.Field method boolean processingOnly() default false
@@ -634,6 +659,7 @@ com.modcron.node.Problem record(com.modcron.node.Severity severity, java.lang.St
 com.modcron.node.ProcessNode interface <C extends java.lang.Record>
 com.modcron.node.ProcessNode method com.modcron.node.Outputs onMessage(com.modcron.node.Message, com.modcron.node.NodeHost<C>) throws java.lang.Exception
 com.modcron.node.ProcessNode method default boolean skipsTlsChecks(C, com.modcron.node.ServiceView)
+com.modcron.node.ProcessNode method default com.modcron.node.Facts facts(C)
 com.modcron.node.ProcessNode method default java.util.List<com.modcron.node.Choice> options(java.lang.String, C, com.modcron.node.FormView) throws com.modcron.node.NodeError
 com.modcron.node.ProcessNode method default java.util.List<com.modcron.node.ConnectionNeed> connections(C, com.modcron.node.ServiceView)
 com.modcron.node.ProcessNode method default java.util.List<com.modcron.node.Param> params(java.lang.String, C, com.modcron.node.FormView) throws com.modcron.node.NodeError
@@ -822,6 +848,7 @@ com.modcron.node.TriggerHost method void emit(java.lang.String, com.modcron.node
 com.modcron.node.TriggerHost method void fail(java.lang.Throwable)
 com.modcron.node.TriggerNode interface <C extends java.lang.Record>
 com.modcron.node.TriggerNode method default boolean skipsTlsChecks(C, com.modcron.node.ServiceView)
+com.modcron.node.TriggerNode method default com.modcron.node.Facts facts(C)
 com.modcron.node.TriggerNode method default java.util.List<com.modcron.node.Choice> options(java.lang.String, C, com.modcron.node.FormView) throws com.modcron.node.NodeError
 com.modcron.node.TriggerNode method default java.util.List<com.modcron.node.ConnectionNeed> connections(C, com.modcron.node.ServiceView)
 com.modcron.node.TriggerNode method default java.util.List<com.modcron.node.Param> params(java.lang.String, C, com.modcron.node.FormView) throws com.modcron.node.NodeError

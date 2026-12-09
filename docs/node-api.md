@@ -898,6 +898,29 @@ public final class Cron {
 
 **`Cron.check(expression)`** is the scheduler's own parser ([cron.md](cron.md)), so an expression that passes it starts when a trigger registers it, and one that fails it would fail the trigger's start. It refuses an expression that can never run (`0 0 30 2 *`). A pure function: call it from `validate`, `Problem.error("cron", problem)` for each. The parser itself (`com.modcron.node.internal.CronSchedule`) is not part of the Node API.
 
+## Facts and hints (since Node API 0.8)
+
+A node type may say what is true of a node of a given config, so the draft check can give **hints**: quiet notes that a
+flow's wiring may not do what its author wants (a Stream that collects until a tag nothing upstream adds, say). The rules
+name facts, never node types, so a plugin's node takes part by declaring what holds of it.
+
+```java
+default Facts facts(C config) { return null; }   // ProcessNode and TriggerNode; quick, no I/O; null = not declared
+
+Facts.of(Fact.addsTag("end-of-stream"))   // these hold
+Facts.none()                              // none of them holds: plain, rules pass over it
+Facts.script()                            // depends on code (JS Function, scripts): rules keep quiet around it
+
+Fact.mayDrop()  Fact.holdsBack()  Fact.addsTag(tag)  Fact.needsTag(tag)  Fact.needsOrder()
+Fact.callsOut()  Fact.streamPerMessage()  Fact.keepsLastStreamOnly()
+```
+
+Declare what holds **for the config given**: Stream Buffer adds `end-of-stream` only when *Mark the end* is not `no`;
+File Write keeps only the last stream only in mode `replace`. A type that does not declare (null, the default, and every
+type built before 0.8) counts as `Facts.script()`: the rules keep quiet around it, so it never causes a hint. The set of
+facts is closed; a new one is an addition to the Node API. Hints never block a deploy, and a person can dismiss one on a
+node for good; some rules give a warning instead, as for anything `validate` finds.
+
 ## Native Function (core node)
 
 The core node type `native-function` (short name `Native f()`) runs user Java held in its node config, written against this API:

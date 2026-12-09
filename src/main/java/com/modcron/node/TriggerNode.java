@@ -16,6 +16,17 @@ public interface TriggerNode<C extends Record> {
 
   default void stop(TriggerHost<C> host) {}
 
+  /**
+   * What is true of a node of this config, for the draft check's hints (since Node API 0.8): a few
+   * {@link Fact}s ({@link Facts#of}), {@link Facts#none()}, or {@link Facts#script()} when it
+   * depends on code. Must be quick and do no I/O; asked only by the draft check. Null (the
+   * default): not declared, which the rules treat as {@link Facts#script()}, so a type that says
+   * nothing about itself never causes a hint.
+   */
+  default Facts facts(C config) {
+    return null;
+  }
+
   /** Output names for a given config, or null for the names in {@link NodeType#outputs()}. */
   default List<String> outputs(C config) {
     return null;
@@ -26,8 +37,9 @@ public interface TriggerNode<C extends Record> {
    * The long-lived connections a node of this config holds while it runs (since 0.3): what the
    * deploy counts against the server's connections share (it warns when they will not fit, never
    * refuses), and the only needs the node may open with {@code host.connections().open}. {@code
-   * services} reads the services the config names, as {@code host.service} would at start. Key a connection by what identifies it, such as a broker's settings, so nodes that
-   * share one declare one. None by default.
+   * services} reads the services the config names, as {@code host.service} would at start. Key a
+   * connection by what identifies it, such as a broker's settings, so nodes that share one declare
+   * one. None by default.
    */
   default List<ConnectionNeed> connections(C config, ServiceView services) {
     return List.of();
