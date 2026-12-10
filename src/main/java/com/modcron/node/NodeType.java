@@ -116,4 +116,20 @@ public @interface NodeType {
    * workers: a node that counts there uses the atomic update. Since Node API 0.6.
    */
   boolean oneWorker() default false;
+
+  /**
+   * False for a type kept only so that flows already holding it go on running: it is not offered
+   * for new nodes (left out of the palette and marked so in the catalogue), and a node of it gets a
+   * quiet hint naming {@link #replacedBy}. Its nodes run and deploy as any other. Since Node API
+   * 0.9.
+   */
+  boolean palette() default true;
+
+  /**
+   * The type that replaces this one, for a type with {@code palette = false}: a type id of this
+   * plugin, or {@code pluginId:typeId} for one in another plugin. Shown in the hint on its nodes,
+   * by name when that type is installed. A type id never changes when a type moves between
+   * plugins, so a moved type needs no replacement: it keeps its id. Since Node API 0.9.
+   */
+  String replacedBy() default "";
 }

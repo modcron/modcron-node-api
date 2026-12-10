@@ -35,4 +35,16 @@ public @interface ServiceType {
    */
   @SuppressWarnings("rawtypes")
   Class<? extends ServiceEndpoint> endpoint() default ServiceEndpoint.class;
+
+  /**
+   * False for a service type kept only for services already set up: it is not offered for new
+   * services (marked so in the catalogue), and its services work as before. Since Node API 0.9.
+   */
+  boolean palette() default true;
+
+  /**
+   * The service type that replaces this one, for a type with {@code palette = false}: a type id of
+   * this plugin, or {@code pluginId:typeId} for one in another plugin. Since Node API 0.9.
+   */
+  String replacedBy() default "";
 }

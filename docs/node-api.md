@@ -47,6 +47,8 @@ public @interface NodeType {
     boolean actsOnNodes() default false;  // must be true to use NodeHost.control()
     boolean takesOutsideInput() default false;  // the message carries content that someone outside the server wrote
     boolean oneWorker() default false;           // since 0.6: holds messages back or looks into its inbox; see Workers
+    boolean palette() default true;              // since 0.9: false = kept for old flows, not offered for new nodes; see Kept for old flows
+    String replacedBy() default "";              // since 0.9: with palette = false, the type that replaces it ("typeId" or "pluginId:typeId")
 }
 
 @Target(RECORD_COMPONENT) @Retention(RUNTIME)
@@ -938,6 +940,19 @@ or a restart ends the wake. A simulation never wakes. **At least 100 ms:** a nod
 is a loop with no hop limit, so it runs at most 10 times a second, the same bound as a Control node's Trigger now.
 The node's status counts `wakes` and says when it wakes itself. In tests, `NodeHarness.advance(d)` fires a due
 wake, `wake()` fires the one pending now and `pendingWake()` says how long until it.
+
+## Kept for old flows (since Node API 0.9)
+
+A type id is permanent: flows store it, and a type keeps its id when it moves to another plugin. When a type is
+replaced by a new one (a new id, new fields), keep the old class so that flows holding it go on running, and mark it
+`@NodeType(palette = false, replacedBy = "new-type")`: it is no longer offered for new nodes, its nodes run and deploy
+as before, and each gets a quiet hint (see Facts and hints) "'Ask' is of type 'LLM (before 0.5)', kept for old flows
+and replaced by 'LLM Completion'. It runs as before; new nodes use the replacement." `replacedBy` names a type of the same plugin by its id, or one in another plugin as
+`pluginId:typeId`; when that plugin is not installed, the hint says which plugin to install. `@ServiceType` takes the
+same two elements: such a service type is not offered for new services, and its services work as before.
+
+A server whose flows name a type no installed plugin has says "Node type 'x' is not installed", and when its plugin
+catalogue lists a plugin carrying `x`, adds ": install plugin 'LLM' (modcron-nodes-llm), which carries it".
 
 ## Facts and hints (since Node API 0.8)
 
