@@ -30,7 +30,13 @@ public interface Message {
   /** Null unless it left by an error output. */
   ErrorRecord error();
 
-  /** Oldest first. */
+  /**
+   * Oldest first. A message carries its origin and its latest 100 entries: on a longer way (a loop
+   * that runs for days) the entries between them are not carried, so the second entry is then not
+   * the origin's next hop. The message log keeps every hop.
+   *
+   * @since 0.9 (bounded)
+   */
   List<Hop> history();
 
   /**
@@ -109,7 +115,10 @@ public interface Message {
     return 0;
   }
 
-  /** 1 = the node before this one; null if none. */
+  /**
+   * 1 = the node before this one; null if none, or if that hop is past what the message carries
+   * (its latest 100 entries; the origin, however far back, is always there: see {@link #history}).
+   */
   Hop previous(int hopsBack);
 
   /** The most recent hop through a node of that node type, or null. */

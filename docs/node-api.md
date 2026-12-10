@@ -793,7 +793,7 @@ public interface Message {
     int priority();                       // 0 to 9, 0 is the most urgent, default 5
     Map<String, Attachment> attachments();
     ErrorRecord error();                  // null unless it left by an error output
-    List<Hop> history();                  // oldest first
+    List<Hop> history();                  // oldest first; the origin and the latest 100 (0.9)
     Instant arrivedAt();                  // when it entered this node's inbox; null for a trigger's new message
     long arrivalSeq();                    // its place in that inbox's arrival order; 0 outside an inbox (see "Arrival order")
     List<MessageRef> sources();           // the messages it was built from; empty for an ordinary message
@@ -808,7 +808,7 @@ public interface Message {
     Message withReplyHandle(PendingReply reply);         // descendants carry it
     Message withSources(List<? extends Message> sources); // a message built from several: see below
 
-    Hop previous(int hopsBack);           // 1 = the node before this one; null if none
+    Hop previous(int hopsBack);           // 1 = the node before this one; null if none or not carried
     Hop previousByType(String nodeTypeId); // most recent of that type
     Hop previousByName(String nodeName);
 }
