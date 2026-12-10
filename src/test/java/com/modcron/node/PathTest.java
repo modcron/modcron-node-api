@@ -657,4 +657,60 @@ class PathTest {
                 + " to Text' removed it from the message, and the message's history keeps only its"
                 + " description");
   }
+
+  @Test
+  void theJsonFormAlwaysInsertsJson() {
+    Message m =
+        new TestMessage(
+            json(
+                "{\"text\":\"say \\\"hi\\\"\\nand go\",\"n\":4.5,\"b\":true,\"o\":{\"a\":[1]},"
+                    + "\"l\":[\"x\"],\"nul\":null}"),
+            Set.of(),
+            4,
+            List.of(),
+            null);
+    String out =
+        Path.render(
+            "{\"t\": {{json payload.text}}, \"n\": {{json payload.n}}, \"b\": {{ json  payload.b"
+                + " }}, \"o\": {{{json payload.o}}}, \"l\": {{json payload.l}}, \"nul\": {{json"
+                + " payload.nul}}, \"none\": {{json payload.none.deeper}}}",
+            m);
+    assertThat(out)
+        .isEqualTo(
+            "{\"t\": \"say \\\"hi\\\"\\nand go\", \"n\": 4.5, \"b\": true, \"o\": {\"a\":[1]},"
+                + " \"l\": [\"x\"], \"nul\": null, \"none\": null}");
+    assertThat(json(out).path("t").asString()).isEqualTo("say \"hi\"\nand go");
+    // the plain form is unchanged: a string as it is, absent as nothing
+    assertThat(Path.render("[{{payload.text}}][{{payload.nul}}]", m))
+        .isEqualTo("[say \"hi\"\nand go][]");
+  }
+
+  @Test
+  void jsonNeedsTheSpaceSoJsonAloneOrJsonDotIsAPath() {
+    assertThatThrownBy(() -> Path.render("{{json}}", msg))
+        .hasMessageContaining("Unknown path root 'json'");
+    assertThatThrownBy(() -> Path.render("{{json.x}}", msg))
+        .hasMessageContaining("Unknown path root 'json'");
+    assertThatThrownBy(() -> Path.render("{{jsonpayload}}", msg))
+        .hasMessageContaining("Unknown path root 'jsonpayload'");
+    assertThatThrownBy(() -> Path.render("{{json nope.x}}", msg))
+        .hasMessageContaining("Unknown path root 'nope'");
+    assertThat(Path.templatePaths("a {{json payload.x}} b {{{ json  tags }}} {{payload.y}}"))
+        .containsExactly("payload.x", "tags", "payload.y");
+  }
+
+  @Test
+  void inUrlsTheJsonTextIsEncodedLikeAnyValue() {
+    assertThat(url("https://h/a?q={{json payload.city}}"))
+        .isEqualTo("https://h/a?q=%22New%20York%22");
+    assertThat(url("https://h/a?q={{json payload.nul}}")).isEqualTo("https://h/a?q=null");
+    assertThat(url("https://h/a?q={{{json payload.obj}}}")).isEqualTo("https://h/a?q={\"a\":1}");
+    assertThat(url("{{json payload.city}}")).isEqualTo("\"New York\""); // whole field: as it is
+    assertThat(Path.checkUrlTemplate("https://{{json payload.host}}/x"))
+        .singleElement()
+        .asString()
+        .startsWith(
+            "{{json payload.host}} is in the host part of the URL; write {{{json payload.host}}}");
+    assertThat(Path.checkUrlTemplate("https://h/{{json payload.city}}")).isEmpty();
+  }
 }

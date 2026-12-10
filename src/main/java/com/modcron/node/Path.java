@@ -463,6 +463,13 @@ public final class Path {
    * {{{path}}}} means the same as {@code {{path}}} here; it matters only in {@link #renderUrl}.
    * {@code \{{} means {@code {{} itself. A {@code }} that closes nothing is ordinary text.
    *
+   * <p><b>{@code {{json path}}}</b> (since 0.9) always inserts JSON: a string quoted and escaped,
+   * other values as JSON, absent values as {@code null}; so {@code {"v": {{json payload.text}}}}
+   * stays valid JSON whatever the text holds. The word {@code json} and a space (or more) come
+   * first; {@code {{json}}} or {@code {{json.x}}} are paths (and invalid ones: there is no root
+   * {@code json}). It works in every template, {@code {{{json path}}}} too, and in URL fields the
+   * JSON text is then encoded like any value.
+   *
    * @throws IllegalArgumentException if a path in the text is invalid or a placeholder is not
    *     closed
    */
@@ -481,14 +488,14 @@ public final class Path {
         if (end < 0) {
           throw new IllegalArgumentException("Unclosed '{{{' in text");
         }
-        out.append(valueText(parse(template.substring(i + 3, end)).read(message)));
+        out.append(slotText(template.substring(i + 3, end), message));
         i = end + 3;
       } else if (template.startsWith("{{", i)) {
         int end = template.indexOf("}}", i + 2);
         if (end < 0) {
           throw new IllegalArgumentException("Unclosed '{{' in text");
         }
-        out.append(valueText(parse(template.substring(i + 2, end)).read(message)));
+        out.append(slotText(template.substring(i + 2, end), message));
         i = end + 2;
       } else {
         out.append(template.charAt(i));
@@ -601,13 +608,13 @@ public final class Path {
       }
       Path path;
       try {
-        path = parse(p.path());
+        path = parse(pathOf(p.path()));
       } catch (IllegalArgumentException e) {
         problems.add("Invalid path in {{" + p.path().strip() + "}}: " + e.getMessage());
         continue;
       }
       if (!whole && !p.raw() && at <= shape.pathStart()) {
-        problems.add(beforePathText(path, shape, at));
+        problems.add(beforePathText(label(p.path(), path), shape, at));
       }
     }
     if (relative && !whole) {
@@ -695,7 +702,7 @@ public final class Path {
     return literal.toString();
   }
 
-  private static String beforePathText(Path path, UrlShape shape, int at) {
+  private static String beforePathText(String path, UrlShape shape, int at) {
     return "{{"
         + path
         + "}} is "
@@ -733,7 +740,7 @@ public final class Path {
     List<Piece> pieces = pieces(template);
     List<Piece> whole = pieces(template.strip());
     if (whole.size() == 1 && whole.getFirst().path() != null) {
-      return valueText(parse(whole.getFirst().path()).read(message));
+      return slotText(whole.getFirst().path(), message);
     }
     // The template's own text (outside placeholders), and where each placeholder sits in it.
     UrlShape shape = relative ? UrlShape.RELATIVE : UrlShape.of(literalText(pieces));
@@ -745,12 +752,12 @@ public final class Path {
         at += p.text().length();
         continue;
       }
-      Path path = parse(p.path());
+      Path path = parse(pathOf(p.path()));
       boolean beforePath = at <= shape.pathStart();
       if (beforePath && !p.raw()) {
-        throw new IllegalArgumentException(beforePathText(path, shape, at));
+        throw new IllegalArgumentException(beforePathText(label(p.path(), path), shape, at));
       }
-      String text = valueText(path.read(message));
+      String text = isJson(p.path()) ? jsonText(path.read(message)) : valueText(path.read(message));
       if (!p.raw() && (text.equals(".") || text.equals(".."))) {
         // '.' is unreserved, so encoding would keep it; %2E would be turned back by normalisers.
         throw new IllegalArgumentException(
@@ -766,8 +773,9 @@ public final class Path {
   }
 
   /**
-   * Every path written as {@code {{path}}} or {@code {{{path}}}} in a text, for validation. An
-   * unclosed placeholder gives the rest of the text, which is then reported as an invalid path.
+   * Every path written as {@code {{path}}} or {@code {{{path}}}} in a text, for validation; for
+   * {@code {{json path}}} the path alone. An unclosed placeholder gives the rest of the text, which
+   * is then reported as an invalid path.
    */
   public static List<String> templatePaths(String template) {
     List<String> paths = new ArrayList<>();
@@ -784,7 +792,7 @@ public final class Path {
           paths.add(template.substring(i + 3));
           break;
         }
-        paths.add(template.substring(i + 3, end).strip());
+        paths.add(pathOf(template.substring(i + 3, end)).strip());
         i = end + 3;
       } else if (template.startsWith("{{", i)) {
         int end = template.indexOf("}}", i + 2);
@@ -792,13 +800,42 @@ public final class Path {
           paths.add(template.substring(i + 2));
           break;
         }
-        paths.add(template.substring(i + 2, end).strip());
+        paths.add(pathOf(template.substring(i + 2, end)).strip());
         i = end + 2;
       } else {
         i++;
       }
     }
     return paths;
+  }
+
+  /**
+   * Whether a placeholder's inside is the JSON form, {@code json path}: the word, then white space.
+   */
+  private static boolean isJson(String inside) {
+    String s = inside.strip();
+    return s.length() > 4 && s.startsWith("json") && Character.isWhitespace(s.charAt(4));
+  }
+
+  /** The path written in a placeholder's inside, without the {@code json} word. */
+  private static String pathOf(String inside) {
+    return isJson(inside) ? inside.strip().substring(4).strip() : inside;
+  }
+
+  /** A placeholder as it is written back in words: {@code json path} or {@code path}. */
+  private static String label(String inside, Path path) {
+    return isJson(inside) ? "json " + path : path.toString();
+  }
+
+  /** A placeholder's inside rendered: its value as template text, or as JSON in the JSON form. */
+  private static String slotText(String inside, Message message) {
+    Path path = parse(pathOf(inside));
+    return isJson(inside) ? jsonText(path.read(message)) : valueText(path.read(message));
+  }
+
+  /** A value as JSON text: strings quoted and escaped, absent (missing or null) as null. */
+  private static String jsonText(JsonNode v) {
+    return v == null || v.isNull() || v.isMissingNode() ? "null" : v.toString();
   }
 
   /** A value as template text: strings as they are, other values as JSON, absent as nothing. */
