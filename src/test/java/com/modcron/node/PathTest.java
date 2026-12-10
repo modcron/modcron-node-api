@@ -50,6 +50,24 @@ class PathTest {
   }
 
   @Test
+  void readsAnErrorsDetailsAndLeavesThemOutWhenThereAreNone() {
+    Instant at = Instant.EPOCH;
+    var with =
+        new TestMessage(
+            F.objectNode(),
+            Set.of(),
+            5,
+            List.of(),
+            new ErrorRecord("n", "N", "broke off", false, at, json("{\"bytes\":812}")));
+    assertThat(with.valueAt("error.details.bytes").asInt()).isEqualTo(812);
+    var without =
+        new TestMessage(
+            F.objectNode(), Set.of(), 5, List.of(), new ErrorRecord("n", "N", "x", false, at));
+    assertThat(without.valueAt("error.what").asString()).isEqualTo("x");
+    assertThat(without.valueAt("error").has("details")).isFalse();
+  }
+
+  @Test
   void readsHistory() {
     assertThat(msg.valueAt("history[-1].payload.x").asInt()).isEqualTo(2);
     assertThat(msg.valueAt("history[-2].nodeName").asString()).isEqualTo("Receive");

@@ -28,4 +28,24 @@ class OutputsTest {
     assertThat(e.errorWhat()).isEqualTo("bad");
     assertThatThrownBy(() -> e.and("a", m)).isInstanceOf(IllegalStateException.class);
   }
+
+  @Test
+  void anErrorMayCarryDetailsAsAJsonObjectAndAnEmptyOneIsNone() {
+    var d = JsonNodeFactory.instance.objectNode().put("bytes", 812);
+    Outputs e = Outputs.error(m, "broke off", d);
+    assertThat(e.isError()).isTrue();
+    assertThat(e.errorDetails()).isEqualTo(d);
+    assertThat(Outputs.error(m, "x").errorDetails()).isNull();
+    assertThat(Outputs.error(m, "x", JsonNodeFactory.instance.objectNode()).errorDetails())
+        .isNull();
+    assertThatThrownBy(() -> Outputs.error(m, "x", JsonNodeFactory.instance.textNode("no")))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void anErrorRecordWithoutDetailsIsAsBefore() {
+    var r = new ErrorRecord("n", "N", "bad", false, java.time.Instant.EPOCH);
+    assertThat(r.details()).isNull();
+    assertThat(r).isEqualTo(new ErrorRecord("n", "N", "bad", false, java.time.Instant.EPOCH, null));
+  }
 }

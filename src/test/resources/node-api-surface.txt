@@ -121,8 +121,10 @@ com.modcron.node.ErrorRecord method java.lang.String nodeId()
 com.modcron.node.ErrorRecord method java.lang.String nodeName()
 com.modcron.node.ErrorRecord method java.lang.String what()
 com.modcron.node.ErrorRecord method java.time.Instant at()
+com.modcron.node.ErrorRecord method tools.jackson.databind.JsonNode details()
 com.modcron.node.ErrorRecord new(java.lang.String, java.lang.String, java.lang.String, boolean, java.time.Instant)
-com.modcron.node.ErrorRecord record(java.lang.String nodeId, java.lang.String nodeName, java.lang.String what, boolean crash, java.time.Instant at)
+com.modcron.node.ErrorRecord new(java.lang.String, java.lang.String, java.lang.String, boolean, java.time.Instant, tools.jackson.databind.JsonNode)
+com.modcron.node.ErrorRecord record(java.lang.String nodeId, java.lang.String nodeName, java.lang.String what, boolean crash, java.time.Instant at, tools.jackson.databind.JsonNode details)
 com.modcron.node.Fact final class
 com.modcron.node.Fact method boolean equals(java.lang.Object)
 com.modcron.node.Fact method int hashCode()
@@ -598,10 +600,12 @@ com.modcron.node.Outputs method java.util.List<com.modcron.node.Outputs$Failure>
 com.modcron.node.Outputs method java.util.List<com.modcron.node.Outputs$NotYet> notYet()
 com.modcron.node.Outputs method java.util.List<com.modcron.node.Outputs$Opening> streams()
 com.modcron.node.Outputs method static com.modcron.node.Outputs error(com.modcron.node.Message, java.lang.String)
+com.modcron.node.Outputs method static com.modcron.node.Outputs error(com.modcron.node.Message, java.lang.String, tools.jackson.databind.JsonNode)
 com.modcron.node.Outputs method static com.modcron.node.Outputs none()
 com.modcron.node.Outputs method static com.modcron.node.Outputs notYet(com.modcron.node.Message, java.time.Duration)
 com.modcron.node.Outputs method static com.modcron.node.Outputs to(java.lang.String, com.modcron.node.Message)
 com.modcron.node.Outputs method static com.modcron.node.Outputs toAll(java.lang.String, java.util.List<? extends com.modcron.node.Message>)
+com.modcron.node.Outputs method tools.jackson.databind.JsonNode errorDetails()
 com.modcron.node.Outputs$Emission method com.modcron.node.Message message()
 com.modcron.node.Outputs$Emission method final boolean equals(java.lang.Object)
 com.modcron.node.Outputs$Emission method final int hashCode()
@@ -736,6 +740,7 @@ com.modcron.node.ReplyBody method void abort()
 com.modcron.node.ReplyBody new()
 com.modcron.node.ResultWriter interface
 com.modcron.node.ResultWriter method com.modcron.node.Outputs write(java.io.OutputStream, com.modcron.node.WriterContext) throws java.lang.Exception
+com.modcron.node.ResultWriter method default com.modcron.node.Outputs failed(java.lang.String, com.modcron.node.WriterContext) throws java.lang.Exception
 com.modcron.node.ResultWriter method default com.modcron.node.Outputs refused(java.lang.String, com.modcron.node.WriterContext) throws java.lang.Exception
 com.modcron.node.ResultWriter$Writing final class implements com.modcron.node.StreamWriter
 com.modcron.node.ResultWriter$Writing method com.modcron.node.ResultWriter writer()
@@ -860,6 +865,7 @@ com.modcron.node.StreamNode interface <C extends java.lang.Record>
 com.modcron.node.StreamNode method void onStream(com.modcron.node.StreamIn, com.modcron.node.StreamOuts, com.modcron.node.StreamHost<C>) throws java.lang.Exception
 com.modcron.node.StreamOuts interface
 com.modcron.node.StreamOuts method default java.io.OutputStream open(java.lang.String, com.modcron.node.Message, com.modcron.node.StreamInfo)
+com.modcron.node.StreamOuts method default void result(com.modcron.node.Outputs)
 com.modcron.node.StreamOuts method java.io.OutputStream open(java.lang.String, com.modcron.node.StreamInfo)
 com.modcron.node.StreamTimedOut class extends com.modcron.node.StreamFailed
 com.modcron.node.StreamTimedOut new(java.lang.String)

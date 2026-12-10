@@ -31,4 +31,18 @@ public interface StreamOuts {
     if (origin == null) return open(output, info);
     throw new UnsupportedOperationException("This engine cannot start a stream from a new origin");
   }
+
+  /**
+   * What the node sends once this stream has ended cleanly (a signature over what passed, a
+   * verdict, a count): set at most once during {@code onStream}, sent after the node's stream has
+   * ended, as a handler's result is (the same admission; a refusal leaves by the error output in
+   * words), its messages made from {@link StreamIn#origin()}. Not sent when the stream failed or
+   * was stopped. It may not open a stream. Since Node API 0.9.
+   *
+   * @throws IllegalStateException when set before for this stream
+   * @throws IllegalArgumentException for a result that opens a stream
+   */
+  default void result(Outputs result) {
+    throw new UnsupportedOperationException("This engine cannot send a stream node's result");
+  }
 }

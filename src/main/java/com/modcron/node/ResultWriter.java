@@ -41,6 +41,24 @@ public interface ResultWriter {
   }
 
   /**
+   * The stream failed after {@link #write} began (its write threw, or a node reading it failed):
+   * called once, on a thread of its own, after the stream's {@code ended} (failed), with why in
+   * words. What it returns is sent as {@link #write}'s result would be. When its own write failed,
+   * anything but {@link Outputs#none()} is the node's word on the failure: the error the engine
+   * would otherwise send from the stream's origin is not sent, so one failure gives one error
+   * message. When a node reading the stream failed, that node's error goes as well (it is that
+   * node's failure). With {@code none()}, the default, the engine's error goes as before.
+   *
+   * <p>Not called for a stream that was stopped rather than failed (the node stopping, a deploy,
+   * its idle time). It runs under the node's time limit: past it, it is interrupted and the
+   * engine's error goes. Throwing: nothing is sent, the engine's error goes as before, and the
+   * failure is in the node's log. Since Node API 0.9.
+   */
+  default Outputs failed(String why, WriterContext ctx) throws Exception {
+    return Outputs.none();
+  }
+
+  /**
    * How a {@link ResultWriter} travels in an {@link Outputs.Opening}: the engine runs the writer
    * itself. Run as a plain {@link StreamWriter} (an engine without results), it writes with {@link
    * WriterContext#NONE}, whose memory is never counted (every reservation succeeds), and its result

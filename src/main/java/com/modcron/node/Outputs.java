@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import tools.jackson.databind.JsonNode;
 
 /** What a processing node returns: messages, each for one named output. Immutable. */
 public final class Outputs {
@@ -68,6 +69,7 @@ public final class Outputs {
   private final String errorWhat;
   private final boolean allOrNothing;
   private final List<Opening> streams;
+  private final JsonNode errorDetails;
 
   private Outputs(
       List<Emission> emissions,
@@ -77,6 +79,19 @@ public final class Outputs {
       String errorWhat,
       boolean allOrNothing,
       List<Opening> streams) {
+    this(emissions, failures, notYet, errorMessage, errorWhat, allOrNothing, streams, null);
+  }
+
+  private Outputs(
+      List<Emission> emissions,
+      List<Failure> failures,
+      List<NotYet> notYet,
+      Message errorMessage,
+      String errorWhat,
+      boolean allOrNothing,
+      List<Opening> streams,
+      JsonNode errorDetails) {
+    this.errorDetails = errorDetails;
     this.allOrNothing = allOrNothing;
     this.streams = streams;
     this.emissions = emissions;
@@ -251,6 +266,31 @@ public final class Outputs {
         List.of(), List.of(), List.of(), message, what == null ? "" : what, false, List.of());
   }
 
+  /**
+   * As {@link #error(Message, String)}, with details: a small JSON object saying more than the
+   * words (what a far end answered, how far a stream got), carried in {@link ErrorRecord#details()}
+   * and shown with the error. The engine keeps at most 4 KB of it as JSON text; a larger one is
+   * replaced by {@code {"truncated": true, "bytes": n}} and the node's log says so. Since Node API
+   * 0.9.
+   *
+   * @param details a JSON object, or null for none
+   * @throws IllegalArgumentException when details is not a JSON object
+   */
+  public static Outputs error(Message message, String what, JsonNode details) {
+    Objects.requireNonNull(message, "message");
+    if (details != null && !details.isObject())
+      throw new IllegalArgumentException("details must be a JSON object");
+    return new Outputs(
+        List.of(),
+        List.of(),
+        List.of(),
+        message,
+        what == null ? "" : what,
+        false,
+        List.of(),
+        details == null || details.isEmpty() ? null : details);
+  }
+
   public List<Emission> emissions() {
     return emissions;
   }
@@ -278,5 +318,10 @@ public final class Outputs {
   /** What went wrong, or null. */
   public String errorWhat() {
     return errorWhat;
+  }
+
+  /** The error's details ({@link #error(Message, String, JsonNode)}), or null. Since 0.9. */
+  public JsonNode errorDetails() {
+    return errorDetails;
   }
 }

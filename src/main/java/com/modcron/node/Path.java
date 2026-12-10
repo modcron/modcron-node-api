@@ -340,6 +340,9 @@ public final class Path {
     o.put("what", e.what());
     o.put("crash", e.crash());
     o.put("at", e.at() == null ? null : e.at().toString());
+    if (e.details() != null) {
+      o.set("details", e.details());
+    }
     return o;
   }
 
