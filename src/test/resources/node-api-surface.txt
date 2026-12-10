@@ -546,6 +546,7 @@ com.modcron.node.NodeHost method default javax.net.ssl.X509ExtendedTrustManager 
 com.modcron.node.NodeHost method default javax.net.ssl.X509TrustManager trustManager(com.modcron.node.TlsTrust) throws com.modcron.node.NodeError
 com.modcron.node.NodeHost method default void cancelWake()
 com.modcron.node.NodeHost method default void sleep(java.time.Duration)
+com.modcron.node.NodeHost method default void statusText(java.lang.String)
 com.modcron.node.NodeHost method default void wakeAfter(java.time.Duration)
 com.modcron.node.NodeHost method java.lang.String secret(java.lang.String)
 com.modcron.node.NodeHost method java.lang.String variable(java.lang.String)

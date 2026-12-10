@@ -89,6 +89,19 @@ public interface NodeHost<C extends Record> {
   /** Ends this node's alarm. Does nothing if none is raised. */
   void clearAlarm();
 
+  /**
+   * One short line this node says about itself now ("ignored 12 while a stream was open"), shown
+   * beside its counts in Operate and Monitor and in the node's status; null or blank clears it. Not
+   * an alarm: nothing is wrong, and no event is written. At most 120 characters (a longer one is cut
+   * with "…"), known secret values blanked; the latest wins, and it is shown at the status's own
+   * pace (about once a second), so a node may call it as often as it likes. The engine's own words
+   * about the node ("waiting for room in 'orders'") are shown in its place while they apply. Kept
+   * in memory only: cleared when the node is stopped, reset, restarted after a crash or deployed
+   * anew. A Monitor key sees the engine's words, not the node's. An engine without status lines
+   * ignores it. Since Node API 0.10.
+   */
+  default void statusText(String text) {}
+
   /** The context at one level. */
   Context context(Context.Level level);
 
