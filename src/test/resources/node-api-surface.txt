@@ -93,6 +93,7 @@ com.modcron.node.DraftView method default boolean listenerExists(java.lang.Strin
 com.modcron.node.DraftView method default boolean replyConnected()
 com.modcron.node.DraftView method default com.modcron.node.DraftView$Reach downstreamHas(com.modcron.node.Fact)
 com.modcron.node.DraftView method default com.modcron.node.DraftView$Reach upstreamHas(com.modcron.node.Fact)
+com.modcron.node.DraftView method default int workers()
 com.modcron.node.DraftView method default java.util.List<java.lang.String> outsideInputTriggersUpstream()
 com.modcron.node.DraftView method default java.util.List<java.lang.String> scriptFolders()
 com.modcron.node.DraftView method default java.util.List<tools.jackson.databind.JsonNode> otherConfigs(java.lang.String)

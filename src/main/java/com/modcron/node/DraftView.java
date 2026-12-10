@@ -99,6 +99,18 @@ public interface DraftView {
     return 0;
   }
 
+  /**
+   * The Workers engine setting of the node being checked: how many workers an operator set it to
+   * run, each its own instance taking from the one inbox (see {@link NodeType#oneWorker()}). 1 when
+   * not set, for a trigger, or on a host without the information. For a check such as "Waits for
+   * the answer cannot run with several workers", given as the node's own problem. A value the
+   * server refuses (below 1, above its bound) is the engine's to report, not the node's. Since Node
+   * API 0.9.
+   */
+  default int workers() {
+    return 1;
+  }
+
   boolean variableExists(String name);
 
   boolean outputWired(String output);

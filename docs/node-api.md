@@ -281,8 +281,13 @@ An operator may run a processing node as several **workers**: the engine setting
 - **Working memory** (`host.memory()`) is reserved per worker, each worker's host its own.
 - A crash restarts that worker's instance alone and counts against the node; a reset, a stop, or a deploy that changes the node replaces all of them.
 - Triggers have no workers.
+- **Only some configs need one worker** (since 0.9): `oneWorker` is for the whole type. When only one setting
+  needs it, read the node's Workers setting in `validate` with `draft.workers()` (1 when not set) and refuse that
+  setting with more than one, in your own words: `Problem.error("mode", "Mode 'in order' runs one worker only:
+  set Workers to 1")`.
 
-`NodeHarness.Builder.workers(n)` runs a node under test as `n` workers.
+`NodeHarness.Builder.workers(n)` runs a node under test as `n` workers; its `start()` refuses a config the draft
+check refuses, your `validate` included.
 
 ## Triggers
 
