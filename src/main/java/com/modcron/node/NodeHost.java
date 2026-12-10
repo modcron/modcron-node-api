@@ -88,8 +88,8 @@ public interface NodeHost<C extends Record> {
    * The node's stream outputs, as {@link #outputs()} gives its message outputs: each with whether
    * it is wired and to whom, current across deploys. A node that pays for what it streams can skip
    * the call when nothing is connected. In Simulate every stream output counts as wired. An engine
-   * that does not list stream outputs gives an empty list: treat an output missing from the list
-   * as wired. For a stream target, {@link TargetInfo#inboxDepth()} is null (a stream input has no
+   * that does not list stream outputs gives an empty list: treat an output missing from the list as
+   * wired. For a stream target, {@link TargetInfo#inboxDepth()} is null (a stream input has no
    * inbox) and {@link TargetInfo#accepting()} is false while the node there is disabled or failed.
    * Since Node API 0.8.
    */
@@ -122,6 +122,26 @@ public interface NodeHost<C extends Record> {
    */
   default String accessToken(String serviceName) throws NodeError {
     throw new UnsupportedOperationException("This host offers no services");
+  }
+
+  /**
+   * Asks the server to renew the access token of a service that signs in with {@link OAuth}, for
+   * when the provider refused the current one (an HTTP 401) (since Node API 0.9). The server
+   * refreshes once with the stored refresh token; nodes asking at the same moment share that one
+   * renewal; within about a minute of the service's last renewal the current token is given
+   * instead, and the server's log says so once. Ask once per refused call, never in a loop, and not
+   * for a refusal that is about permissions (an HTTP 403): a new token does not change those. Given
+   * the same token, refused again, wait about a minute before asking again. On a server before Node
+   * API 0.9 this is {@link #accessToken(String)}.
+   *
+   * @return the access token to use now
+   * @throws NeedsSigningIn if the token cannot be renewed (no refresh token, or the provider
+   *     refused it): someone must sign the service in again
+   * @throws NodeError if there is no such service, it does not sign in, or the provider could not
+   *     be reached (that may heal by itself)
+   */
+  default String renewAccessToken(String serviceName) throws NodeError {
+    return accessToken(serviceName);
   }
 
   /**
@@ -320,7 +340,10 @@ public interface NodeHost<C extends Record> {
   }
 
   /**
-   * The trust manager behind {@link #tlsSocketFactory(TlsTrust)} (since Node API 0.8), for a
+   * <b>It checks the chain only; many libraries turn their own host name check off when given a
+   * trust manager: use {@link #trustManager(TlsTrust, String)}, or check the name yourself.</b>
+   *
+   * <p>The trust manager behind {@link #tlsSocketFactory(TlsTrust)} (since Node API 0.8), for a
    * library that does TLS inside its own protocol and takes a trust manager rather than a socket
    * factory (a database driver, say). {@link TlsTrust#VERIFIED}: the authorities this server trusts
    * (Java's own and {@code modcron.tls.extra-certificates}), checking each chain as every
@@ -334,6 +357,33 @@ public interface NodeHost<C extends Record> {
    */
   default javax.net.ssl.X509TrustManager trustManager(TlsTrust trust) throws NodeError {
     throw new UnsupportedOperationException("This host gives no trust manager");
+  }
+
+  /**
+   * As {@link #trustManager(TlsTrust)}, and with {@link TlsTrust#VERIFIED} also checking that the
+   * server's certificate is for {@code hostName}, the name or address the node connects to (since
+   * Node API 0.9). For a library that takes a trust manager and then skips its own host name check
+   * (SQL Server's driver does). The name is checked by Java's own trust manager, as its HTTPS
+   * connections check it (an address against the certificate's IP addresses only; a name against
+   * its DNS names, or its common name when it has none; wildcards as Java allows them), also when
+   * the library hands over a socket or engine of its own; a certificate for another name is refused
+   * in words naming both. A trust manager that cannot check names refuses every server. {@link
+   * TlsTrust#UNVERIFIED} (only for a node whose type says {@code skipsTlsChecks}) checks nothing,
+   * the name neither, as {@link #tlsSocketFactory(TlsTrust)}.
+   *
+   * @param hostName the host name or address the node connects to, as it was given (an IPv6 address
+   *     with or without brackets)
+   * @throws NodeError in words when this node's type does not say it skips TLS checks
+   * @throws IllegalArgumentException if {@code hostName} is null or blank
+   * @throws UnsupportedOperationException on a server before Node API 0.8
+   */
+  default javax.net.ssl.X509ExtendedTrustManager trustManager(TlsTrust trust, String hostName)
+      throws NodeError {
+    if (hostName == null || hostName.isBlank())
+      throw new IllegalArgumentException(
+          "trustManager(trust, hostName) needs the host name or address the node connects to.");
+    javax.net.ssl.X509TrustManager chain = trustManager(trust);
+    return TlsNames.checking(chain, trust == TlsTrust.VERIFIED ? hostName : null);
   }
 
   /**

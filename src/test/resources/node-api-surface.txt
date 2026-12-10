@@ -494,6 +494,7 @@ com.modcron.node.NodeHost method default com.modcron.node.OwnSecrets ownSecrets(
 com.modcron.node.NodeHost method default com.modcron.node.Scripts scripts()
 com.modcron.node.NodeHost method default com.modcron.node.WebSocketSender webSockets()
 com.modcron.node.NodeHost method default java.lang.String accessToken(java.lang.String) throws com.modcron.node.NodeError
+com.modcron.node.NodeHost method default java.lang.String renewAccessToken(java.lang.String) throws com.modcron.node.NodeError
 com.modcron.node.NodeHost method default java.net.http.HttpClient$Builder httpClient()
 com.modcron.node.NodeHost method default java.net.http.HttpClient$Builder httpClient(com.modcron.node.TlsTrust) throws com.modcron.node.NodeError
 com.modcron.node.NodeHost method default java.nio.file.Path pluginData() throws com.modcron.node.NodeError
@@ -503,6 +504,7 @@ com.modcron.node.NodeHost method default java.util.List<com.modcron.node.OutputI
 com.modcron.node.NodeHost method default java.util.List<com.modcron.node.WaitingMessage> inbox()
 com.modcron.node.NodeHost method default java.util.Optional<com.modcron.node.GeoPoint> location()
 com.modcron.node.NodeHost method default javax.net.ssl.SSLSocketFactory tlsSocketFactory(com.modcron.node.TlsTrust) throws com.modcron.node.NodeError
+com.modcron.node.NodeHost method default javax.net.ssl.X509ExtendedTrustManager trustManager(com.modcron.node.TlsTrust, java.lang.String) throws com.modcron.node.NodeError
 com.modcron.node.NodeHost method default javax.net.ssl.X509TrustManager trustManager(com.modcron.node.TlsTrust) throws com.modcron.node.NodeError
 com.modcron.node.NodeHost method default void sleep(java.time.Duration)
 com.modcron.node.NodeHost method java.lang.String secret(java.lang.String)

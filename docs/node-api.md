@@ -460,6 +460,7 @@ public interface NodeHost<C extends Record> {
     WebSocketSender webSockets();           // send to WebSocket connections of this namespace
     <S extends Record> S service(String name, Class<S> type) throws NodeError;   // see Services
     String accessToken(String serviceName) throws NodeError;
+    String renewAccessToken(String serviceName) throws NodeError;   // since 0.9: after a 401; see Services
     NodeConnections connections();          // since 0.3: open(ConnectionNeed) -> ConnectionLease; see "Connections a node keeps"
     NodeControl control();                  // only if @NodeType(actsOnNodes = true)
     JsonNodeFactory json();
@@ -583,6 +584,7 @@ String token = host.accessToken(host.config().account());                // OAut
 - **`host.accessToken(name)`** returns a current access token; the server refreshes it when needed. A node never sees the refresh token. It throws:
   - **`NeedsSigningIn`** (a `NodeError`, with `service()`) when the service exists but has no valid sign-in: never signed in, signed out, its refresh refused by the provider, or expired with nothing to refresh it. It does not heal by itself: someone has to sign the service in. **Test for it with `instanceof`, never by its words.**
   - a plain `NodeError` for anything else: no such service, a type without `@OAuth`, or a refresh that could not reach the provider (it may heal by itself: the words say "Service 'x' could not give a token now: …", with since when the refresh has failed and when it is tried next).
+- **`host.renewAccessToken(name)`** (since 0.9) is for when the provider refused the token it was given (an HTTP 401): the server refreshes once with the stored refresh token and returns the new token. Nodes asking at the same moment share that one renewal; within about a minute of the service's last renewal the current token is returned instead (the server's log says so once). Ask once per refused call, never in a loop, and not after a 403 (a permission a new token does not change). Given the same token, refused again, wait about a minute before asking again. It throws as `accessToken` does: `NeedsSigningIn` when the token cannot be renewed (no refresh token, or the provider refused it), a plain `NodeError` when the provider could not be reached. On a server before 0.9 it is `accessToken(name)`. Simulate gives the current token and never renews.
 - **`host.service(name, Type.class)` of a type with `@OAuth`** throws `NeedsSigningIn` too when the service is not signed in (it has no tokens at all); a signed-in service whose refresh is failing still returns its settings.
 - **Secret values and tokens are blanked in log lines**, as secrets are (a safety net only).
 - **Configuration.** A service's ordinary settings are configuration: in the draft, deployed, versioned, in bundles. A deploy that changes a service (or which service a name finds) restarts the nodes that use it.
@@ -707,10 +709,11 @@ host.network().connect(host, port, TcpOptions.DEFAULTS.withTls(true), TlsTrust.U
 host.webSocket().connect(url, headers, handler, TlsTrust.UNVERIFIED);
 SSLSocketFactory f = host.tlsSocketFactory(TlsTrust.UNVERIFIED); // a library's own sockets (MQTT)
 X509TrustManager t = host.trustManager(TlsTrust.UNVERIFIED); // TLS inside a library's protocol (since 0.8)
+X509ExtendedTrustManager n = host.trustManager(TlsTrust.VERIFIED, "db.example.com"); // and the name (since 0.9)
 ```
 
 - **Only a node whose type says so for its config** gets `TlsTrust.UNVERIFIED`; any other is refused with a `NodeError` in words. It is for that client or connection alone: never the JVM's default, the server's other connections, or the server's own calls (plugin catalogue, downloads, update checks, sign-in).
-- **A library that does TLS inside its own protocol** (a database driver that takes a trust manager, such as SQL Server's) gets `host.trustManager(trust)` (since 0.8): the same trust as `tlsSocketFactory`, for the chain only; the library's own host name check stays on with `VERIFIED`.
+- **A library that does TLS inside its own protocol** (a database driver that takes a trust manager, such as SQL Server's) gets `host.trustManager(trust)` (since 0.8): the same trust as `tlsSocketFactory`, **for the chain only**. Many libraries turn their own host name check off when given a trust manager (SQL Server's does), so use `host.trustManager(trust, hostName)` (since 0.9): with `VERIFIED` it also checks that the certificate is for the name or address the node connects to, by Java's own trust manager as its HTTPS connections do (an address against the certificate's IP addresses only; a name against its DNS names, or its common name when it has none), also when the library calls it with a socket of its own, and refuses another in words naming both; with `UNVERIFIED` it checks nothing, the name neither.
 - **What it switches off:** the chain (any issuer, self-signed, expired) and the host name, nothing else; protocol versions and ciphers are as for any connection, and a client certificate is still offered. A library that checks the host name itself (Paho's `setHttpsHostnameVerificationEnabled`) is told so by the node.
 - **It is made visible:** the draft check warns in one line ("'Name' does not check the server's certificate: anything it sends can be read or changed on the way."), the node log says the same when the node starts, and `GET /running` carries `skipsTlsChecks: true` on the node.
 - **A node that checks and meets a certificate no authority vouches for** is refused in words naming both ways out: put that authority's certificate in `modcron.tls.extra-certificates` and restart, or turn on the node's option, if it has one.
