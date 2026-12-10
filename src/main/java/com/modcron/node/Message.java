@@ -117,7 +117,7 @@ public interface Message {
 
   /**
    * 1 = the node before this one; null if none, or if that hop is past what the message carries
-   * (its latest 100 entries; the origin, however far back, is always there: see {@link #history}).
+   * (its latest 100 entries). The origin, however far back, is {@code history().getFirst()}.
    */
   Hop previous(int hopsBack);
 
