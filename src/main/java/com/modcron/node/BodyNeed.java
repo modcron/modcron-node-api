@@ -11,7 +11,7 @@ package com.modcron.node;
  * let through to wait its turn. The server decides what counts as large (a quarter of a MiB at
  * present); smaller bodies are not turned away this way.
  *
- * @since 0.9
+ * @since 0.11
  */
 @FunctionalInterface
 public interface BodyNeed {
