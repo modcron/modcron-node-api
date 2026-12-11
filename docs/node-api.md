@@ -954,9 +954,10 @@ A type id is permanent: flows store it, and a type keeps its id when it moves to
 replaced by a new one (a new id, new fields), keep the old class so that flows holding it go on running, and mark it
 `@NodeType(palette = false, replacedBy = "new-type")`: it is no longer offered for new nodes, its nodes run and deploy
 as before, and each gets a quiet hint (see Facts and hints) "'Ask' is of type 'LLM (before 0.5)', kept for old flows
-and replaced by 'LLM Completion'. It runs as before; new nodes use the replacement." `replacedBy` names a type of the same plugin by its id, or one in another plugin as
-`pluginId:typeId`; when that plugin is not installed, the hint says which plugin to install. `@ServiceType` takes the
-same two elements: such a service type is not offered for new services, and its services work as before.
+and replaced by 'LLM Completion'. It runs as before; new nodes use the replacement." `replacedBy` names a type of the
+same plugin by its id, or one in another plugin as `pluginId:typeId`; when that plugin is not installed, the hint says
+which plugin to install. `@ServiceType` takes the same two elements: such a service type is not offered for new
+services, and its services work as before.
 
 A server whose flows name a type no installed plugin has says "Node type 'x' is not installed", and when its plugin
 catalogue lists a plugin carrying `x`, adds ": install plugin 'LLM' (modcron-nodes-llm), which carries it".
