@@ -10,6 +10,24 @@ public interface TriggerHost<C extends Record> extends NodeHost<C> {
   Message newMessage(JsonNode payload);
 
   /**
+   * A message arriving from another server or an app, brought in as it came (since Node API 0.10):
+   * a new id of this server's, the trace, tags and priority it came with, and its history, each
+   * entry naming the server it was made on; emit it as any message ({@link #emit}, {@link
+   * #emitHeld}), and this trigger's own entry follows the ones it came with. Its history is bounded
+   * as any message's (the origin and the latest 100 entries, the payloads by the server's setting),
+   * and its hop limit counts from its arrival: it rested on its way.
+   *
+   * @throws IllegalArgumentException in words: no history, an entry naming no server or with no
+   *     time, a trace or server id that is not 1 to 64 letters, digits, {@code -}, {@code _} or
+   *     {@code .}, a priority outside 0 to 9, a name, id or tag past 200 characters, more than 100
+   *     tags (see {@link Incoming})
+   * @throws IllegalStateException on a server before Node API 0.10
+   */
+  default Message newMessage(Incoming incoming) {
+    throw new IllegalStateException("This server cannot bring in a message as it came");
+  }
+
+  /**
    * Emits through the engine, into the inboxes of the nodes wired to that output.
    *
    * @throws TriggerDisabled if the trigger is disabled
@@ -42,8 +60,8 @@ public interface TriggerHost<C extends Record> extends NodeHost<C> {
    * Emits a message and opens a stream with it, on one of the trigger's stream outputs (the body of
    * a request, say): the stream starts from the message, which is its origin. All or nothing: the
    * stream's room is taken before the message is admitted; with no room for the stream, {@link
-   * ConnectionsFull} is thrown and nothing is emitted (HTTP Stream In answers 503); with the message
-   * refused ({@link Overloaded}), the stream is not started either. Since Node API 0.7.
+   * ConnectionsFull} is thrown and nothing is emitted (HTTP Stream In answers 503); with the
+   * message refused ({@link Overloaded}), the stream is not started either. Since Node API 0.7.
    */
   default void emit(String output, Message message, Outputs.Opening stream) {
     throw new UnsupportedOperationException("This host starts no streams");

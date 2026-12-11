@@ -822,7 +822,9 @@ public interface Message {
 
 public record Hop(String nodeId, String nodeName, String nodeTypeId, String output, Instant at,
                   JsonNode payload, Set<String> tags, int priority, Map<String, Attachment> attachments,
-                  NotKept payloadNotKept) {        // the 9-argument constructor stays: null
+                  NotKept payloadNotKept,          // the 9-argument constructor stays: null
+                  String serverId, String serverName) { // 0.10: the server (or app) it was made on;
+                                                   // the 9- and 10-argument constructors stay: null
     record NotKept(String reason, long bytes) {}   // reason "history-limit"
     JsonNode payload();                            // throws PayloadNotKept when payloadNotKept is set
     JsonNode payloadIfKept();                      // the payload, or null when it is not kept
@@ -958,6 +960,28 @@ same two elements: such a service type is not offered for new services, and its 
 
 A server whose flows name a type no installed plugin has says "Node type 'x' is not installed", and when its plugin
 catalogue lists a plugin carrying `x`, adds ": install plugin 'LLM' (modcron-nodes-llm), which carries it".
+
+## Where a message has been, and bringing one in (since Node API 0.10)
+
+Each history entry names the server its node ran on: `Hop.serverId()`, the server's id, made once in its data folder
+and kept with it (an app's library has one of its own), and `Hop.serverName()`, its name when the entry was made.
+Compare ids; never read meaning into them. The engine stamps every entry its nodes make.
+
+A trigger that receives a message from another server or an app (a bridge) brings it in as it came:
+
+```java
+Message m = host.newMessage(new Incoming(traceId, payload, tags, priority, history)); // history: oldest first
+m = m.withAttachment("photo", "image/jpeg", bytes);   // its attachments, as for any message
+host.emit("out", m);                                  // or emitHeld(...) to answer a caller
+```
+
+The message gets a new id here and keeps the trace, tags and priority; this server's entries follow the ones it came
+with. Its history is bounded as any message's (the origin and the latest 100, the payloads by the server's setting),
+an entry's attachments are not brought in, and its hop limit counts from its arrival (it rested on its way). Refused
+in words (`IllegalArgumentException`): no history, an entry naming no server or with no time, a trace or server id
+that is not 1 to 64 letters, digits, `-`, `_` or `.`, a priority outside 0 to 9, a name, id or tag past 200
+characters, more than 100 tags. An entry with this server's own id is fine: a message may go
+there and back.
 
 ## Facts and hints (since Node API 0.8)
 

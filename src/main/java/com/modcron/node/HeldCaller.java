@@ -73,8 +73,8 @@ public interface HeldCaller {
    *
    * @param status the status the caller got (HTTP status; 0 where the protocol has none)
    * @param bytes the bytes written, or -1 if not counted
-   * @param answeredEarlier true when the caller had already been answered by other means (an HTTP Response
-   *     node): this reply was not written; {@code done} says "answered-earlier"
+   * @param answeredEarlier true when the caller had already been answered by other means (a node
+   *     that answers callers): this reply was not written; {@code done} says "answered-earlier"
    */
   record Answered(int status, long bytes, boolean answeredEarlier) {
     public Answered(int status, long bytes) {

@@ -93,7 +93,11 @@ public final class Fact {
     return new Fact("holds-caller", null, "0.9");
   }
 
-  /** The node answers the caller its message came with (HTTP Response). Since Node API 0.9. */
+  /**
+   * The node answers the caller its message came with, as a node of its own rather than a reply
+   * connector; no standard node does since HTTP Response was removed (0.10), but a plugin's may.
+   * Since Node API 0.9.
+   */
   public static Fact answersCaller() {
     return new Fact("answers-caller", null, "0.9");
   }
