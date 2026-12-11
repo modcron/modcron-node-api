@@ -36,6 +36,15 @@ public interface Served<C extends Record> {
   }
 
   /**
+   * A whole message handed over with no caller ({@link Member#emit}: an event from far away), on
+   * this member's own host, under its time limit. The default emits it on the first output. Since
+   * Node API 0.10.
+   */
+  default void emit(TriggerHost<C> host, Message message) throws Exception {
+    host.emit(host.outputs().getFirst().name(), message);
+  }
+
+  /**
    * A whole message handed over by a caller ({@link Member#call}: an Agent calling a tool, a
    * service handing over what came from far away), on this member's own host, under its time limit,
    * as {@link #serve}. The message keeps its trace, history, tags and priority; the engine gives it

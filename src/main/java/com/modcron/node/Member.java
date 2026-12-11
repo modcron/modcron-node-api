@@ -79,6 +79,16 @@ public interface Member {
    * @param caller answered exactly once: the answer, the deadline, or gone
    * @throws NodeError also for the hop limit, in words
    */
+  /**
+   * Hands a whole message to this member with no caller (since Node API 0.10): an event that comes
+   * from far away, an answer to no one. Its type's {@link Served#emit} runs on the member's own
+   * host, under its time limit; the default emits it on the first output. As {@link #call} for the
+   * rest: a new own id, the same trace, the same refusals.
+   */
+  default void emit(Message message) throws NodeError {
+    throw new UnsupportedOperationException("This server cannot hand a message to a member");
+  }
+
   default void call(Message message, Duration deadline, HeldCaller caller) throws NodeError {
     throw new UnsupportedOperationException("This server cannot hand a message to a member");
   }

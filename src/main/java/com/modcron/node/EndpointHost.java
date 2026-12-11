@@ -41,6 +41,32 @@ public interface EndpointHost<S extends Record> {
   default void statusText(String text) {}
 
   /**
+   * The service's own secrets (since Node API 0.10): the space its nodes read with {@link
+   * NodeHost#ownSecrets(String)}, written here by the running instance itself (a far side's key it
+   * pinned, a pairing token it spent), for a server service too and outside any action: what a
+   * service keeps of its own is its own to write. The usual bounds apply (names, sizes, writes a
+   * minute).
+   *
+   * @throws NodeError if this server keeps no own secrets
+   */
+  default OwnSecrets ownSecrets() throws NodeError {
+    throw new NodeError("This server keeps no secrets for services.");
+  }
+
+  /**
+   * The plugin's data folder for the service's scope (since Node API 0.10): its namespace's folder,
+   * as its nodes get with {@link NodeHost#pluginData()}, or for a server service a folder of its
+   * own beside the namespaces'. A namespace service's folder is the one its plugin's nodes in that
+   * namespace use: shared with them. Writable by the instance (the ids it has seen, say); not
+   * metered.
+   *
+   * @throws NodeError if this server keeps no plugin data, or the folder cannot be made
+   */
+  default java.nio.file.Path pluginData() throws NodeError {
+    throw new NodeError("This server keeps no plugin data.");
+  }
+
+  /**
    * A current access token for a service type with {@link OAuth}, as {@link NodeHost#accessToken}.
    *
    * @throws NodeError as {@link NodeHost#accessToken} does

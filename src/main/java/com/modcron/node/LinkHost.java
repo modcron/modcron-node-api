@@ -41,6 +41,52 @@ public interface LinkHost<S extends Record> {
   default void statusText(String text) {}
 
   /**
+   * The service's own secrets (since Node API 0.10): the space its nodes read with {@link
+   * NodeHost#ownSecrets(String)}, written here by the running instance itself (a far side's key it
+   * pinned, a pairing token it spent), for a server service too and outside any action: what a
+   * service keeps of its own is its own to write. The usual bounds apply (names, sizes, writes a
+   * minute).
+   *
+   * @throws NodeError if this server keeps no own secrets
+   */
+  default OwnSecrets ownSecrets() throws NodeError {
+    throw new NodeError("This server keeps no secrets for services.");
+  }
+
+  /**
+   * The plugin's data folder for the service's scope (since Node API 0.10): its namespace's folder,
+   * as its nodes get with {@link NodeHost#pluginData()}, or for a server service a folder of its
+   * own beside the namespaces'. A namespace service's folder is the one its plugin's nodes in that
+   * namespace use: shared with them. Writable by the instance (the ids it has seen, say); not
+   * metered.
+   *
+   * @throws NodeError if this server keeps no plugin data, or the folder cannot be made
+   */
+  default java.nio.file.Path pluginData() throws NodeError {
+    throw new NodeError("This server keeps no plugin data.");
+  }
+
+  /** This server's id, as {@link EndpointHost#serverId()} (since Node API 0.10). */
+  default String serverId() {
+    return null;
+  }
+
+  /** This server's name as set now, as {@link EndpointHost#serverName()} (since Node API 0.10). */
+  default String serverName() {
+    return null;
+  }
+
+  /**
+   * A message arriving from the far side, brought in as it came, as {@link
+   * EndpointHost#newMessage(Incoming)} (since Node API 0.10).
+   *
+   * @throws IllegalStateException on a server before Node API 0.10
+   */
+  default Message newMessage(Incoming incoming) {
+    throw new IllegalStateException("This server cannot bring in a message as it came");
+  }
+
+  /**
    * Outbound WebSocket connections: {@link WebSocketSource#connect} only (a link listens on no
    * path; a service type that listens has an {@link ServiceEndpoint}). Each open connection takes
    * its place in the server's connections share; when the share is full the connection is refused

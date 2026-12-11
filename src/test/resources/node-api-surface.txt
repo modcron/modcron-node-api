@@ -112,9 +112,11 @@ com.modcron.node.EndpointHost method com.modcron.node.Logger log()
 com.modcron.node.EndpointHost method com.modcron.node.Members members()
 com.modcron.node.EndpointHost method com.modcron.node.NodeMemory memory()
 com.modcron.node.EndpointHost method default com.modcron.node.Message newMessage(com.modcron.node.Incoming)
+com.modcron.node.EndpointHost method default com.modcron.node.OwnSecrets ownSecrets() throws com.modcron.node.NodeError
 com.modcron.node.EndpointHost method default java.lang.String accessToken() throws com.modcron.node.NodeError
 com.modcron.node.EndpointHost method default java.lang.String serverId()
 com.modcron.node.EndpointHost method default java.lang.String serverName()
+com.modcron.node.EndpointHost method default java.nio.file.Path pluginData() throws com.modcron.node.NodeError
 com.modcron.node.EndpointHost method default void statusText(java.lang.String)
 com.modcron.node.EndpointHost method java.lang.String namespaceId()
 com.modcron.node.EndpointHost method java.lang.String serviceName()
@@ -412,7 +414,12 @@ com.modcron.node.LinkHost method com.modcron.node.Logger log()
 com.modcron.node.LinkHost method com.modcron.node.Members members()
 com.modcron.node.LinkHost method com.modcron.node.NodeMemory memory()
 com.modcron.node.LinkHost method com.modcron.node.WebSocketSource webSocket()
+com.modcron.node.LinkHost method default com.modcron.node.Message newMessage(com.modcron.node.Incoming)
+com.modcron.node.LinkHost method default com.modcron.node.OwnSecrets ownSecrets() throws com.modcron.node.NodeError
 com.modcron.node.LinkHost method default java.lang.String accessToken() throws com.modcron.node.NodeError
+com.modcron.node.LinkHost method default java.lang.String serverId()
+com.modcron.node.LinkHost method default java.lang.String serverName()
+com.modcron.node.LinkHost method default java.nio.file.Path pluginData() throws com.modcron.node.NodeError
 com.modcron.node.LinkHost method default void statusText(java.lang.String)
 com.modcron.node.LinkHost method java.lang.String namespaceId()
 com.modcron.node.LinkHost method java.lang.String serviceName()
@@ -425,6 +432,7 @@ com.modcron.node.Logger method void warn(java.lang.String)
 com.modcron.node.Member interface
 com.modcron.node.Member method boolean enabled()
 com.modcron.node.Member method default void call(com.modcron.node.Message, java.time.Duration, com.modcron.node.HeldCaller) throws com.modcron.node.NodeError
+com.modcron.node.Member method default void emit(com.modcron.node.Message) throws com.modcron.node.NodeError
 com.modcron.node.Member method java.lang.String flowName()
 com.modcron.node.Member method java.lang.String name()
 com.modcron.node.Member method java.lang.String namespaceId()
@@ -835,6 +843,7 @@ com.modcron.node.Scripts method java.util.List<java.lang.String> list(java.lang.
 com.modcron.node.Served interface <C extends java.lang.Record>
 com.modcron.node.Served method default tools.jackson.databind.JsonNode shown(C)
 com.modcron.node.Served method default void call(com.modcron.node.TriggerHost<C>, com.modcron.node.Message, java.time.Duration, com.modcron.node.HeldCaller) throws java.lang.Exception
+com.modcron.node.Served method default void emit(com.modcron.node.TriggerHost<C>, com.modcron.node.Message) throws java.lang.Exception
 com.modcron.node.Served method default void serve(com.modcron.node.TriggerHost<C>, tools.jackson.databind.JsonNode, java.time.Duration, com.modcron.node.HeldCaller) throws java.lang.Exception
 com.modcron.node.ServiceEndpoint interface <S extends java.lang.Record>
 com.modcron.node.ServiceEndpoint method default com.modcron.node.ServiceState state()
