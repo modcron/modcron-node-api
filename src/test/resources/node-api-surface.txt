@@ -500,6 +500,8 @@ com.modcron.node.Network method com.modcron.node.TcpConnection connect(java.lang
 com.modcron.node.Network method default com.modcron.node.SocketPeer peer(java.lang.String) throws com.modcron.node.NodeError
 com.modcron.node.Network method default com.modcron.node.TcpConnection connect(java.lang.String, int, com.modcron.node.TcpOptions, com.modcron.node.TlsTrust) throws com.modcron.node.NodeError
 com.modcron.node.Network method void sendUdp(java.lang.String, int, byte[]) throws com.modcron.node.NodeError
+com.modcron.node.NoAnswer class extends com.modcron.node.NodeError
+com.modcron.node.NoAnswer new(java.lang.String)
 com.modcron.node.NoConfig method final boolean equals(java.lang.Object)
 com.modcron.node.NoConfig method final int hashCode()
 com.modcron.node.NoConfig method final java.lang.String toString()
@@ -525,6 +527,7 @@ com.modcron.node.NodeHost method com.modcron.node.Logger log()
 com.modcron.node.NodeHost method com.modcron.node.NodeControl control()
 com.modcron.node.NodeHost method com.modcron.node.NodeInfo node()
 com.modcron.node.NodeHost method default <S extends java.lang.Record> S service(java.lang.String, java.lang.Class<S>) throws com.modcron.node.NodeError
+com.modcron.node.NodeHost method default <T extends java.lang.Object> T await(java.util.concurrent.CompletableFuture<T>, java.time.Duration) throws com.modcron.node.NodeError
 com.modcron.node.NodeHost method default <T extends java.lang.Object> T serviceInstance(java.lang.String, java.lang.Class<T>) throws com.modcron.node.NodeError
 com.modcron.node.NodeHost method default boolean answerCall(com.modcron.node.Message, boolean) throws com.modcron.node.NodeError
 com.modcron.node.NodeHost method default boolean simulating()

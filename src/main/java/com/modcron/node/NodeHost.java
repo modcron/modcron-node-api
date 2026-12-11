@@ -329,6 +329,28 @@ public interface NodeHost<C extends Record> {
   }
 
   /**
+   * Inside {@code onMessage}: waits for an answer from outside the flow (since Node API 0.10): an
+   * Agent's tool calls, held callers answered later. As {@link #sleep}, the wait does not count
+   * towards the time limit per message, and the engine can end it. Unlike {@code sleep} it is not
+   * rest: the hop count goes on, as for a slow HTTP call inside a handler. The future is the node's
+   * own: the engine never cancels it. A failed future is always this node's {@code NodeError} in
+   * words, whatever kind its cause was. A large answer arrives outside any reservation: reserve
+   * working memory ({@link #memory()}) before asking for it.
+   *
+   * @param limit how long to wait at most, longer than zero
+   * @return the future's value
+   * @throws NoAnswer when the limit passes first, in words ("No answer within 30 s")
+   * @throws NodeError when the future failed or was cancelled, in words
+   * @throws WaitCancelled if the engine ends the wait (reset, deploy, stop): let it propagate
+   * @throws IllegalStateException outside {@code onMessage} of a processing node, or off its own
+   *     worker thread
+   */
+  default <T> T await(java.util.concurrent.CompletableFuture<T> f, Duration limit)
+      throws NodeError {
+    throw new UnsupportedOperationException("This host cannot wait for an answer");
+  }
+
+  /**
    * Inside {@code onMessage}: waits for a time. Like {@link #awaitNext}, the time does not count
    * towards the time limit per message and the engine can end it.
    *
