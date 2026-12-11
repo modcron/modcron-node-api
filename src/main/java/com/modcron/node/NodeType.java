@@ -77,6 +77,15 @@ public @interface NodeType {
   boolean replyConnector() default false;
 
   /**
+   * The type's own default for the Workers engine setting (since Node API 0.10): how many workers a
+   * node of this type runs when its Workers setting is not set (an Agent's 16: each run waits on
+   * its worker). 0 or 1 (the default): one. Kept to the server's bound on workers; ignored for a
+   * trigger. A type with more than one worker must be fine with messages handled out of order and
+   * at once, as with the setting.
+   */
+  int workers() default 0;
+
+  /**
    * A trigger that holds a caller owed one answer and can answer it with a stream: the editor shows
    * a stream reply connector on the node, the stream input {@value HeldCaller#STREAM_REPLY}, and a
    * stream output of the flow may connect to it. A stream arriving there is matched to its caller as

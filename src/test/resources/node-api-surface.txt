@@ -593,6 +593,7 @@ com.modcron.node.NodeType method boolean simulateSafe() default false
 com.modcron.node.NodeType method boolean streamReply() default false
 com.modcron.node.NodeType method boolean takesOutsideInput() default false
 com.modcron.node.NodeType method int streamIdleSeconds() default 0
+com.modcron.node.NodeType method int workers() default 0
 com.modcron.node.NodeType method java.lang.String category() default "general"
 com.modcron.node.NodeType method java.lang.String description() default ""
 com.modcron.node.NodeType method java.lang.String icon() default ""
