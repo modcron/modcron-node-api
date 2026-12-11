@@ -111,7 +111,10 @@ com.modcron.node.EndpointHost method S settings()
 com.modcron.node.EndpointHost method com.modcron.node.Logger log()
 com.modcron.node.EndpointHost method com.modcron.node.Members members()
 com.modcron.node.EndpointHost method com.modcron.node.NodeMemory memory()
+com.modcron.node.EndpointHost method default com.modcron.node.Message newMessage(com.modcron.node.Incoming)
 com.modcron.node.EndpointHost method default java.lang.String accessToken() throws com.modcron.node.NodeError
+com.modcron.node.EndpointHost method default java.lang.String serverId()
+com.modcron.node.EndpointHost method default java.lang.String serverName()
 com.modcron.node.EndpointHost method java.lang.String namespaceId()
 com.modcron.node.EndpointHost method java.lang.String serviceName()
 com.modcron.node.ErrorRecord method boolean crash()
@@ -513,6 +516,8 @@ com.modcron.node.NodeHost method default com.modcron.node.Scripts scripts()
 com.modcron.node.NodeHost method default com.modcron.node.WebSocketSender webSockets()
 com.modcron.node.NodeHost method default java.lang.String accessToken(java.lang.String) throws com.modcron.node.NodeError
 com.modcron.node.NodeHost method default java.lang.String renewAccessToken(java.lang.String) throws com.modcron.node.NodeError
+com.modcron.node.NodeHost method default java.lang.String serverId()
+com.modcron.node.NodeHost method default java.lang.String serverName()
 com.modcron.node.NodeHost method default java.net.http.HttpClient$Builder httpClient()
 com.modcron.node.NodeHost method default java.net.http.HttpClient$Builder httpClient(com.modcron.node.TlsTrust) throws com.modcron.node.NodeError
 com.modcron.node.NodeHost method default java.nio.file.Path pluginData() throws com.modcron.node.NodeError

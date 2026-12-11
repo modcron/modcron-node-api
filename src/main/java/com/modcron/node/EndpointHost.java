@@ -38,4 +38,32 @@ public interface EndpointHost<S extends Record> {
   default String accessToken() throws NodeError {
     throw new NodeError("This service type has no sign-in");
   }
+
+  /**
+   * This server's id, as each hop its nodes make carries it ({@link Hop#serverId()}; a bridge's
+   * hello names it): made once in its data folder and kept with it, for a peer to know it by (since
+   * Node API 0.10). Null on a host from before.
+   */
+  default String serverId() {
+    return null;
+  }
+
+  /**
+   * This server's name as set now ({@code modcron.server-name}), as each hop made now carries it
+   * (since Node API 0.10). Null on a host from before.
+   */
+  default String serverName() {
+    return null;
+  }
+
+  /**
+   * A message arriving from another server or an app, brought in as it came, as {@link
+   * TriggerHost#newMessage(Incoming)} makes it (since Node API 0.10): hand it to a member (its
+   * {@code serve} or a call of its own) as its message. Refused in words as there.
+   *
+   * @throws IllegalStateException on a server before Node API 0.10
+   */
+  default Message newMessage(Incoming incoming) {
+    throw new IllegalStateException("This server cannot bring in a message as it came");
+  }
 }

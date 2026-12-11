@@ -52,6 +52,23 @@ public interface NodeHost<C extends Record> {
     return java.util.Optional.empty();
   }
 
+  /**
+   * This server's id, as each hop its nodes make carries it ({@link Hop#serverId()}): made once in
+   * its data folder and kept with it, for a peer to know it by (since Node API 0.10). Null on a
+   * host from before.
+   */
+  default String serverId() {
+    return null;
+  }
+
+  /**
+   * This server's name as set now ({@code modcron.server-name}), as each hop made now carries it
+   * (since Node API 0.10). Null on a host from before.
+   */
+  default String serverName() {
+    return null;
+  }
+
   /** The node log. Lines are labelled by the engine. */
   Logger log();
 
