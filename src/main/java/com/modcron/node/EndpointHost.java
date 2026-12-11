@@ -31,6 +31,16 @@ public interface EndpointHost<S extends Record> {
   NodeMemory memory();
 
   /**
+   * One short line this instance says about itself now ("paired with Lisbon, 3 waiting"), shown
+   * with the service in the services' status and the Services view (since Node API 0.10). Same
+   * rules as {@link NodeHost#statusText}: null or blank clears it, at most 120 characters, one
+   * line, known secret values blanked, the latest wins; gone when the instance stops; the engine's
+   * own words ("starting", "failed: …") are shown in its place while they apply; a Monitor key sees
+   * only the engine's.
+   */
+  default void statusText(String text) {}
+
+  /**
    * A current access token for a service type with {@link OAuth}, as {@link NodeHost#accessToken}.
    *
    * @throws NodeError as {@link NodeHost#accessToken} does

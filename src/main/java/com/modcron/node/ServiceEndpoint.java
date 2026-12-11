@@ -32,6 +32,17 @@ public interface ServiceEndpoint<S extends Record> {
   default void stop() {}
 
   /**
+   * What this instance says of itself now, for the services' status (since Node API 0.10): its
+   * state word, since when, and counts of its own. Read when the status is built, at most once a
+   * second, on a thread of the engine's: answer at once from what it holds (no I/O, no waiting);
+   * one that takes longer than 100 ms or throws is shown as its last answer. Null (the default)
+   * says nothing.
+   */
+  default ServiceState state() {
+    return null;
+  }
+
+  /**
    * A WebSocket upgrade on the service's path (since Node API 0.10), on the listener's thread: look
    * at the request (its headers and query carry the far side's key or pairing) and take the
    * connection or refuse it. Same rule as {@link #handle}: decide at once, never wait. The

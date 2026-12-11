@@ -30,4 +30,15 @@ public interface ServiceLink<S extends Record> {
    * releases its memory.
    */
   default void stop() {}
+
+  /**
+   * What this instance says of itself now, for the services' status (since Node API 0.10): its
+   * state word, since when, and counts of its own. Read when the status is built, at most once a
+   * second, on a thread of the engine's: answer at once from what it holds (no I/O, no waiting);
+   * one that takes longer than 100 ms or throws is shown as its last answer. Null (the default)
+   * says nothing.
+   */
+  default ServiceState state() {
+    return null;
+  }
 }
