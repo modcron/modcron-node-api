@@ -32,6 +32,15 @@ public interface FormView extends ServiceView {
 
   Instant now();
 
+  /**
+   * The triggers of a type the node may call, for a multi-select kept by node id (since Node API
+   * 0.10): as {@link NodeHost#callables}, each as its node id and the name shown: its name, or
+   * "Namespace › name" for another namespace's, sorted by what is shown.
+   */
+  default java.util.List<Choice> callables(String typeId) {
+    return java.util.List.of();
+  }
+
   ZoneId timeZone();
 
   /**

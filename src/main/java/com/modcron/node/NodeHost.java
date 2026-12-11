@@ -132,6 +132,33 @@ public interface NodeHost<C extends Record> {
   }
 
   /**
+   * The triggers of a type this node may hand a whole message to with {@link Member#call} (since
+   * Node API 0.10): the deployed nodes of that type, which must be {@link Served}, in this node's
+   * namespace, and those of other namespaces whose config field {@code fromOtherNamespaces} is true
+   * (as a Link In is opened). A snapshot, as an endpoint's {@link Members}; disabled ones flagged.
+   * Empty for a type that is not {@code Served} or has none.
+   */
+  default Members callables(String typeId) {
+    throw new UnsupportedOperationException("This host offers no callables");
+  }
+
+  /**
+   * Answers the caller this message carries, mid-flow, as HTTP Response answers its request (since
+   * Node API 0.10): the newest caller the message descends from (an Agent's tool call, an MCP
+   * Tool's caller, a Bridge In's), held by a trigger with {@link TriggerHost#emitHeld} or {@link
+   * Member#call}; inside a tool's flow, the tool's call, never an older one further out. The first
+   * answer wins: a later one, and one for a caller that timed out or went away, returns false and
+   * is not sent. A reply connector of the holding trigger answers the same way.
+   *
+   * @param error true when the answer is an error: the caller gets the message with its error
+   *     record (one in this node's name, if it has none)
+   * @return true if a caller waited and was answered
+   */
+  default boolean answerCall(Message reply, boolean error) throws NodeError {
+    throw new UnsupportedOperationException("This host answers no callers");
+  }
+
+  /**
    * The running instance of a service this node names: its {@link ServiceLink} or its {@link
    * ServiceEndpoint}, whichever the service runs (since Node API 0.10). Same plugin, same classes:
    * call it directly, from any thread; it is the instance's own business to be safe for that. Ask

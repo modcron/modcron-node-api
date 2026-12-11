@@ -62,4 +62,24 @@ public interface Member {
    *     requests
    */
   void serve(JsonNode request, Duration deadline, HeldCaller caller) throws NodeError;
+
+  /**
+   * Hands a whole message to this member (since Node API 0.10): its type's {@link Served#call} runs
+   * on the member's own host and emits it held, so the message goes on in its own trace, with its
+   * history, tags and priority, and a new own id; the caller is answered once by the reply that
+   * reaches the member's reply connector, or by {@link NodeHost#answerCall} anywhere downstream.
+   * What the message was carrying for an earlier caller (an HTTP request's reply handle) is not
+   * carried into the call; a caller held for it upstream still waits, and an answer inside the
+   * call's flow goes to this call's caller.
+   *
+   * <p>Waits only for the member's type to take the message, as {@link #serve}; the same refusals.
+   *
+   * @param message the message to hand over: one this node received, or one a service made
+   * @param deadline how long the caller is held, longer than zero
+   * @param caller answered exactly once: the answer, the deadline, or gone
+   * @throws NodeError also for the hop limit, in words
+   */
+  default void call(Message message, Duration deadline, HeldCaller caller) throws NodeError {
+    throw new UnsupportedOperationException("This server cannot hand a message to a member");
+  }
 }
