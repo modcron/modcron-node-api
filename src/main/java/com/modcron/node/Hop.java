@@ -24,6 +24,12 @@ import tools.jackson.databind.JsonNode;
  *     its description only ({@link Attachment#kept()} false)
  * @param payloadNotKept null, or why this entry's payload is not kept and how large it was; never
  *     set unless the server's operator set {@code modcron.message.history-payload-bytes}
+ * @param serverId the server (or app) the node of this entry ran on, as it says of itself: made
+ *     once and kept with its data, so the same server keeps its id across upgrades and moves (since
+ *     Node API 0.10). Entries of a message that came from another server by a bridge carry that
+ *     server's; an app's library has an id of its own. Opaque text: compare it, never read it.
+ * @param serverName that server's name as it was set when the entry was made ({@code
+ *     modcron.server-name}), for people; a later rename does not change it (since Node API 0.10)
  */
 public record Hop(
     String nodeId,
@@ -35,7 +41,9 @@ public record Hop(
     Set<String> tags,
     int priority,
     Map<String, Attachment> attachments,
-    NotKept payloadNotKept) {
+    NotKept payloadNotKept,
+    String serverId,
+    String serverName) {
 
   /**
    * Why an entry's payload is not kept: {@code reason} "history-limit" (the history keeps its
@@ -58,6 +66,33 @@ public record Hop(
       int priority,
       Map<String, Attachment> attachments) {
     this(nodeId, nodeName, nodeTypeId, output, at, payload, tags, priority, attachments, null);
+  }
+
+  /** An entry as before Node API 0.10: no server named (the engine names its own). */
+  public Hop(
+      String nodeId,
+      String nodeName,
+      String nodeTypeId,
+      String output,
+      Instant at,
+      JsonNode payload,
+      Set<String> tags,
+      int priority,
+      Map<String, Attachment> attachments,
+      NotKept payloadNotKept) {
+    this(
+        nodeId,
+        nodeName,
+        nodeTypeId,
+        output,
+        at,
+        payload,
+        tags,
+        priority,
+        attachments,
+        payloadNotKept,
+        null,
+        null);
   }
 
   /**
@@ -92,6 +127,8 @@ public record Hop(
         tags,
         priority,
         attachments,
-        new NotKept(reason, bytes));
+        new NotKept(reason, bytes),
+        serverId,
+        serverName);
   }
 }
