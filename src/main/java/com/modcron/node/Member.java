@@ -64,6 +64,31 @@ public interface Member {
   void serve(JsonNode request, Duration deadline, HeldCaller caller) throws NodeError;
 
   /**
+   * Has the engine offer this member's oldest handed-back ("not yet") message again now, as if its
+   * recall time had come (since Node API 0.10): a link's word that something changed for it (an
+   * acknowledgement in, the connection back). The member gets one {@code onMessage} with it; there
+   * {@code inbox()} and {@code take(id)} reach the rest. Nudges while that one still waits offered
+   * do nothing; no 100 ms floor.
+   *
+   * @return true if one was offered; false for a member no longer deployed (an old snapshot's), a
+   *     trigger member, a disabled or stopping node, one with nothing handed back, or one whose
+   *     nudged message still waits
+   */
+  default boolean offerAgain() {
+    return false;
+  }
+
+  /**
+   * Hands a whole message to this member with no caller (since Node API 0.10): an event that comes
+   * from far away, an answer to no one. Its type's {@link Served#emit} runs on the member's own
+   * host, under its time limit; the default emits it on the first output. As {@link #call} for the
+   * rest: a new own id, the same trace, the same refusals.
+   */
+  default void emit(Message message) throws NodeError {
+    throw new UnsupportedOperationException("This server cannot hand a message to a member");
+  }
+
+  /**
    * Hands a whole message to this member (since Node API 0.10): its type's {@link Served#call} runs
    * on the member's own host and emits it held, so the message goes on in its own trace, with its
    * history, tags and priority, and a new own id; the caller is answered once by the reply that
@@ -79,16 +104,6 @@ public interface Member {
    * @param caller answered exactly once: the answer, the deadline, or gone
    * @throws NodeError also for the hop limit, in words
    */
-  /**
-   * Hands a whole message to this member with no caller (since Node API 0.10): an event that comes
-   * from far away, an answer to no one. Its type's {@link Served#emit} runs on the member's own
-   * host, under its time limit; the default emits it on the first output. As {@link #call} for the
-   * rest: a new own id, the same trace, the same refusals.
-   */
-  default void emit(Message message) throws NodeError {
-    throw new UnsupportedOperationException("This server cannot hand a message to a member");
-  }
-
   default void call(Message message, Duration deadline, HeldCaller caller) throws NodeError {
     throw new UnsupportedOperationException("This server cannot hand a message to a member");
   }

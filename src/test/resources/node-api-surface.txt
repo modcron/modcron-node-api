@@ -431,6 +431,7 @@ com.modcron.node.Logger method void info(java.lang.String)
 com.modcron.node.Logger method void warn(java.lang.String)
 com.modcron.node.Member interface
 com.modcron.node.Member method boolean enabled()
+com.modcron.node.Member method default boolean offerAgain()
 com.modcron.node.Member method default void call(com.modcron.node.Message, java.time.Duration, com.modcron.node.HeldCaller) throws com.modcron.node.NodeError
 com.modcron.node.Member method default void emit(com.modcron.node.Message) throws com.modcron.node.NodeError
 com.modcron.node.Member method java.lang.String flowName()
