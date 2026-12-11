@@ -257,6 +257,7 @@ com.modcron.node.Files method com.modcron.node.FileRef file(java.lang.String, ja
 com.modcron.node.Files method default com.modcron.node.FileRef file(java.lang.String) throws com.modcron.node.NodeError
 com.modcron.node.Files method java.util.List<java.lang.String> areas()
 com.modcron.node.FormView interface implements com.modcron.node.ServiceView
+com.modcron.node.FormView method default <T extends java.lang.Object> T serviceInstance(java.lang.String, java.lang.Class<T>) throws com.modcron.node.NodeError
 com.modcron.node.FormView method default com.modcron.node.FormView$ScriptNames scripts()
 com.modcron.node.FormView method default java.util.List<com.modcron.node.Choice> callables(java.lang.String)
 com.modcron.node.FormView method java.lang.String accessToken(java.lang.String) throws com.modcron.node.NodeError

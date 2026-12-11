@@ -33,6 +33,25 @@ public interface FormView extends ServiceView {
   Instant now();
 
   /**
+   * The running instance of a service the form's configuration names (since Node API 0.10), as
+   * {@link NodeHost#serviceInstance}: for live choices the instance knows (what a far side offers,
+   * learnt over its connection). Answer from what it holds; never connect here. Never call its
+   * lifecycle methods ({@code start}, {@code stop}, {@code handle}, {@code webSocket}, {@code
+   * state}): the engine does.
+   *
+   * <p>When it throws {@link MemberGone} (the instance does not run) and the form had a list for
+   * the same field and inputs before, the server shows that last list, marked as the last one with
+   * these words, rather than none.
+   *
+   * @throws MemberGone in words when the service runs no instance now
+   * @throws NodeError no such service, the configuration does not name it, or it is not a {@code
+   *     type}
+   */
+  default <T> T serviceInstance(String name, Class<T> type) throws NodeError {
+    throw new UnsupportedOperationException("This form offers no service instances");
+  }
+
+  /**
    * The triggers of a type the node may call, for a multi-select kept by node id (since Node API
    * 0.10): as {@link NodeHost#callables}, each as its node id and the name shown: its name, or
    * "Namespace › name" for another namespace's, sorted by what is shown.
