@@ -30,4 +30,21 @@ public interface ServiceEndpoint<S extends Record> {
 
   /** Called once; no request is handled after it returns. */
   default void stop() {}
+
+  /**
+   * A WebSocket upgrade on the service's path (since Node API 0.10), on the listener's thread: look
+   * at the request (its headers and query carry the far side's key or pairing) and take the
+   * connection or refuse it. Same rule as {@link #handle}: decide at once, never wait. The
+   * listener's own limits come first (connections per listener and per path, the connections share:
+   * 503 in words before this is called). A taken connection is closed when this instance stops
+   * (1013, try again later: a new instance may be running); what the handler throws is logged under
+   * the service's name, never the connection's end. Throwing here refuses it with 500 "The endpoint
+   * failed".
+   *
+   * <p>The default refuses with 404: an endpoint takes no WebSocket connections unless it says so.
+   */
+  default WebSocketAnswer webSocket(HttpRequest upgrade) throws Exception {
+    return WebSocketAnswer.refuse(
+        HttpReply.text(404, "This endpoint takes no WebSocket connections."));
+  }
 }

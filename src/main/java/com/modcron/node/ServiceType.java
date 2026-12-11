@@ -57,6 +57,18 @@ public @interface ServiceType {
   String roleField() default "";
 
   /**
+   * A top-level path prefix on the standard flows listener this type's endpoint claims (since Node
+   * API 0.10): its services' paths are {@code /<prefix><path>} there, outside {@code
+   * /hooks/<namespace>}, one server-wide space (a namespace service's path is then the server's,
+   * not its namespace's), so a far side reaches it at an address without a namespace in it. On
+   * another listener the path is {@code /<prefix><path>} too. [a-z][a-z0-9-]*, at most 32
+   * characters, not {@code hooks}; one type per prefix on a server: a plugin whose type claims a
+   * prefix another loaded type has is refused in words. Only for a type with an {@link #endpoint}.
+   * Empty (the default) claims none.
+   */
+  String prefix() default "";
+
+  /**
    * False for a service type kept only for services already set up: it is not offered for new
    * services (marked so in the catalogue), and its services work as before. Since Node API 0.9.
    */

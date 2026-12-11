@@ -827,6 +827,7 @@ com.modcron.node.Served interface <C extends java.lang.Record>
 com.modcron.node.Served method default tools.jackson.databind.JsonNode shown(C)
 com.modcron.node.Served method default void serve(com.modcron.node.TriggerHost<C>, tools.jackson.databind.JsonNode, java.time.Duration, com.modcron.node.HeldCaller) throws java.lang.Exception
 com.modcron.node.ServiceEndpoint interface <S extends java.lang.Record>
+com.modcron.node.ServiceEndpoint method default com.modcron.node.WebSocketAnswer webSocket(com.modcron.node.HttpRequest) throws java.lang.Exception
 com.modcron.node.ServiceEndpoint method default void start(com.modcron.node.EndpointHost<S>) throws java.lang.Exception
 com.modcron.node.ServiceEndpoint method default void stop()
 com.modcron.node.ServiceEndpoint method void handle(com.modcron.node.HttpRequest, com.modcron.node.PendingReply) throws java.lang.Exception
@@ -846,6 +847,7 @@ com.modcron.node.ServiceType method java.lang.String description() default ""
 com.modcron.node.ServiceType method java.lang.String icon() default ""
 com.modcron.node.ServiceType method java.lang.String id()
 com.modcron.node.ServiceType method java.lang.String name()
+com.modcron.node.ServiceType method java.lang.String prefix() default ""
 com.modcron.node.ServiceType method java.lang.String replacedBy() default ""
 com.modcron.node.ServiceType method java.lang.String roleField() default ""
 com.modcron.node.ServiceView field static final com.modcron.node.ServiceView NONE
@@ -1008,6 +1010,11 @@ com.modcron.node.WatchOptions method java.time.Duration pollEvery()
 com.modcron.node.WatchOptions method java.time.Duration settle()
 com.modcron.node.WatchOptions new(boolean, java.time.Duration, java.time.Duration)
 com.modcron.node.WatchOptions record(boolean recursive, java.time.Duration settle, java.time.Duration pollEvery)
+com.modcron.node.WebSocketAnswer final class
+com.modcron.node.WebSocketAnswer method com.modcron.node.HttpReply refusal()
+com.modcron.node.WebSocketAnswer method com.modcron.node.WebSocketHandler handler()
+com.modcron.node.WebSocketAnswer method static com.modcron.node.WebSocketAnswer accept(com.modcron.node.WebSocketHandler)
+com.modcron.node.WebSocketAnswer method static com.modcron.node.WebSocketAnswer refuse(com.modcron.node.HttpReply)
 com.modcron.node.WebSocketConnection interface
 com.modcron.node.WebSocketConnection method boolean isOpen()
 com.modcron.node.WebSocketConnection method boolean send(byte[])
