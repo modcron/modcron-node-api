@@ -2,6 +2,18 @@ version=0.11.0-SNAPSHOT
 com.modcron.node.AcceptedConnection interface
 com.modcron.node.AcceptedConnection method com.modcron.node.SocketPeer peer()
 com.modcron.node.AcceptedConnection method java.nio.channels.SocketChannel channel()
+com.modcron.node.ActionAnswer field static final int MAX_BYTES
+com.modcron.node.ActionAnswer final class
+com.modcron.node.ActionAnswer method boolean secret()
+com.modcron.node.ActionAnswer method java.lang.String text()
+com.modcron.node.ActionAnswer method java.lang.String toString()
+com.modcron.node.ActionAnswer method static com.modcron.node.ActionAnswer secret(java.lang.String)
+com.modcron.node.ActionAnswer method static com.modcron.node.ActionAnswer text(java.lang.String)
+com.modcron.node.ActionLevel enum
+com.modcron.node.ActionLevel field static final com.modcron.node.ActionLevel CONFIGURE
+com.modcron.node.ActionLevel field static final com.modcron.node.ActionLevel OPERATE
+com.modcron.node.ActionLevel method static com.modcron.node.ActionLevel valueOf(java.lang.String)
+com.modcron.node.ActionLevel method static com.modcron.node.ActionLevel[] values()
 com.modcron.node.AlreadyBeingTriggered class extends com.modcron.node.NodeError
 com.modcron.node.AlreadyBeingTriggered new()
 com.modcron.node.AlreadyBeingTriggered new(java.lang.String)
@@ -78,6 +90,7 @@ com.modcron.node.Context$Level method static com.modcron.node.Context$Level[] va
 com.modcron.node.ContextFull final class extends java.lang.RuntimeException
 com.modcron.node.ContextFull new(java.lang.String)
 com.modcron.node.ControlAction annotation
+com.modcron.node.ControlAction method com.modcron.node.ActionLevel level() default com.modcron.node.ActionLevel.OPERATE
 com.modcron.node.ControlAction method java.lang.String description() default ""
 com.modcron.node.ControlAction method java.lang.String label() default ""
 com.modcron.node.ControlAction method java.lang.String value()

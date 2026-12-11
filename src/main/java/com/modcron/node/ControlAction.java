@@ -14,6 +14,9 @@ import java.lang.annotation.Target;
  * <p>The action runs at once, on the caller's thread, and may run while the node is handling a
  * message: it must be thread-safe (for example change an atomic field that {@code onMessage}
  * reads). It is the one exception to "a node never handles two things at once".
+ *
+ * <p>The method returns {@code void}, or (since Node API 0.11) an {@link ActionAnswer} for whoever
+ * pressed it.
  */
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
@@ -28,4 +31,12 @@ public @interface ControlAction {
    * name, title-cased.
    */
   String label() default "";
+
+  /**
+   * The access a key needs to perform it (since Node API 0.11): {@link ActionLevel#OPERATE}, the
+   * default, as for every node action; {@link ActionLevel#CONFIGURE} for one whose answer is a
+   * secret, such as a pairing code. A key below it is refused (403) in words; a Control node may
+   * perform it, as its flow was deployed by a Configure key.
+   */
+  ActionLevel level() default ActionLevel.OPERATE;
 }
