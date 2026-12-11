@@ -30,11 +30,31 @@ public @interface ServiceType {
    * a flows listener and hands requests to the nodes that name the service (its members, {@link
    * Served}). The listener and path are fields of the service's settings, declared as a trigger's
    * are ({@code @Field(kind = LISTENER, pathField = "path")}). The engine runs one instance per
-   * service, only while at least one deployed node names it; the default, {@code
-   * ServiceEndpoint.class}, is none.
+   * service, only while at least one deployed node names it (for a type without a {@link #link}, a
+   * node of a {@link Served} type); the default, {@code ServiceEndpoint.class}, is none.
    */
   @SuppressWarnings("rawtypes")
   Class<? extends ServiceEndpoint> endpoint() default ServiceEndpoint.class;
+
+  /**
+   * The link a service of this type runs (since Node API 0.10): one instance per service that holds
+   * a connection out of the server for the nodes that name the service ({@link ServiceLink}). The
+   * engine runs it only while at least one deployed node names the service, trigger or processing
+   * node; the default, {@code ServiceLink.class}, is none.
+   *
+   * <p>A type may have both an endpoint and a link (one side listens, the other connects): it then
+   * needs a {@link #roleField}, and each service runs the one its settings choose.
+   */
+  @SuppressWarnings("rawtypes")
+  Class<? extends ServiceLink> link() default ServiceLink.class;
+
+  /**
+   * For a type with both an {@link #endpoint} and a {@link #link}: the settings field, of type
+   * {@link ServiceRole}, that chooses which one a service runs (since Node API 0.10). A type with
+   * both and none is refused when its plugin loads, as is a field that is not a {@code
+   * ServiceRole}. A service with no value set runs the endpoint ({@link ServiceRole#LISTEN}).
+   */
+  String roleField() default "";
 
   /**
    * False for a service type kept only for services already set up: it is not offered for new

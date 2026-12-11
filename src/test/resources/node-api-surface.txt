@@ -403,6 +403,15 @@ com.modcron.node.Incoming method java.util.Set<java.lang.String> tags()
 com.modcron.node.Incoming method tools.jackson.databind.JsonNode payload()
 com.modcron.node.Incoming new(java.lang.String, tools.jackson.databind.JsonNode, java.util.Set<java.lang.String>, int, java.util.List<com.modcron.node.Hop>)
 com.modcron.node.Incoming record(java.lang.String traceId, tools.jackson.databind.JsonNode payload, java.util.Set<java.lang.String> tags, int priority, java.util.List<com.modcron.node.Hop> history)
+com.modcron.node.LinkHost interface <S extends java.lang.Record>
+com.modcron.node.LinkHost method S settings()
+com.modcron.node.LinkHost method com.modcron.node.Logger log()
+com.modcron.node.LinkHost method com.modcron.node.Members members()
+com.modcron.node.LinkHost method com.modcron.node.NodeMemory memory()
+com.modcron.node.LinkHost method com.modcron.node.WebSocketSource webSocket()
+com.modcron.node.LinkHost method default java.lang.String accessToken() throws com.modcron.node.NodeError
+com.modcron.node.LinkHost method java.lang.String namespaceId()
+com.modcron.node.LinkHost method java.lang.String serviceName()
 com.modcron.node.Logger interface
 com.modcron.node.Logger method default void error(java.lang.String)
 com.modcron.node.Logger method void debug(java.lang.String)
@@ -421,6 +430,7 @@ com.modcron.node.Member method void serve(tools.jackson.databind.JsonNode, java.
 com.modcron.node.MemberGone class extends com.modcron.node.TriggerDisabled
 com.modcron.node.MemberGone new(java.lang.String)
 com.modcron.node.Members interface
+com.modcron.node.Members method default java.util.List<com.modcron.node.Member> processing()
 com.modcron.node.Members method java.util.List<com.modcron.node.Member> all()
 com.modcron.node.Members method long generation()
 com.modcron.node.MemoryEstimate final class
@@ -501,6 +511,7 @@ com.modcron.node.NodeHost method com.modcron.node.Logger log()
 com.modcron.node.NodeHost method com.modcron.node.NodeControl control()
 com.modcron.node.NodeHost method com.modcron.node.NodeInfo node()
 com.modcron.node.NodeHost method default <S extends java.lang.Record> S service(java.lang.String, java.lang.Class<S>) throws com.modcron.node.NodeError
+com.modcron.node.NodeHost method default <T extends java.lang.Object> T serviceInstance(java.lang.String, java.lang.Class<T>) throws com.modcron.node.NodeError
 com.modcron.node.NodeHost method default boolean simulating()
 com.modcron.node.NodeHost method default com.modcron.node.Files files()
 com.modcron.node.NodeHost method default com.modcron.node.Message awaitNext()
@@ -819,14 +830,24 @@ com.modcron.node.ServiceEndpoint interface <S extends java.lang.Record>
 com.modcron.node.ServiceEndpoint method default void start(com.modcron.node.EndpointHost<S>) throws java.lang.Exception
 com.modcron.node.ServiceEndpoint method default void stop()
 com.modcron.node.ServiceEndpoint method void handle(com.modcron.node.HttpRequest, com.modcron.node.PendingReply) throws java.lang.Exception
+com.modcron.node.ServiceLink interface <S extends java.lang.Record>
+com.modcron.node.ServiceLink method default void start(com.modcron.node.LinkHost<S>) throws java.lang.Exception
+com.modcron.node.ServiceLink method default void stop()
+com.modcron.node.ServiceRole enum
+com.modcron.node.ServiceRole field static final com.modcron.node.ServiceRole CONNECT
+com.modcron.node.ServiceRole field static final com.modcron.node.ServiceRole LISTEN
+com.modcron.node.ServiceRole method static com.modcron.node.ServiceRole valueOf(java.lang.String)
+com.modcron.node.ServiceRole method static com.modcron.node.ServiceRole[] values()
 com.modcron.node.ServiceType annotation
 com.modcron.node.ServiceType method boolean palette() default true
 com.modcron.node.ServiceType method java.lang.Class<? extends com.modcron.node.ServiceEndpoint> endpoint() default com.modcron.node.ServiceEndpoint.class
+com.modcron.node.ServiceType method java.lang.Class<? extends com.modcron.node.ServiceLink> link() default com.modcron.node.ServiceLink.class
 com.modcron.node.ServiceType method java.lang.String description() default ""
 com.modcron.node.ServiceType method java.lang.String icon() default ""
 com.modcron.node.ServiceType method java.lang.String id()
 com.modcron.node.ServiceType method java.lang.String name()
 com.modcron.node.ServiceType method java.lang.String replacedBy() default ""
+com.modcron.node.ServiceType method java.lang.String roleField() default ""
 com.modcron.node.ServiceView field static final com.modcron.node.ServiceView NONE
 com.modcron.node.ServiceView interface
 com.modcron.node.ServiceView method <S extends java.lang.Record> S service(java.lang.String, java.lang.Class<S>)

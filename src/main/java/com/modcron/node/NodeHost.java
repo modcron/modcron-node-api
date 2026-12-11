@@ -132,6 +132,25 @@ public interface NodeHost<C extends Record> {
   }
 
   /**
+   * The running instance of a service this node names: its {@link ServiceLink} or its {@link
+   * ServiceEndpoint}, whichever the service runs (since Node API 0.10). Same plugin, same classes:
+   * call it directly, from any thread; it is the instance's own business to be safe for that. Ask
+   * again for each message rather than keeping it: a change of the service's settings starts a new
+   * instance. Never call its lifecycle methods ({@code start}, {@code stop}, {@code handle}, {@code
+   * webSocket}, {@code state}): the engine does; call only what the plugin gives it for its nodes.
+   *
+   * @param name the service's name, as the node's service field gives it
+   * @param type the instance's class or an interface it implements
+   * @throws MemberGone in words when the service runs no instance now (starting, failed, stopped):
+   *     hand the message back ({@code notYet}) or fail it, never wait here
+   * @throws NodeError if there is no such service, this node does not name it, or its instance is
+   *     not a {@code type}
+   */
+  default <T> T serviceInstance(String name, Class<T> type) throws NodeError {
+    throw new UnsupportedOperationException("This host offers no service instances");
+  }
+
+  /**
    * A current access token for a service whose type signs in with {@link OAuth}. The server
    * refreshes it when needed.
    *

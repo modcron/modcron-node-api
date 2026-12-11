@@ -58,6 +58,8 @@ public interface Member {
    * @throws Overloaded the member's flow is backed up (the caller is not kept: answer it)
    * @throws NodeError the member's type refused the request, or failed or ran out of time taking
    *     it, in words
+   * @throws IllegalStateException for a processing member ({@link Members#processing}): it takes no
+   *     requests
    */
   void serve(JsonNode request, Duration deadline, HeldCaller caller) throws NodeError;
 }
