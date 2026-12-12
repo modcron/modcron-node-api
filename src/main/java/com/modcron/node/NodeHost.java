@@ -522,6 +522,21 @@ public interface NodeHost<C extends Record> {
   }
 
   /**
+   * A store this node names in one of its {@link FieldKind#STORE} fields (since Node API 0.11):
+   * {@code orders} for its namespace's, {@code server/orders} for the server's. A namespace store
+   * the running configuration names exists: the deploy made it.
+   *
+   * @throws com.modcron.node.store.StoreRefused in words: {@code NOT_NAMED} when no STORE field of
+   *     this node names it (the words name the field to add it to); {@code UNAVAILABLE} when it is
+   *     gone (deleted since the deploy) or cannot be opened
+   */
+  default com.modcron.node.store.Store store(String name)
+      throws com.modcron.node.store.StoreRefused {
+    throw new com.modcron.node.store.StoreRefused(
+        com.modcron.node.store.StoreRefused.Reason.UNAVAILABLE, "This server has no stores");
+  }
+
+  /**
    * TCP and UDP for this node: connections the engine opens, counts and closes (see {@link
    * Network}). In a test run every call throws {@link NotWhenSimulating}.
    */

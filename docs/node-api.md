@@ -984,6 +984,38 @@ that is not 1 to 64 letters, digits, `-`, `_` or `.`, a priority outside 0 to 9,
 characters, more than 100 tags. An entry with this server's own id is fine: a message may go
 there and back.
 
+## Stores (since Node API 0.11)
+
+A store holds records of a text key and a JSON value, kept on disk by the server and shared by every flow that names
+it. A node names its stores in `STORE` fields, and uses only those:
+
+```java
+record Config(@Field(label = "Store", kind = FieldKind.STORE) String store) {}   // or List<String>: several
+
+Store s = host.store(host.config().store());          // "orders", or "server/orders" for the server's
+s.put(key, value);                                    // put(key, value, forgetAfter, ifVersion)
+Optional<JsonNode> v = s.get(key);                    // record(key): value, updatedAt, expiresAt, version
+boolean first = s.putIfAbsent(key, value, null);      // only if absent, in one write
+s.increment("hits", null, 1, IntNode.valueOf(0), null);   // never loses a count
+s.update(key, old -> ..., null);                      // runs on this worker; may run more than once
+Found f = s.find(StoreQuery.prefix("page:"));         // f.records(); f.cut(): more matched than the limit
+```
+
+The field's value is the store's name: `orders` for a store of the node's namespace, `server/orders` for one of the
+server's (the form shows "Server › orders"); on a `List<String>` it holds several, saved as a JSON array. The form
+offers the namespace's stores, then the server's, and a new name typed in makes a namespace store at deploy. The deploy
+makes every store a node's STORE fields name; the server knows from them which stores a flow needs (a bundle lists
+them). The draft check refuses a text that is not a store's name, and a server store that does not exist when the
+deploy cannot make it (a namespace-scoped key).
+
+Every refusal is a `StoreRefused` (a `NodeError`) in words a person can act on; left uncaught it sends the message to
+the node's error output. `reason()` tells them apart for a node that handles one itself: `FULL` (the store or the
+server's share for stores has no room: a delete always goes), `VALUE_REFUSED` (an empty or too long key, a value past
+`Store.MAX_VALUE_BYTES`), `VERSION_CONFLICT` (an `ifVersion` that no longer holds, or an update whose record kept
+changing), `UNAVAILABLE` (the store is gone or cannot be opened: worth trying later) and `NOT_NAMED` (no STORE field
+of the node names it: "Store 'other' isn't in this node's Store: add it there."). A simulated run reads the real store
+and writes to a scratch copy thrown away afterwards, as for context.
+
 ## Facts and hints (since Node API 0.8)
 
 A node type may say what is true of a node of a given config, so the draft check can give **hints**: quiet notes that a
@@ -1120,6 +1152,8 @@ try (NodeHarness h = NodeHarness.of(Batch.class)
     h.awaitHandled(3);                        // 3 handled and everything they sent collected in received()
     h.disable(); h.enable();                  // a disabled trigger's HTTP paths answer 503; enable() waits until it listens
     h.context(Context.Level.NODE); h.log(); h.logLines(); h.report(); h.perform("pause");
+    h.store("hits").put("home", IntNode.valueOf(41));   // a store as the node sees it, to fill or read (Node API 0.11)
+    h.refuseStore("hits", StoreRefused.Reason.FULL); // FULL, VALUE_REFUSED, VERSION_CONFLICT or UNAVAILABLE, until h.stopRefusingStore("hits")
     Alarm a = h.alarm();                      // the node's alarm now (text, since), or null; h.awaitAlarm() waits up to 10 s for one
     h.alarmHistory();                         // its node-alarm and node-alarm-ended events, oldest first
 }

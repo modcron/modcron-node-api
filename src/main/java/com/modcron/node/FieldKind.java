@@ -81,5 +81,15 @@ public enum FieldKind {
    * exports and compares without the service. The field's Java type is a {@code JsonNode} or a
    * {@code Map<String, Object>}.
    */
-  PARAMS
+  PARAMS,
+  /**
+   * A store (since Node API 0.11), saved as its name: {@code orders} for a store of the node's
+   * namespace, {@code server/orders} for one of the server (shown as "Server › orders"). The form
+   * offers the namespace's stores, then the server's; typing a new name makes a namespace store at
+   * deploy. On a {@code List<String>} it holds several, saved as a JSON array. The node reaches a
+   * store with {@link NodeHost#store}, and only the stores its STORE fields name. The draft check
+   * refuses a name that is not a store's, and a server store that does not exist when the deploy
+   * cannot make it.
+   */
+  STORE
 }
