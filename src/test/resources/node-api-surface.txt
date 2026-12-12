@@ -220,6 +220,7 @@ com.modcron.node.FieldKind field static final com.modcron.node.FieldKind SECRET
 com.modcron.node.FieldKind field static final com.modcron.node.FieldKind SELECT
 com.modcron.node.FieldKind field static final com.modcron.node.FieldKind SERVICE
 com.modcron.node.FieldKind field static final com.modcron.node.FieldKind SOCKET
+com.modcron.node.FieldKind field static final com.modcron.node.FieldKind STORE
 com.modcron.node.FieldKind field static final com.modcron.node.FieldKind TEXT
 com.modcron.node.FieldKind field static final com.modcron.node.FieldKind VARIABLE
 com.modcron.node.FieldKind method static com.modcron.node.FieldKind valueOf(java.lang.String)
@@ -557,6 +558,7 @@ com.modcron.node.NodeHost method default com.modcron.node.OwnSecrets ownSecrets(
 com.modcron.node.NodeHost method default com.modcron.node.OwnSecrets ownSecrets(java.lang.String) throws com.modcron.node.NodeError
 com.modcron.node.NodeHost method default com.modcron.node.Scripts scripts()
 com.modcron.node.NodeHost method default com.modcron.node.WebSocketSender webSockets()
+com.modcron.node.NodeHost method default com.modcron.node.store.Store store(java.lang.String) throws com.modcron.node.store.StoreRefused
 com.modcron.node.NodeHost method default java.lang.String accessToken(java.lang.String) throws com.modcron.node.NodeError
 com.modcron.node.NodeHost method default java.lang.String renewAccessToken(java.lang.String) throws com.modcron.node.NodeError
 com.modcron.node.NodeHost method default java.lang.String serverId()
@@ -1114,3 +1116,83 @@ com.modcron.node.processing.NodeTypeIndexProcessor method boolean process(java.u
 com.modcron.node.processing.NodeTypeIndexProcessor method javax.lang.model.SourceVersion getSupportedSourceVersion()
 com.modcron.node.processing.NodeTypeIndexProcessor method static java.nio.charset.Charset charset()
 com.modcron.node.processing.NodeTypeIndexProcessor new()
+com.modcron.node.store.Found method boolean cut()
+com.modcron.node.store.Found method final boolean equals(java.lang.Object)
+com.modcron.node.store.Found method final int hashCode()
+com.modcron.node.store.Found method final java.lang.String toString()
+com.modcron.node.store.Found method java.util.List<com.modcron.node.store.StoreRecord> records()
+com.modcron.node.store.Found new(java.util.List<com.modcron.node.store.StoreRecord>, boolean)
+com.modcron.node.store.Found record(java.util.List<com.modcron.node.store.StoreRecord> records, boolean cut)
+com.modcron.node.store.Store field static final int MAX_KEY_LENGTH
+com.modcron.node.store.Store field static final int MAX_VALUE_BYTES
+com.modcron.node.store.Store interface
+com.modcron.node.store.Store method boolean delete(java.lang.String) throws com.modcron.node.store.StoreRefused
+com.modcron.node.store.Store method boolean delete(java.lang.String, long) throws com.modcron.node.store.StoreRefused
+com.modcron.node.store.Store method boolean putIfAbsent(java.lang.String, tools.jackson.databind.JsonNode, java.time.Duration) throws com.modcron.node.store.StoreRefused
+com.modcron.node.store.Store method com.modcron.node.store.Found find(com.modcron.node.store.StoreQuery) throws com.modcron.node.store.StoreRefused
+com.modcron.node.store.Store method com.modcron.node.store.StoreRecord put(java.lang.String, tools.jackson.databind.JsonNode, java.time.Duration, java.lang.Long) throws com.modcron.node.store.StoreRefused
+com.modcron.node.store.Store method default boolean has(java.lang.String) throws com.modcron.node.store.StoreRefused
+com.modcron.node.store.Store method default com.modcron.node.store.StoreRecord put(java.lang.String, tools.jackson.databind.JsonNode) throws com.modcron.node.store.StoreRefused
+com.modcron.node.store.Store method default java.util.Optional<tools.jackson.databind.JsonNode> get(java.lang.String) throws com.modcron.node.store.StoreRefused
+com.modcron.node.store.Store method java.lang.String name()
+com.modcron.node.store.Store method java.util.Optional<com.modcron.node.store.StoreRecord> record(java.lang.String) throws com.modcron.node.store.StoreRefused
+com.modcron.node.store.Store method java.util.Optional<com.modcron.node.store.StoreRecord> update(java.lang.String, java.util.function.UnaryOperator<tools.jackson.databind.JsonNode>, java.time.Duration) throws com.modcron.node.store.StoreRefused
+com.modcron.node.store.Store method java.util.Optional<tools.jackson.databind.JsonNode> increment(java.lang.String, java.lang.String, double, tools.jackson.databind.JsonNode, java.time.Duration) throws com.modcron.node.store.StoreRefused
+com.modcron.node.store.Store method long count(com.modcron.node.store.StoreQuery) throws com.modcron.node.store.StoreRefused
+com.modcron.node.store.StoreQuery field static final int DEFAULT_LIMIT
+com.modcron.node.store.StoreQuery field static final int MAX_LIMIT
+com.modcron.node.store.StoreQuery method boolean descending()
+com.modcron.node.store.StoreQuery method final boolean equals(java.lang.Object)
+com.modcron.node.store.StoreQuery method final int hashCode()
+com.modcron.node.store.StoreQuery method final java.lang.String toString()
+com.modcron.node.store.StoreQuery method int limit()
+com.modcron.node.store.StoreQuery method java.lang.String prefix()
+com.modcron.node.store.StoreQuery method java.lang.String sortBy()
+com.modcron.node.store.StoreQuery method java.lang.String textContains()
+com.modcron.node.store.StoreQuery method java.util.List<com.modcron.node.store.StoreQuery$Condition> conditions()
+com.modcron.node.store.StoreQuery method static com.modcron.node.store.StoreQuery all()
+com.modcron.node.store.StoreQuery method static com.modcron.node.store.StoreQuery prefix(java.lang.String)
+com.modcron.node.store.StoreQuery new(java.lang.String, java.util.List<com.modcron.node.store.StoreQuery$Condition>, java.lang.String, java.lang.String, boolean, int)
+com.modcron.node.store.StoreQuery record(java.lang.String prefix, java.util.List<com.modcron.node.store.StoreQuery$Condition> conditions, java.lang.String textContains, java.lang.String sortBy, boolean descending, int limit)
+com.modcron.node.store.StoreQuery$Condition method com.modcron.node.store.StoreQuery$Op op()
+com.modcron.node.store.StoreQuery$Condition method final boolean equals(java.lang.Object)
+com.modcron.node.store.StoreQuery$Condition method final int hashCode()
+com.modcron.node.store.StoreQuery$Condition method final java.lang.String toString()
+com.modcron.node.store.StoreQuery$Condition method java.lang.String path()
+com.modcron.node.store.StoreQuery$Condition method tools.jackson.databind.JsonNode value()
+com.modcron.node.store.StoreQuery$Condition new(java.lang.String, com.modcron.node.store.StoreQuery$Op, tools.jackson.databind.JsonNode)
+com.modcron.node.store.StoreQuery$Condition record(java.lang.String path, com.modcron.node.store.StoreQuery$Op op, tools.jackson.databind.JsonNode value)
+com.modcron.node.store.StoreQuery$Op enum
+com.modcron.node.store.StoreQuery$Op field static final com.modcron.node.store.StoreQuery$Op CONTAINS
+com.modcron.node.store.StoreQuery$Op field static final com.modcron.node.store.StoreQuery$Op EQ
+com.modcron.node.store.StoreQuery$Op field static final com.modcron.node.store.StoreQuery$Op EXISTS
+com.modcron.node.store.StoreQuery$Op field static final com.modcron.node.store.StoreQuery$Op GE
+com.modcron.node.store.StoreQuery$Op field static final com.modcron.node.store.StoreQuery$Op GT
+com.modcron.node.store.StoreQuery$Op field static final com.modcron.node.store.StoreQuery$Op LE
+com.modcron.node.store.StoreQuery$Op field static final com.modcron.node.store.StoreQuery$Op LT
+com.modcron.node.store.StoreQuery$Op field static final com.modcron.node.store.StoreQuery$Op NE
+com.modcron.node.store.StoreQuery$Op field static final com.modcron.node.store.StoreQuery$Op NOT_EXISTS
+com.modcron.node.store.StoreQuery$Op method static com.modcron.node.store.StoreQuery$Op of(java.lang.String)
+com.modcron.node.store.StoreQuery$Op method static com.modcron.node.store.StoreQuery$Op valueOf(java.lang.String)
+com.modcron.node.store.StoreQuery$Op method static com.modcron.node.store.StoreQuery$Op[] values()
+com.modcron.node.store.StoreRecord method final boolean equals(java.lang.Object)
+com.modcron.node.store.StoreRecord method final int hashCode()
+com.modcron.node.store.StoreRecord method final java.lang.String toString()
+com.modcron.node.store.StoreRecord method java.lang.String key()
+com.modcron.node.store.StoreRecord method java.time.Instant expiresAt()
+com.modcron.node.store.StoreRecord method java.time.Instant updatedAt()
+com.modcron.node.store.StoreRecord method long version()
+com.modcron.node.store.StoreRecord method tools.jackson.databind.JsonNode value()
+com.modcron.node.store.StoreRecord new(java.lang.String, tools.jackson.databind.JsonNode, java.time.Instant, java.time.Instant, long)
+com.modcron.node.store.StoreRecord record(java.lang.String key, tools.jackson.databind.JsonNode value, java.time.Instant updatedAt, java.time.Instant expiresAt, long version)
+com.modcron.node.store.StoreRefused final class extends com.modcron.node.NodeError
+com.modcron.node.store.StoreRefused method com.modcron.node.store.StoreRefused$Reason reason()
+com.modcron.node.store.StoreRefused new(com.modcron.node.store.StoreRefused$Reason, java.lang.String)
+com.modcron.node.store.StoreRefused$Reason enum
+com.modcron.node.store.StoreRefused$Reason field static final com.modcron.node.store.StoreRefused$Reason FULL
+com.modcron.node.store.StoreRefused$Reason field static final com.modcron.node.store.StoreRefused$Reason NOT_NAMED
+com.modcron.node.store.StoreRefused$Reason field static final com.modcron.node.store.StoreRefused$Reason UNAVAILABLE
+com.modcron.node.store.StoreRefused$Reason field static final com.modcron.node.store.StoreRefused$Reason VALUE_REFUSED
+com.modcron.node.store.StoreRefused$Reason field static final com.modcron.node.store.StoreRefused$Reason VERSION_CONFLICT
+com.modcron.node.store.StoreRefused$Reason method static com.modcron.node.store.StoreRefused$Reason valueOf(java.lang.String)
+com.modcron.node.store.StoreRefused$Reason method static com.modcron.node.store.StoreRefused$Reason[] values()
