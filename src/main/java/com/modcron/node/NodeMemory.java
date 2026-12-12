@@ -24,6 +24,12 @@ public interface NodeMemory {
    * Reserves working memory, waiting for room up to {@code wait}, and never past the node's own
    * time limit for a message.
    *
+   * <p>Since Node API 0.11: while another node that holds working memory waits for more, a node
+   * that holds some itself is not made to wait: it is given now, or refused at once with {@link
+   * Overloaded}, in words that say so (two such waits could hold each other up). A node that holds
+   * nothing, or the only holder waiting, waits as before. "Alone" counts what the node itself holds
+   * as its own: a second reservation beside its first may be given alone.
+   *
    * @throws Overloaded if there is still no room when the wait ends
    * @throws WaitCancelled if the node is stopped or reset meanwhile: let it propagate
    */
