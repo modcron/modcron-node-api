@@ -133,6 +133,7 @@ com.modcron.node.EndpointHost method default java.lang.String accessToken() thro
 com.modcron.node.EndpointHost method default java.lang.String serverId()
 com.modcron.node.EndpointHost method default java.lang.String serverName()
 com.modcron.node.EndpointHost method default java.nio.file.Path pluginData() throws com.modcron.node.NodeError
+com.modcron.node.EndpointHost method default void serviceStatus(com.modcron.node.ServiceHealth, java.lang.String)
 com.modcron.node.EndpointHost method default void statusText(java.lang.String)
 com.modcron.node.EndpointHost method java.lang.String namespaceId()
 com.modcron.node.EndpointHost method java.lang.String serviceName()
@@ -438,6 +439,7 @@ com.modcron.node.LinkHost method default java.lang.String accessToken() throws c
 com.modcron.node.LinkHost method default java.lang.String serverId()
 com.modcron.node.LinkHost method default java.lang.String serverName()
 com.modcron.node.LinkHost method default java.nio.file.Path pluginData() throws com.modcron.node.NodeError
+com.modcron.node.LinkHost method default void serviceStatus(com.modcron.node.ServiceHealth, java.lang.String)
 com.modcron.node.LinkHost method default void statusText(java.lang.String)
 com.modcron.node.LinkHost method java.lang.String namespaceId()
 com.modcron.node.LinkHost method java.lang.String serviceName()
@@ -580,6 +582,7 @@ com.modcron.node.NodeHost method default javax.net.ssl.SSLSocketFactory tlsSocke
 com.modcron.node.NodeHost method default javax.net.ssl.X509ExtendedTrustManager trustManager(com.modcron.node.TlsTrust, java.lang.String) throws com.modcron.node.NodeError
 com.modcron.node.NodeHost method default javax.net.ssl.X509TrustManager trustManager(com.modcron.node.TlsTrust) throws com.modcron.node.NodeError
 com.modcron.node.NodeHost method default void cancelWake()
+com.modcron.node.NodeHost method default void serviceStatus(java.lang.String, com.modcron.node.ServiceHealth, java.lang.String)
 com.modcron.node.NodeHost method default void sleep(java.time.Duration)
 com.modcron.node.NodeHost method default void statusText(java.lang.String)
 com.modcron.node.NodeHost method default void wakeAfter(java.time.Duration)

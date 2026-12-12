@@ -41,6 +41,15 @@ public interface LinkHost<S extends Record> {
   default void statusText(String text) {}
 
   /**
+   * Says how this link's service is doing as a whole (since Node API 0.13), as {@link
+   * NodeHost#serviceStatus(String, ServiceHealth, String)} does for a node, with its rules: only
+   * the service's own failures (its peer refuses the key, cannot be reached, its certificate is not
+   * trusted), one line of at most 300 characters, never a secret; an event only when the level
+   * changes. Not the link's own line: {@link #statusText(String)} stays about the link itself.
+   */
+  default void serviceStatus(ServiceHealth health, String words) {}
+
+  /**
    * The service's own secrets (since Node API 0.10): the space its nodes read with {@link
    * NodeHost#ownSecrets(String)}, written here by the running instance itself (a far side's key it
    * pinned, a pairing token it spent), for a server service too and outside any action: what a

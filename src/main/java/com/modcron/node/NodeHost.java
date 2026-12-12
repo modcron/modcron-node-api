@@ -102,6 +102,33 @@ public interface NodeHost<C extends Record> {
    */
   default void statusText(String text) {}
 
+  /**
+   * Says how a service this node uses is doing as a whole (since Node API 0.13): {@link
+   * ServiceHealth#ERROR} when it does not work at all, {@link ServiceHealth#WARNING} when it works
+   * worse than it should, {@link ServiceHealth#OK} once it works again. Shown with the service
+   * (Settings › Services, {@code GET /services/status}), on each node that names it, and while any
+   * service is in ERROR as one alarm; an event is written only when the level changes, so call it
+   * as often as you learn something.
+   *
+   * <p>Only for the <b>service's</b> failures, never one call's: the sign-in or the API key is
+   * refused, the host cannot be reached, its certificate is not trusted. A 404 for one item, one
+   * mailbox you may not read or one bad request is the message's error, not the service's.
+   *
+   * <p>What nodes say and what the engine says about the service's sign-in are kept apart, and the
+   * worse is shown: a node's OK does not clear what the engine said (such as "not signed in"), nor
+   * does the engine's (a token) clear what a node said; any node naming the service may clear what
+   * nodes said.
+   *
+   * <p>{@code words}: one line, at most 300 characters (longer is cut with "…"), never a secret
+   * (known secret values are blanked). The same level with new words keeps the time it began.
+   * Ignored in a test run (simulate) and by an engine without service status.
+   *
+   * @param service the service's name, as one of this node's {@link FieldKind#SERVICE} fields names
+   *     it
+   * @throws IllegalArgumentException when no SERVICE field of this node names {@code service}
+   */
+  default void serviceStatus(String service, ServiceHealth health, String words) {}
+
   /** The context at one level. */
   Context context(Context.Level level);
 
