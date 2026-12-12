@@ -69,6 +69,21 @@ public @interface ServiceType {
   String prefix() default "";
 
   /**
+   * The type's actions (since Node API 0.12): a class with a public no-argument constructor whose
+   * public {@link ControlAction} methods each take one {@link ServiceActionHost} of this type's
+   * settings and return nothing or an {@link ActionAnswer}: "Test", say, which checks the service
+   * works and answers what it found. A person performs them on the service (with the action's
+   * {@link ActionLevel}); the engine never runs them on its own, and a test run never does.
+   *
+   * <p>"Test" must change nothing at the provider: it reads who is signed in or the server's
+   * greeting; it never sends, creates or deletes. An action that finds the service failing answers
+   * so in words; the service's status is set from the failures nodes and the engine see.
+   * {@code Void.class} (the default): none of its own. A type that signs in with OAuth is offered
+   * "Sign in again" by the server whatever its class holds.
+   */
+  Class<?> actions() default Void.class;
+
+  /**
    * False for a service type kept only for services already set up: it is not offered for new
    * services (marked so in the catalogue), and its services work as before. Since Node API 0.9.
    */
