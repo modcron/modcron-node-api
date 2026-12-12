@@ -44,11 +44,21 @@ public final class AttachmentNotKept extends RuntimeException {
         + "the message's history keeps only its description";
   }
 
+  /**
+   * A size in the words the server uses for every size an operator reads: binary arithmetic,
+   * spelled KB, MB and GB. Whole KB (rounded up) below a tenth of an MB, one decimal below 10, then
+   * whole; the unit follows the figure as rounded.
+   */
   static String size(long bytes) {
-    if (bytes >= 10L << 20) return (bytes >> 20) + " MiB";
-    if (bytes >= 1L << 20)
-      return String.format(java.util.Locale.ROOT, "%.1f MiB", bytes / (double) (1L << 20));
-    if (bytes >= 1L << 10) return (bytes >> 10) + " KiB";
-    return bytes + " bytes";
+    if (bytes <= 0) return "0 bytes";
+    long kb = 1L << 10, mb = 1L << 20, gb = 1L << 30;
+    if (bytes * 10 < mb) return Math.max(1, (bytes + kb - 1) / kb) + " KB";
+    long unit = Math.round(bytes / (double) mb) < 1024 ? mb : gb;
+    long tenths = Math.round(bytes * 10.0 / unit);
+    String figure =
+        tenths >= 100
+            ? Long.toString(Math.round(bytes / (double) unit))
+            : (tenths / 10) + "." + (tenths % 10);
+    return figure + (unit == mb ? " MB" : " GB");
   }
 }

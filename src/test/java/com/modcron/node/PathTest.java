@@ -671,7 +671,7 @@ class PathTest {
     assertThatThrownBy(() -> new Released().copyBytes())
         .isInstanceOf(AttachmentNotKept.class)
         .hasMessage(
-            "The data of attachment 'call.mp3' (audio/mpeg, 24 MiB) is no longer kept: 'Speech"
+            "The data of attachment 'call.mp3' (audio/mpeg, 24 MB) is no longer kept: 'Speech"
                 + " to Text' removed it from the message, and the message's history keeps only its"
                 + " description");
   }
