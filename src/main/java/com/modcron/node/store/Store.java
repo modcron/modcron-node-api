@@ -102,7 +102,8 @@ public interface Store {
    * Changes a record in one step: {@code change} gets the value (null when missing) and gives the
    * new one (null deletes it). It runs on the caller's worker, and may run more than once: again if
    * the record changed meanwhile, up to a few times, then the store refuses in words ({@code
-   * VERSION_CONFLICT}). So it must have no effects of its own.
+   * VERSION_CONFLICT}). So it must have no effects of its own. An {@link IllegalArgumentException}
+   * it throws comes back as {@code VALUE_REFUSED} with its words.
    *
    * @return the record as written, or empty when deleted or left missing
    */
