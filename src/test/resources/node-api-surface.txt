@@ -553,6 +553,7 @@ com.modcron.node.NodeHost method default com.modcron.node.Message newMessage(too
 com.modcron.node.NodeHost method default com.modcron.node.Message take(java.lang.String)
 com.modcron.node.NodeHost method default com.modcron.node.Network network()
 com.modcron.node.NodeHost method default com.modcron.node.NodeConnections connections()
+com.modcron.node.NodeHost method default com.modcron.node.NodeLimits limits()
 com.modcron.node.NodeHost method default com.modcron.node.NodeMemory memory()
 com.modcron.node.NodeHost method default com.modcron.node.OwnSecrets ownSecrets() throws com.modcron.node.NodeError
 com.modcron.node.NodeHost method default com.modcron.node.OwnSecrets ownSecrets(java.lang.String) throws com.modcron.node.NodeError
@@ -598,6 +599,9 @@ com.modcron.node.NodeInfo method java.lang.String namespaceName()
 com.modcron.node.NodeInfo method java.lang.String typeId()
 com.modcron.node.NodeInfo new(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String)
 com.modcron.node.NodeInfo record(java.lang.String id, java.lang.String name, java.lang.String typeId, java.lang.String flowId, java.lang.String flowName, java.lang.String namespaceId, java.lang.String namespaceName)
+com.modcron.node.NodeLimits field static final com.modcron.node.NodeLimits NONE
+com.modcron.node.NodeLimits interface
+com.modcron.node.NodeLimits method long largestPayload(java.lang.String)
 com.modcron.node.NodeMemory field static final com.modcron.node.NodeMemory UNCOUNTED
 com.modcron.node.NodeMemory interface
 com.modcron.node.NodeMemory method com.modcron.node.MemoryLease reserve(long) throws com.modcron.node.Overloaded

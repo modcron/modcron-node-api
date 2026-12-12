@@ -790,6 +790,26 @@ try (MemoryLease m = host.memory().reserve(MemoryEstimate.jsonText(text.length()
 - **A large result leaves without a copy:** `lease.attachment(name, contentType, bytes)` makes an `Attachment` of an array the node gives up (it must not touch it again), the lease shrinking by its length, and `msg.withAttachment(attachment)` puts it on the message, which is counted from then on. The older `withAttachment(name, contentType, bytes)` copies the bytes: for small attachments only.
 - A test run counts reservations as a run does. Without a server (`NodeHarness` gives one) nothing is counted.
 
+### The largest payload an output can send (since 0.11)
+
+A node that turns a small input into a large value (a JSON answer, a file of lines, a CSV or XML document, a result set) asks first whether the value could travel at all:
+
+```java
+long need = MemoryEstimate.jsonText(body.length());
+long most = host.limits().largestPayload("out");
+if (need > most)
+  throw new NodeError(String.format(
+      "The answer would take about %d MB once parsed; this server takes messages up to %d MB on this output."
+          + " Ask for less (a page, a filter), or give the server more memory.",
+      need >> 20, most >> 20));
+```
+
+- **`host.limits().largestPayload(output)`** (`NodeLimits`): the largest payload, by `MemoryEstimate`'s measure, that a send on that output can make and still be taken whole by every node it goes to: the server's whole-message ceiling for inboxes, divided by the copies the send makes (each node wired to the output that counts its inbox in memory gets its own copy). An output that is not wired gives the figure for one copy. `Long.MAX_VALUE` without a server.
+- **Refuse early, in words, by the error output, before building the value.** Say both sizes in MB and what to change. **Never silently change the shape of what you send:** a flow that gets JSON on a large server and text on a small one works on the desk and breaks on the device. The other shape may be an explicit option of the node's own ("If the answer is too large to parse: send it as text / fail"), fail by default.
+- **The figure moves:** it follows the server's memory, the number of deployed nodes, whether stores exist and how the output is wired, and is worked out again after every deploy. Ask for it when it is needed; never keep or hard-code it.
+- **A limit, not room:** a send within it can still meet full inboxes and is then refused or waits as any send does; working memory for building the value is still reserved with `host.memory()`. It is about the payload: the message also carries its history and tags, so leave a little room below it. A message near it can make the busiest inboxes stop taking messages for a moment while it is handled.
+- **In a node's tests:** the harness runs a real engine, so the figure is the engine's: `NodeHarness.Builder.inboxBytes(bytes)` sets the inboxes' budget, and with it the figure for an output the harness collects (one copy); `smallestServer()` gives a 128 MB server's.
+
 ## Messages
 
 ```java

@@ -548,6 +548,15 @@ public interface NodeHost<C extends Record> {
     return NodeMemory.UNCOUNTED;
   }
 
+  /**
+   * The server's limits as they apply to this node, such as the largest payload an output can send
+   * (see {@link NodeLimits}): for refusing early, in words, before building a value the server
+   * would refuse. Without a server, there are none. Since Node API 0.11.
+   */
+  default NodeLimits limits() {
+    return NodeLimits.NONE;
+  }
+
   default Network network() {
     return new Network() {
       @Override
