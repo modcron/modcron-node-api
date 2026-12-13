@@ -35,8 +35,9 @@ public @interface ControlAction {
   /**
    * The access a key needs to perform it (since Node API 0.11): {@link ActionLevel#OPERATE}, the
    * default, as for every node action; {@link ActionLevel#CONFIGURE} for one whose answer is a
-   * secret, such as a pairing code. A key below it is refused (403) in words; a Control node may
-   * perform it, as its flow was deployed by a Configure key.
+   * secret, such as a pairing code; {@link ActionLevel#CREDENTIAL_UPKEEP} (since 0.13) for one
+   * that keeps up the node's or its service's own credentials or the keys it trusts. A key below it is refused (403) in words;
+   * a Control node may perform it, as its flow was deployed by a Configure key.
    */
   ActionLevel level() default ActionLevel.OPERATE;
 }

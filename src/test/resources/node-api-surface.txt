@@ -11,6 +11,7 @@ com.modcron.node.ActionAnswer method static com.modcron.node.ActionAnswer secret
 com.modcron.node.ActionAnswer method static com.modcron.node.ActionAnswer text(java.lang.String)
 com.modcron.node.ActionLevel enum
 com.modcron.node.ActionLevel field static final com.modcron.node.ActionLevel CONFIGURE
+com.modcron.node.ActionLevel field static final com.modcron.node.ActionLevel CREDENTIAL_UPKEEP
 com.modcron.node.ActionLevel field static final com.modcron.node.ActionLevel OPERATE
 com.modcron.node.ActionLevel method static com.modcron.node.ActionLevel valueOf(java.lang.String)
 com.modcron.node.ActionLevel method static com.modcron.node.ActionLevel[] values()
