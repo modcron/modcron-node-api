@@ -17,6 +17,13 @@ import java.util.Optional;
  * goes when its node or service does (removed by a deploy, or now of another type); the operator
  * may delete one on the secrets page. A node must therefore always be ready to find a name missing
  * and say what to do, such as "No key yet: generate one".
+ *
+ * <p>In a control action, a write or delete is the action's caller's to make: refused, in words,
+ * when the key that pressed it could not change a credential at the Server API (a key below
+ * Configure, a namespace key or any key in locked-down mode as the server says). The right goes
+ * with the space obtained in that action: to write from a task or a thread the action starts, hand
+ * it this space, not one obtained there afresh. A space kept past the action carries nothing of
+ * it, and the node's own work (a token refresh) writes as it always does.
  */
 public interface OwnSecrets {
 
