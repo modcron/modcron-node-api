@@ -28,9 +28,7 @@ public interface MemoryLease extends AutoCloseable {
    * NodeMemory#reserve(long, java.time.Duration)}: the wait is bounded by the node's time limit,
    * whose clock does not run while it waits; a stop, reset or deploy ends it at once; more than
    * this server could ever give the lease is refused at once. A wait counts once among the
-   * server's refused reservations, when it ends without room. Since Node API 0.7. Since 0.11, while
-   * another node that holds working memory waits for more, this one is given now or refused at
-   * once rather than made to wait.
+   * server's refused reservations, when it ends without room. Since Node API 0.7.
    *
    * @throws Overloaded in words if there is no room within the wait; what is held stays held
    */
