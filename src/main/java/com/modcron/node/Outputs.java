@@ -154,11 +154,12 @@ public final class Outputs {
    * (modcron.inboxes.result-wait), so such a result may take longer than the node's time limit,
    * which measures its handler only. The next share follows once the previous one is in. If a later
    * share gets no room in time, the message being processed leaves by the error output once, in
-   * words saying how many of the messages were sent ("3,000 of 4,000 parts were sent; the rest were
-   * not"); none is sent twice, and the message is not handed back. The node's worker stays with
-   * this message until the last of them has gone or the sending ended, so the node's messages go
-   * out in the same order as any results do. Other nodes' messages may arrive in between. A plugin
-   * does not size the shares itself.
+   * words saying how many of the messages were sent ("3,000 of 4,000 messages were sent; the rest
+   * were not"); none is sent twice, and the message is not handed back. The node's worker stays
+   * with this message until the last of them has gone or the sending ended, so the node's messages
+   * go out in the same order as any results do. Other nodes' messages may arrive in between. A
+   * plugin does not size the shares itself. A server that does not yet send such a result in shares
+   * delivers it as {@link #toAll} does: all at once, with no shares.
    *
    * <p>Messages added with {@link #and}, and messages handed back or failed ({@link #andNotYet},
    * {@link #andError}), go after the last share, all or nothing with it. Such a result cannot also
