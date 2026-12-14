@@ -47,6 +47,15 @@ public enum FieldKind {
    */
   NODE_ACTION,
   /**
+   * Several nodes and/or whole flows in the same namespace (since Node API 0.15), saved as a JSON
+   * array in the order chosen, each item {@code {"node": id}} or {@code {"flow": id}}: ids, never
+   * names. Hold it as a {@code List<NodeRef>}. {@link Field#nodeTypes} and {@link
+   * Field#processingOnly} narrow the nodes that may be chosen (a whole flow stands for those of its
+   * nodes that match). An id the draft no longer has is a warning of the draft check, never an error
+   * (the node or flow may come back); the engine leaves it out until it does.
+   */
+  NODES,
+  /**
    * A record inside the config, shown as a group of its own fields and saved as a JSON object. AUTO
    * picks it for a record-typed component; choose JSON to edit the record as raw JSON instead.
    */

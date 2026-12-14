@@ -46,10 +46,10 @@ public @interface Field {
   /** Show this field only when another field has a value: {@code "otherField=value"}. */
   String showWhen() default "";
 
-  /** For NODE: the node type ids a chosen node may have; empty for any. */
+  /** For NODE and NODES: the node type ids a chosen node may have; empty for any. */
   String[] nodeTypes() default {};
 
-  /** For NODE: only processing nodes may be chosen, not triggers. */
+  /** For NODE and NODES: only processing nodes may be chosen, not triggers. */
   boolean processingOnly() default false;
 
   /** For NODE_ACTION: the name of the NODE field whose chosen node's actions are offered. */

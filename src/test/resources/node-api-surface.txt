@@ -216,6 +216,7 @@ com.modcron.node.FieldKind field static final com.modcron.node.FieldKind LISTENE
 com.modcron.node.FieldKind field static final com.modcron.node.FieldKind MULTILINE
 com.modcron.node.FieldKind field static final com.modcron.node.FieldKind MULTISELECT
 com.modcron.node.FieldKind field static final com.modcron.node.FieldKind NODE
+com.modcron.node.FieldKind field static final com.modcron.node.FieldKind NODES
 com.modcron.node.FieldKind field static final com.modcron.node.FieldKind NODE_ACTION
 com.modcron.node.FieldKind field static final com.modcron.node.FieldKind NUMBER
 com.modcron.node.FieldKind field static final com.modcron.node.FieldKind PARAMS
@@ -616,6 +617,16 @@ com.modcron.node.NodeMemory interface
 com.modcron.node.NodeMemory method com.modcron.node.MemoryLease reserve(long) throws com.modcron.node.Overloaded
 com.modcron.node.NodeMemory method com.modcron.node.MemoryLease reserve(long, java.time.Duration) throws com.modcron.node.Overloaded
 com.modcron.node.NodeMemory method default long share()
+com.modcron.node.NodeRef method boolean isFlow()
+com.modcron.node.NodeRef method final boolean equals(java.lang.Object)
+com.modcron.node.NodeRef method final int hashCode()
+com.modcron.node.NodeRef method final java.lang.String toString()
+com.modcron.node.NodeRef method java.lang.String flow()
+com.modcron.node.NodeRef method java.lang.String node()
+com.modcron.node.NodeRef method static com.modcron.node.NodeRef flow(java.lang.String)
+com.modcron.node.NodeRef method static com.modcron.node.NodeRef node(java.lang.String)
+com.modcron.node.NodeRef new(java.lang.String, java.lang.String)
+com.modcron.node.NodeRef record(java.lang.String node, java.lang.String flow)
 com.modcron.node.NodeStatus enum
 com.modcron.node.NodeStatus field static final com.modcron.node.NodeStatus DISABLED
 com.modcron.node.NodeStatus field static final com.modcron.node.NodeStatus ENABLED
