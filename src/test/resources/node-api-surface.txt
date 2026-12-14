@@ -184,6 +184,7 @@ com.modcron.node.Field method boolean required() default false
 com.modcron.node.Field method boolean templates() default false
 com.modcron.node.Field method boolean webSocket() default false
 com.modcron.node.Field method com.modcron.node.FieldKind kind() default com.modcron.node.FieldKind.AUTO
+com.modcron.node.Field method com.modcron.node.Snippet[] snippets() default {}
 com.modcron.node.Field method java.lang.String actionsOf() default ""
 com.modcron.node.Field method java.lang.String defaultValue() default ""
 com.modcron.node.Field method java.lang.String help() default ""
@@ -195,6 +196,7 @@ com.modcron.node.Field method java.lang.String optionsFrom() default ""
 com.modcron.node.Field method java.lang.String paramsFrom() default ""
 com.modcron.node.Field method java.lang.String pathField() default ""
 com.modcron.node.Field method java.lang.String protocol() default ""
+com.modcron.node.Field method java.lang.String reference() default ""
 com.modcron.node.Field method java.lang.String serviceType() default ""
 com.modcron.node.Field method java.lang.String showWhen() default ""
 com.modcron.node.Field method java.lang.String[] nodeTypes() default {}
@@ -942,6 +944,10 @@ com.modcron.node.Severity field static final com.modcron.node.Severity ERROR
 com.modcron.node.Severity field static final com.modcron.node.Severity WARNING
 com.modcron.node.Severity method static com.modcron.node.Severity valueOf(java.lang.String)
 com.modcron.node.Severity method static com.modcron.node.Severity[] values()
+com.modcron.node.Snippet annotation
+com.modcron.node.Snippet method java.lang.String code()
+com.modcron.node.Snippet method java.lang.String group() default ""
+com.modcron.node.Snippet method java.lang.String label()
 com.modcron.node.SocketHandler interface
 com.modcron.node.SocketHandler method default void closed(com.modcron.node.SocketPeer)
 com.modcron.node.SocketHandler method default void opened(com.modcron.node.SocketPeer)

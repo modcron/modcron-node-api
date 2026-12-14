@@ -109,4 +109,20 @@ public @interface Field {
    * form)} is called with, for the parameters the form draws one input each for.
    */
   String paramsFrom() default "";
+
+  /**
+   * For CODE (since Node API 0.13): ready-made pieces of code the editor offers in an Insert menu
+   * above the field, listed by {@link Snippet#group()} in this order. As many as are useful,
+   * grouped; a label is unique within its group and each has code (checked in the node's own test
+   * with the kit's {@code CodeHelp.check}, never by the server). Empty: no Insert menu.
+   */
+  Snippet[] snippets() default {};
+
+  /**
+   * For CODE (since Node API 0.13): a short reference shown in a collapsible panel beside the
+   * editor: what the code can use and what it returns. Written in the help text subset (blank line
+   * = paragraph, {@code ## } heading, {@code - } list, backticks for code), at most about 25 lines.
+   * Empty: no panel.
+   */
+  String reference() default "";
 }
