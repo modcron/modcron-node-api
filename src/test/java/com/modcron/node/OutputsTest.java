@@ -22,6 +22,25 @@ class OutputsTest {
   }
 
   @Test
+  void manyMessagesSentAsRoomAllowsAreMarkedSoAndStaySoWhenMoreIsAdded() {
+    Outputs o = Outputs.toAllAsRoomAllows("out", List.of(m, m, m));
+    assertThat(o.isAsRoomAllows()).isTrue();
+    assertThat(o.emissions())
+        .extracting(Outputs.Emission::output)
+        .containsExactly("out", "out", "out");
+    assertThat(o.and("done", m).isAsRoomAllows()).isTrue();
+    assertThat(o.andNotYet(m, null).isAsRoomAllows()).isTrue();
+    assertThat(Outputs.toAll("out", List.of(m)).isAsRoomAllows()).isFalse();
+    // it cannot also be all or nothing as a whole, nor carry a stream
+    assertThatThrownBy(o::allOrNothing)
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("cannot also be all or nothing as one");
+    assertThatThrownBy(() -> o.andStream("s", m, null, (StreamWriter) w -> {}))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessageContaining("given a stream");
+  }
+
+  @Test
   void errorCarriesNothingElse() {
     Outputs e = Outputs.error(m, "bad");
     assertThat(e.isError()).isTrue();

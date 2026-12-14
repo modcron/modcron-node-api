@@ -132,6 +132,7 @@ public final class Outputs {
     public static Outputs none();
     public static Outputs to(String output, Message message);
     public static Outputs toAll(String output, List<? extends Message> messages);   // in that order
+    public static Outputs toAllAsRoomAllows(String output, List<? extends Message> messages); // since 0.14: many messages, sent on as the flow behind has room
     public static Outputs notYet(Message message, Duration recallAfter);   // hand back a message it is processing; see below
     public Outputs andNotYet(Message message, Duration recallAfter);
     public Outputs andError(Message message, String what);   // this message to the error output, the rest as returned

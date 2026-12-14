@@ -70,6 +70,7 @@ public final class Outputs {
   private final boolean allOrNothing;
   private final List<Opening> streams;
   private final JsonNode errorDetails;
+  private final boolean asRoomAllows;
 
   private Outputs(
       List<Emission> emissions,
@@ -91,6 +92,29 @@ public final class Outputs {
       boolean allOrNothing,
       List<Opening> streams,
       JsonNode errorDetails) {
+    this(
+        emissions,
+        failures,
+        notYet,
+        errorMessage,
+        errorWhat,
+        allOrNothing,
+        streams,
+        errorDetails,
+        false);
+  }
+
+  private Outputs(
+      List<Emission> emissions,
+      List<Failure> failures,
+      List<NotYet> notYet,
+      Message errorMessage,
+      String errorWhat,
+      boolean allOrNothing,
+      List<Opening> streams,
+      JsonNode errorDetails,
+      boolean asRoomAllows) {
+    this.asRoomAllows = asRoomAllows;
     this.errorDetails = errorDetails;
     this.allOrNothing = allOrNothing;
     this.streams = streams;
@@ -123,6 +147,31 @@ public final class Outputs {
   }
 
   /**
+   * Several messages to one output, in that order, sent on as the flow behind has room (since
+   * 0.14): for a result of many messages, such as Split's parts. The engine sends them on a few at
+   * a time, each share of the result sized by its own measure of what the messages hold, all or
+   * nothing, after a bounded wait for room: each share waits at most the server's result wait
+   * (modcron.inboxes.result-wait), so such a result may take longer than the node's time limit,
+   * which measures its handler only. The next share follows once the previous one is in. If a later
+   * share gets no room in time, the message being processed leaves by the error output once, in
+   * words saying how many of the messages were sent ("3,000 of 4,000 parts were sent; the rest were
+   * not"); none is sent twice, and the message is not handed back. The node's worker stays with
+   * this message until the last of them has gone or the sending ended, so the node's messages go
+   * out in the same order as any results do. Other nodes' messages may arrive in between. A plugin
+   * does not size the shares itself.
+   *
+   * <p>Messages added with {@link #and}, and messages handed back or failed ({@link #andNotYet},
+   * {@link #andError}), go after the last share, all or nothing with it. Such a result cannot also
+   * be all or nothing as one: {@link #allOrNothing()} and {@link #andStream} on it throw {@link
+   * IllegalStateException}.
+   */
+  public static Outputs toAllAsRoomAllows(String output, List<? extends Message> messages) {
+    Outputs all = toAll(output, messages);
+    return new Outputs(
+        all.emissions, List.of(), List.of(), null, null, false, List.of(), null, true);
+  }
+
+  /**
    * Hands a message it is processing back ("not yet"): offered again once {@code recallAfter} has
    * passed, not when something new arrives. With {@code recallAfter} null it is offered again only
    * to a new instance; until then only a later handler call can take it. See {@link NotYet}.
@@ -141,7 +190,9 @@ public final class Outputs {
         null,
         null,
         allOrNothing,
-        streams);
+        streams,
+        null,
+        asRoomAllows);
   }
 
   /** Also sends one message it is processing to the error output, with what went wrong. */
@@ -154,7 +205,9 @@ public final class Outputs {
         null,
         null,
         allOrNothing,
-        streams);
+        streams,
+        null,
+        asRoomAllows);
   }
 
   /** Also hands a message it is processing back ("not yet"); see {@link NotYet}. */
@@ -167,7 +220,9 @@ public final class Outputs {
         null,
         null,
         allOrNothing,
-        streams);
+        streams,
+        null,
+        asRoomAllows);
   }
 
   /**
@@ -184,7 +239,8 @@ public final class Outputs {
    */
   public Outputs allOrNothing() {
     requireNotError();
-    return new Outputs(emissions, failures, notYet, null, null, true, streams);
+    requireNotAsRoomAllows("all or nothing as one");
+    return new Outputs(emissions, failures, notYet, null, null, true, streams, null, asRoomAllows);
   }
 
   /**
@@ -204,6 +260,7 @@ public final class Outputs {
    */
   public Outputs andStream(String output, Message origin, StreamInfo info, StreamWriter writer) {
     requireNotError();
+    requireNotAsRoomAllows("given a stream");
     return new Outputs(
         emissions,
         failures,
@@ -211,7 +268,9 @@ public final class Outputs {
         null,
         null,
         true,
-        add(streams, new Opening(output, origin, info, writer)));
+        add(streams, new Opening(output, origin, info, writer)),
+        null,
+        asRoomAllows);
   }
 
   /**
@@ -238,9 +297,25 @@ public final class Outputs {
     return streams;
   }
 
+  /**
+   * Whether its messages are sent on as the flow behind has room ({@link #toAllAsRoomAllows}).
+   * Since 0.14.
+   */
+  public boolean isAsRoomAllows() {
+    return asRoomAllows;
+  }
+
   /** Whether {@link #allOrNothing()} was asked for. */
   public boolean isAllOrNothing() {
     return allOrNothing;
+  }
+
+  private void requireNotAsRoomAllows(String what) {
+    if (asRoomAllows) {
+      throw new IllegalStateException(
+          "A result sent on as the flow behind has room (toAllAsRoomAllows) cannot also be "
+              + what);
+    }
   }
 
   private void requireNotError() {
