@@ -41,6 +41,18 @@ class OutputsTest {
   }
 
   @Test
+  void messagesToSeveralOutputsSentAsRoomAllowsKeepTheirOrder() {
+    Outputs o =
+        Outputs.toAllAsRoomAllows(
+            List.of(
+                new Outputs.Emission("a", m),
+                new Outputs.Emission("b", m),
+                new Outputs.Emission("a", m)));
+    assertThat(o.isAsRoomAllows()).isTrue();
+    assertThat(o.emissions()).extracting(Outputs.Emission::output).containsExactly("a", "b", "a");
+  }
+
+  @Test
   void errorCarriesNothingElse() {
     Outputs e = Outputs.error(m, "bad");
     assertThat(e.isError()).isTrue();

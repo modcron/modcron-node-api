@@ -687,6 +687,7 @@ com.modcron.node.Outputs method static com.modcron.node.Outputs notYet(com.modcr
 com.modcron.node.Outputs method static com.modcron.node.Outputs to(java.lang.String, com.modcron.node.Message)
 com.modcron.node.Outputs method static com.modcron.node.Outputs toAll(java.lang.String, java.util.List<? extends com.modcron.node.Message>)
 com.modcron.node.Outputs method static com.modcron.node.Outputs toAllAsRoomAllows(java.lang.String, java.util.List<? extends com.modcron.node.Message>)
+com.modcron.node.Outputs method static com.modcron.node.Outputs toAllAsRoomAllows(java.util.List<com.modcron.node.Outputs$Emission>)
 com.modcron.node.Outputs method tools.jackson.databind.JsonNode errorDetails()
 com.modcron.node.Outputs$Emission method com.modcron.node.Message message()
 com.modcron.node.Outputs$Emission method final boolean equals(java.lang.Object)

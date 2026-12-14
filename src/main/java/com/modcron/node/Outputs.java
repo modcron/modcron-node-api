@@ -172,6 +172,18 @@ public final class Outputs {
   }
 
   /**
+   * As {@link #toAllAsRoomAllows(String, List)}, for messages to several outputs, in the order
+   * given (since 0.14): such as a script's returned list of output and message pairs. The shares
+   * are cut across the outputs, in that order; the same rules apply. A message to the error output
+   * in the list is sent as any message to the error output is, and is not part of the shares.
+   */
+  public static Outputs toAllAsRoomAllows(List<Emission> emissions) {
+    Objects.requireNonNull(emissions, "emissions");
+    return new Outputs(
+        List.copyOf(emissions), List.of(), List.of(), null, null, false, List.of(), null, true);
+  }
+
+  /**
    * Hands a message it is processing back ("not yet"): offered again once {@code recallAfter} has
    * passed, not when something new arrives. With {@code recallAfter} null it is offered again only
    * to a new instance; until then only a later handler call can take it. See {@link NotYet}.
