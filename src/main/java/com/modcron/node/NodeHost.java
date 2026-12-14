@@ -117,7 +117,8 @@ public interface NodeHost<C extends Record> {
    * <p>What nodes say and what the engine says about the service's sign-in are kept apart, and the
    * worse is shown: a node's OK does not clear what the engine said (such as "not signed in"), nor
    * does the engine's (a token) clear what a node said; any node naming the service may clear what
-   * nodes said.
+   * nodes said. A completed sign-in (since 0.14) clears both: a node whose cause remains says so
+   * again at its next call.
    *
    * <p>{@code words}: one line, at most 300 characters (longer is cut with "…"), never a secret
    * (known secret values are blanked). The same level with new words keeps the time it began.
