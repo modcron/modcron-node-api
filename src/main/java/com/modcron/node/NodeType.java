@@ -25,6 +25,26 @@ public @interface NodeType {
    */
   String shortName() default "";
 
+  /**
+   * One or two sentences, at most 160 characters, for a person choosing a node: what it does, and
+   * nothing else. Shown in the palette, under the node's name at the top of its help and in the
+   * catalogue of plugins. Empty: the first sentence of the {@link #description} is shown instead
+   * (so a plugin written before Node API 0.13 reads as it did). Since Node API 0.13.
+   */
+  String summary() default "";
+
+  /**
+   * The full reference for people and agents, written in paragraphs. Plain text with a small fixed
+   * subset: a blank line starts a new paragraph; a line starting with {@code "## "} is a heading; a
+   * line starting with {@code "- "} is a list item; {@code `code`} in backticks is code. Nothing
+   * else (no links, tables or HTML): anything more shows as typed. The first paragraph, before any
+   * heading, is two to four sentences a person can stop after. Headings, in this order and used
+   * only when there is something to say: {@code ## What it does}, {@code ## Input}, {@code ##
+   * Output}, {@code ## Settings} (only what the fields' help cannot say), {@code ## Limits},
+   * {@code ## Errors}, {@code ## Good to know}. Agents get the text as written, so it should read
+   * well as plain text too. A plugin's tests can check this with {@code HelpTexts.check} in
+   * {@code modcron-node-testing}.
+   */
   String description() default "";
 
   /** Palette category: triggers, logic, flow-control, output, general. */

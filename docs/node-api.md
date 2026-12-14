@@ -38,7 +38,8 @@ public @interface NodeType {
     String id();                         // [a-z][a-z0-9-]*, permanent: it is stored in configurations
     String name();                       // shown in the palette
     String shortName() default "";       // for tight places, e.g. "JS f()"; empty = the name
-    String description() default "";
+    String summary() default "";        // since 0.13: one or two sentences, at most 160 characters, for a person choosing a node; empty = the description's first sentence
+    String description() default "";     // the full reference, in paragraphs (see "Writing the description")
     String category() default "general"; // palette section: triggers, logic, flow-control, output, general
     String icon() default "";            // a Tabler outline icon name, e.g. "adjustments-horizontal"
     String[] outputs() default {"out"};  // the error output is implicit and never listed
@@ -93,6 +94,16 @@ public @interface ControlAction { String value(); String description() default "
 - **A SECRET field holds the secret's name.** The node reads the value with `host.secret(name)`. Names starting with `modcron.` are reserved for the server's own secrets (such as its GitHub token): `host.secret` returns null for them, and the draft check refuses a SECRET field naming one.
 - **A control action** is a public no-argument method on the node class annotated `@ControlAction`. It runs at once on the caller's thread, possibly while `onMessage` runs, so it must be thread-safe.
 - **Its level** (`level`, since 0.11) is the key it needs: `OPERATE` by default; `CONFIGURE` for one whose answer is a secret (switched off while the server is locked down); `CREDENTIAL_UPKEEP` (since 0.13) for the upkeep of the node's or its service's own credentials and of the keys it trusts (generate, replace or forget its key; forget or replace a pinned host key), which needs what the server's secrets page needs: a Configure key, a whole-server one while locked down, none while strictly locked down.
+
+### Writing the description (since 0.13)
+
+A type's text does three jobs, and each has its own place:
+
+- **`summary`**: one or two sentences, at most 160 characters. What the type does, for a person choosing it.
+- **`description`**: the full reference for people and agents. Plain text with a small fixed subset: a blank line starts a new paragraph; a line starting `## ` is a heading; lines starting `- ` are a list; `code` in backticks. Nothing else (no links, tables or HTML); anything else shows as typed. The first paragraph, before any heading, is two to four sentences a person can stop after. Standard headings, in this order, only when there is something to say: `## What it does`, `## Input`, `## Output`, `## Settings` (only what the fields' help cannot say), `## Limits` (sizes, memory, time), `## Errors`, `## Good to know`. Agents read the text as written, so it should read well as plain text.
+- **`@Field(help)`**: one or two sentences; the same subset where more is needed. The editor shows the first paragraph and a "More" toggle for the rest.
+
+`modcron-node-testing` has `HelpTexts.check(MyNode.class, …)` for a plugin's own tests: it names a type with no `summary` or one over 160 characters, or a description over 600 characters with no blank line in it. The server itself never warns of or refuses a plugin for these.
 
 ## Processing nodes
 
@@ -1227,6 +1238,7 @@ It builds a throwaway engine, simulates (unsafe node types are confirmed), and s
 - **`NodeHarness.advance`** releases the timed waits that fall due ("not yet" recall times, `sleep`, `awaitNext` limits); see "Testing a node type".
 - **Templates in URL fields:** `Path.renderUrl` (a whole address) and `Path.renderUrlPath` (a path, query and fragment for a node that adds its own base address), with `Path.checkUrlTemplate` and `Path.checkUrlPathTemplate` for a node type's validation. A value put in with `{{path}}` is percent-encoded; a field that is one whole placeholder, and `{{{path}}}`, are put in as they are; a `{{path}}` in the scheme or host is refused. `Path.render` and `Path.templatePaths` understand `{{{path}}}` too (there it means the same as `{{path}}`). A node type that sends credentials must still check that the final address is on its own base's scheme, host and port. See `paths.md`, "Templates in URLs".
 - **`@NodeCategory(id, label)`**: a plugin labels its own palette categories, once per plugin, on a type or a package. The built-in categories cannot be relabelled.
+- **`@NodeType(summary)` and `@ServiceType(summary)`** (since 0.13): one or two sentences, at most 160 characters, for a person choosing a type: what it does, nothing else. The palette, the top of a node's help and the plugin catalogue show it; empty, they show the first sentence of the description. See "Writing the description".
 - **`@NodeType(outputsNote)`**: one sentence on how the outputs of a node type with dynamic outputs come about, shown in the catalogue. The catalogue's `outputs` for such a type are those of its default config.
 - **Testing:** `NodeHarness` and `NodeTester` supply services and access tokens (`service`, `accessToken`, `accessTokenFails`, `TestServices`); `message(...)` builds a message with attachments, tags and a priority for `send(Message)`; `disable()` and `enable()` for triggers; `start()` returns once every trigger is listening; `awaitHandled` returns once everything those messages sent has been collected.
 - **The version rule:** a plugin's descriptor names the Node API version it was built for, and a server loads it only if the major version is its own and the minor is no newer. 0.3 plugins do not load on a 0.2 server.

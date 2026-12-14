@@ -12,6 +12,13 @@ import java.lang.annotation.Target;
 public @interface Field {
   String label() default "";
 
+  /**
+   * Help for the field: one or two sentences by default. Where more is truly needed it may use the
+   * same small subset of plain text as {@link NodeType#description()} (a blank line starts a
+   * paragraph, {@code "- "} a list item, {@code `code`} in backticks; nothing else); the editor
+   * shows the first paragraph and a "More" toggle for the rest. Since Node API 0.13 for the
+   * subset.
+   */
   String help() default "";
 
   /** AUTO picks the kind from the Java type. */

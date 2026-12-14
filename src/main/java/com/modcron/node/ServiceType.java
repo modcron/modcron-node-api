@@ -20,6 +20,18 @@ public @interface ServiceType {
 
   String name();
 
+  /**
+   * One or two sentences, at most 160 characters, for a person choosing a service type: what it
+   * connects to, and nothing else. Empty: the first sentence of the {@link #description} is shown
+   * instead. Since Node API 0.13.
+   */
+  String summary() default "";
+
+  /**
+   * The full reference, written in paragraphs, in the same small subset of plain text as {@link
+   * NodeType#description()}: a blank line starts a new paragraph, {@code "## "} a heading, {@code
+   * "- "} a list item, {@code `code`} in backticks; nothing else.
+   */
   String description() default "";
 
   /** A Tabler outline icon name. */
