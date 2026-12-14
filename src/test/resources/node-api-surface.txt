@@ -640,6 +640,7 @@ com.modcron.node.NodeType method java.lang.String name()
 com.modcron.node.NodeType method java.lang.String outputsNote() default ""
 com.modcron.node.NodeType method java.lang.String replacedBy() default ""
 com.modcron.node.NodeType method java.lang.String shortName() default ""
+com.modcron.node.NodeType method java.lang.String summary() default ""
 com.modcron.node.NodeType method java.lang.String[] outputs() default {"out"}
 com.modcron.node.NodeType method java.lang.String[] streamInputs() default {}
 com.modcron.node.NodeType method java.lang.String[] streamOutputs() default {}
@@ -932,6 +933,7 @@ com.modcron.node.ServiceType method java.lang.String name()
 com.modcron.node.ServiceType method java.lang.String prefix() default ""
 com.modcron.node.ServiceType method java.lang.String replacedBy() default ""
 com.modcron.node.ServiceType method java.lang.String roleField() default ""
+com.modcron.node.ServiceType method java.lang.String summary() default ""
 com.modcron.node.ServiceView field static final com.modcron.node.ServiceView NONE
 com.modcron.node.ServiceView interface
 com.modcron.node.ServiceView method <S extends java.lang.Record> S service(java.lang.String, java.lang.Class<S>)

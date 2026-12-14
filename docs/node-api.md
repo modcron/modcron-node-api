@@ -103,7 +103,7 @@ A type's text does three jobs, and each has its own place:
 - **`description`**: the full reference for people and agents. Plain text with a small fixed subset: a blank line starts a new paragraph; a line starting `## ` is a heading; lines starting `- ` are a list; `code` in backticks. Nothing else (no links, tables or HTML); anything else shows as typed. The first paragraph, before any heading, is two to four sentences a person can stop after. Standard headings, in this order, only when there is something to say: `## What it does`, `## Input`, `## Output`, `## Settings` (only what the fields' help cannot say), `## Limits` (sizes, memory, time), `## Errors`, `## Good to know`. Leave out `## What it does` when it would only repeat the first paragraph; one heading of the type's own is allowed (after Output) where a feature would swamp Input, such as `## Stores`. Agents read the text as written, so it should read well as plain text.
 - **`@Field(help)`**: one or two sentences; the same subset where more is needed. The editor shows the first paragraph and a "More" toggle for the rest.
 
-`modcron-node-testing` has `HelpTexts.check(MyNode.class, …)` for a plugin's own tests: it names a type with no `summary` or one over 160 characters, or a description over 600 characters with no blank line in it. The server itself never warns of or refuses a plugin for these.
+`modcron-node-testing` (not available outside Modcron yet, see "Testing a node type") has `HelpTexts.check(MyNode.class, …)` for a plugin's own tests: it names a type with no `summary` or one over 160 characters, or a description over 600 characters with no blank line in it. The server itself never warns of or refuses a plugin for these.
 
 ## Processing nodes
 
