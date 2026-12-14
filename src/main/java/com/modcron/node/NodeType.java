@@ -38,11 +38,13 @@ public @interface NodeType {
    * subset: a blank line starts a new paragraph; a line starting with {@code "## "} is a heading; a
    * line starting with {@code "- "} is a list item; {@code `code`} in backticks is code. Nothing
    * else (no links, tables or HTML): anything more shows as typed. The first paragraph, before any
-   * heading, is two to four sentences a person can stop after. Headings, in this order and used
-   * only when there is something to say: {@code ## What it does}, {@code ## Input}, {@code ##
-   * Output}, {@code ## Settings} (only what the fields' help cannot say), {@code ## Limits},
-   * {@code ## Errors}, {@code ## Good to know}. Agents get the text as written, so it should read
-   * well as plain text too. A plugin's tests can check this with {@code HelpTexts.check} in
+   * heading, is two to four sentences a person can stop after. Headings, in this order and used only
+   * when there is something to say: {@code ## What it does}, {@code ## Input}, {@code ## Output},
+   * {@code ## Settings} (only what the fields' help cannot say), {@code ## Limits}, {@code ##
+   * Errors}, {@code ## Good to know}. Leave out {@code ## What it does} when it would only repeat
+   * the first paragraph; one heading of the type's own is allowed (after Output) where a feature
+   * would swamp Input, such as {@code ## Stores}. Agents get the text as written, so it should read
+   * well as plain text too. A plugin's tests can check the texts with {@code HelpTexts.check} in
    * {@code modcron-node-testing}.
    */
   String description() default "";
