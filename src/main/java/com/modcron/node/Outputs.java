@@ -239,16 +239,16 @@ public final class Outputs {
   }
 
   /**
-   * The messages of this result are delivered all or nothing: room is reserved at every node they
-   * go to (this node's own inbox too, for a message it sends back to itself) before any is
-   * delivered. If any of them cannot be taken in now, for want of memory, none is delivered: the
-   * message it was processing leaves by the error output once, in words saying how many messages
-   * for which outputs were not delivered, so a flow can wait and try again from there. Use it where
-   * a part of a result without the rest would be wrong, such as a page of rows and the request for
-   * the next page.
-   *
-   * <p><b>Provisional: may change before 1.0.</b> It is not yet a way to read large files in pages;
-   * that comes later as a designed piece.
+   * Asks that the messages of this result be delivered all or nothing. Since 0.16 every result is:
+   * room is reserved at every node its messages go to (this node's own inbox too, for a message it
+   * sends back to itself) before any is delivered. With no room now, the result waits for room a
+   * bounded time (the lesser of the server's result wait and the node's time limit), keeping its
+   * turn; if room does not come in time, or never could, none is delivered and the message it was
+   * processing leaves by the error output once, in words saying how many messages for which outputs
+   * were not delivered. So this call changes nothing now; it is kept so plugins built for earlier
+   * versions still build and say what they rely on. A result sent on as the flow behind has room
+   * ({@link #toAllAsRoomAllows}) is all or nothing share by share instead, and cannot also ask for
+   * this.
    */
   public Outputs allOrNothing() {
     requireNotError();
@@ -287,8 +287,8 @@ public final class Outputs {
   }
 
   /**
-   * As {@link #andStream(String, Message, StreamInfo, StreamWriter)}, with a writer that ends with a
-   * result of its own ({@link ResultWriter}). Since Node API 0.8.
+   * As {@link #andStream(String, Message, StreamInfo, StreamWriter)}, with a writer that ends with
+   * a result of its own ({@link ResultWriter}). Since Node API 0.8.
    *
    * <ul>
    *   <li>The stream ended cleanly ({@code write} returned without throwing and the stream was not
@@ -297,8 +297,8 @@ public final class Outputs {
    *   <li>No room for another stream: as with a plain writer, nothing of this result is delivered
    *       and the message leaves by the error output in words; {@link ResultWriter#refused} is
    *       called besides, and its result is sent.
-   *   <li>Nothing connected to the output: this result is delivered as usual (no stream, no
-   *       {@code write}); {@link ResultWriter#refused} is called besides, and its result is sent.
+   *   <li>Nothing connected to the output: this result is delivered as usual (no stream, no {@code
+   *       write}); {@link ResultWriter#refused} is called besides, and its result is sent.
    * </ul>
    */
   public Outputs andStream(String output, Message origin, StreamInfo info, ResultWriter writer) {
@@ -318,7 +318,7 @@ public final class Outputs {
     return asRoomAllows;
   }
 
-  /** Whether {@link #allOrNothing()} was asked for. */
+  /** Whether {@link #allOrNothing()} was asked for (since 0.16 every result is delivered so). */
   public boolean isAllOrNothing() {
     return allOrNothing;
   }
