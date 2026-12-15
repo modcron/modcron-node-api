@@ -101,6 +101,21 @@ public interface TriggerHost<C extends Record> extends NodeHost<C> {
     throw new UnsupportedOperationException("This host offers no other HTTP listeners");
   }
 
+  /**
+   * For a node type with a reply connector: whether a node of the deployed flow connects to this
+   * node's reply connector now. Read it per request: a redeploy that keeps this node running may
+   * change it. {@code false} for a node type that has no reply connector. The same meaning as
+   * {@link DraftView#replyConnected()}, for the running version of the flow instead of the draft.
+   * A call that gets no answer from a flow with nothing on its reply connector can be refused at
+   * once instead of held until its deadline.
+   *
+   * <p>A server before Node API 0.17 answers {@code true} (unknown), so callers are held as before.
+   * Since Node API 0.17.
+   */
+  default boolean replyConnected() {
+    return true;
+  }
+
   /** The engine-provided scheduler. */
   ScheduleSource schedule();
 

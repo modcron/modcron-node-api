@@ -1074,6 +1074,7 @@ com.modcron.node.TriggerHost interface <C extends java.lang.Record> implements c
 com.modcron.node.TriggerHost method com.modcron.node.HttpSource http()
 com.modcron.node.TriggerHost method com.modcron.node.Message newMessage(tools.jackson.databind.JsonNode)
 com.modcron.node.TriggerHost method com.modcron.node.ScheduleSource schedule()
+com.modcron.node.TriggerHost method default boolean replyConnected()
 com.modcron.node.TriggerHost method default com.modcron.node.FileWatchSource fileWatch()
 com.modcron.node.TriggerHost method default com.modcron.node.Files files()
 com.modcron.node.TriggerHost method default com.modcron.node.HttpSource http(java.lang.String)
