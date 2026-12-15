@@ -36,7 +36,12 @@ public interface WebSocketConnection {
   /** Sends a binary frame (the bytes are copied). False if closed or the send failed. */
   boolean send(byte[] data);
 
-  /** Closes the connection normally. */
+  /**
+   * Closes the connection normally. It returns at once; frames sent before it still go out first,
+   * in order, then the close (since Node API 0.16). That wait is bounded at 2 s: past it the
+   * connection is closed anyway and the node's log says how many frames were not sent. After the
+   * close, {@link #send} returns false.
+   */
   void close();
 
   /**
