@@ -390,7 +390,7 @@ public interface WebSocketConnection {
 public record ScheduledRun(Instant scheduledAt, Instant startedAt) {}   // when it was meant to run, and when it started
 public interface Registration extends AutoCloseable { void close(); }
 public class TriggerDisabled extends RuntimeException {}   // thrown by emit on a disabled trigger
-public class Overloaded extends TriggerDisabled {}         // thrown by emit when an inbox it goes to is closed for want of memory
+public class Overloaded extends TriggerDisabled {}         // (0.17: fact(), advice()) thrown by emit when an inbox it goes to is closed for want of memory
 public final class ConnectionsFull extends RuntimeException {}  // since 0.3: a long-lived connection refused for the server's memory (or its platform threads); wait and try again
 ```
 
@@ -426,6 +426,7 @@ host.emitHeld("out", m, Duration.ofSeconds(30), new HeldCaller() {
 - **One caller per request** (a message from `newMessage`). A reply descending from none, or from two held requests (after a Join of two requests), leaves by the trigger's error output with the reply, naming the node that sent it. A reply the trigger cannot make into an answer (`answer` throws `NodeError`) ends the caller as `gone` and leaves the same way.
 - **`HeldCaller.Answered(status, bytes)`** says what was written, for `done` and Monitor (`bytes` -1 if not counted); `Answered.earlier()` says the caller had been answered by other means (an HTTP Response node), so nothing was written.
 - **A caller outlives a restart of its node** (a reset, a deploy that changes it): the engine keeps callers by node id. A deploy that removes the node, an unloaded plugin and a server stop end each caller with `gone`.
+- **`Overloaded.fact()` and `.advice()`** (0.17): a working-memory refusal says what happened and what to do about it apart; `getMessage()` is the fact, then the advice. A node that passes the words on and does not want the advice (an error for a model, say) uses `fact()` and no longer cuts the message by its text. A server before 0.16 or a refusal with no advice: `fact()` is the whole message, `advice()` is empty.
 - **`DraftView.replyConnected()`** tells a node type's `validate` whether anything is connected to its reply connector (HTTP In warns when it waits and nothing is).
 - **`@Field(newNodeValue = "…")`**: the value the editor gives a field on a new node, where it differs from `defaultValue`. The engine never uses it: a saved node without the field keeps `defaultValue`. So a new behaviour can be the default for new nodes only.
 
