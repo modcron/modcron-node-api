@@ -643,6 +643,7 @@ com.modcron.node.NodeType method boolean replyConnector() default false
 com.modcron.node.NodeType method boolean simulateSafe() default false
 com.modcron.node.NodeType method boolean streamReply() default false
 com.modcron.node.NodeType method boolean takesOutsideInput() default false
+com.modcron.node.NodeType method com.modcron.node.PalettePart palettePart() default com.modcron.node.PalettePart.AUTO
 com.modcron.node.NodeType method int streamIdleSeconds() default 0
 com.modcron.node.NodeType method int workers() default 0
 com.modcron.node.NodeType method java.lang.String category() default "general"
@@ -737,6 +738,13 @@ com.modcron.node.OwnSecrets method boolean delete(java.lang.String) throws com.m
 com.modcron.node.OwnSecrets method java.util.List<java.lang.String> names()
 com.modcron.node.OwnSecrets method java.util.Optional<java.lang.String> get(java.lang.String)
 com.modcron.node.OwnSecrets method void put(java.lang.String, java.lang.String) throws com.modcron.node.NodeError
+com.modcron.node.PalettePart enum
+com.modcron.node.PalettePart field static final com.modcron.node.PalettePart AUTO
+com.modcron.node.PalettePart field static final com.modcron.node.PalettePart INPUT
+com.modcron.node.PalettePart field static final com.modcron.node.PalettePart OUTPUT
+com.modcron.node.PalettePart field static final com.modcron.node.PalettePart PROCESS
+com.modcron.node.PalettePart method static com.modcron.node.PalettePart valueOf(java.lang.String)
+com.modcron.node.PalettePart method static com.modcron.node.PalettePart[] values()
 com.modcron.node.Param field static final java.util.List<java.lang.String> TYPES
 com.modcron.node.Param method boolean required()
 com.modcron.node.Param method final boolean equals(java.lang.Object)

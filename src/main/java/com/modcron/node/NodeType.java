@@ -49,8 +49,24 @@ public @interface NodeType {
    */
   String description() default "";
 
-  /** Palette category: triggers, logic, code, flow-control, stores, output, general. */
+  /**
+   * Palette group (the API says category): one of the server's built-in group ids, as {@code GET
+   * /node-categories} lists them, or a plugin's own id (labelled with {@link NodeCategory}). An id
+   * from before the groups (triggers, logic, output, general) still works: the server lists the
+   * type under a group of its own choosing.
+   */
   String category() default "general";
+
+  /**
+   * Which of the palette's three parts (input, process, output) the type is listed under, in the
+   * editor and in {@code GET /node-types} ({@code palettePart}). {@link PalettePart#AUTO} (the
+   * default): the server works it out from the type's kind and outputs, so a type that never says
+   * keeps being listed as before. Say it for a node whose job is to send the message somewhere else
+   * but that also has an output (Link Out, File Write, MQTT Out, TCP Out). A value the type cannot
+   * have (an input that is not a trigger, an output that is a trigger) is not refused: the server
+   * uses {@code AUTO}. Since Node API 0.17.
+   */
+  PalettePart palettePart() default PalettePart.AUTO;
 
   /** A Tabler outline icon name, for example "adjustments-horizontal". */
   String icon() default "";
