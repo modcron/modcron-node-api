@@ -13,10 +13,10 @@ import java.lang.annotation.Target;
  * package-info.java} or the plugin's service type are the natural places. Repeat it for several
  * categories. Label only: the palette orders categories itself.
  *
- * <p>The built-in categories (triggers, logic, flow-control, output, general) are labelled by the
- * server and cannot be relabelled. A category no plugin labels is shown with a label made from its
- * id ({@code microsoft-365} → "Microsoft 365"). When two plugins label the same id, the one loaded
- * first keeps it and the other gets a warning.
+ * <p>The built-in categories (triggers, logic, code, flow-control, stores, output, general) are
+ * labelled by the server and cannot be relabelled. A category no plugin labels is shown with a
+ * label made from its id ({@code microsoft-365} → "Microsoft 365"). When two plugins label the same
+ * id, the one loaded first keeps it and the other gets a warning.
  */
 @Target({ElementType.TYPE, ElementType.PACKAGE})
 @Retention(RetentionPolicy.RUNTIME)

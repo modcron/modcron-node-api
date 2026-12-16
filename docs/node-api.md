@@ -40,7 +40,7 @@ public @interface NodeType {
     String shortName() default "";       // for tight places, e.g. "JS f()"; empty = the name
     String summary() default "";        // since 0.13: one or two sentences, at most 160 characters, for a person choosing a node; empty = the description's first sentence
     String description() default "";     // the full reference, in paragraphs (see "Writing the description")
-    String category() default "general"; // palette section: triggers, logic, flow-control, output, general
+    String category() default "general"; // palette section: triggers, logic, code, flow-control, stores, output, general
     String icon() default "";            // a Tabler outline icon name, e.g. "adjustments-horizontal"
     String[] outputs() default {"out"};  // the error output is implicit and never listed
     String outputsNote() default "";     // dynamic outputs only: one sentence on how they come about (max 200 chars); since 0.3
@@ -1126,7 +1126,7 @@ A plugin is a jar with its node classes and a generated index file `META-INF/mod
 
 ### Palette categories
 
-`@NodeType(category = "...")` puts a node type in a palette category. A plugin labels its own categories with `@NodeCategory(id = "whatsapp", label = "WhatsApp (GOWA)")`, declared once per plugin on any class in it (`package-info.java` or its service type are the natural places); repeat it for several. Label only: no icon, no order. The id is `[a-z0-9][a-z0-9_-]*` (up to 60), the label plain text of 1 to 60 characters with no control characters; a jar breaking that is refused at install. The built-in categories (`triggers`, `logic`, `flow-control`, `output`, `general`) are labelled by the server and a plugin cannot relabel them. A category nobody labels gets a label made from its id (`microsoft-365` → Microsoft 365). When two plugins label one id, the one loaded first keeps it and the other gets a warning, not a refusal. The annotation processor indexes the classes and packages that carry it, so the engine and the server's install checks find it without loading anything else (on a package: `@NodeCategory(...) package com.example.nodes;` in `package-info.java`). `GET /node-categories` lists them.
+`@NodeType(category = "...")` puts a node type in a palette category. A plugin labels its own categories with `@NodeCategory(id = "whatsapp", label = "WhatsApp (GOWA)")`, declared once per plugin on any class in it (`package-info.java` or its service type are the natural places); repeat it for several. Label only: no icon, no order. The id is `[a-z0-9][a-z0-9_-]*` (up to 60), the label plain text of 1 to 60 characters with no control characters; a jar breaking that is refused at install. The built-in categories (`triggers`, `logic`, `code`, `flow-control`, `stores`, `output`, `general`) are labelled by the server and a plugin cannot relabel them. A category nobody labels gets a label made from its id (`microsoft-365` → Microsoft 365). When two plugins label one id, the one loaded first keeps it and the other gets a warning, not a refusal. The annotation processor indexes the classes and packages that carry it, so the engine and the server's install checks find it without loading anything else (on a package: `@NodeCategory(...) package com.example.nodes;` in `package-info.java`). `GET /node-categories` lists them.
 
 ### The plugin descriptor and the Node API version
 

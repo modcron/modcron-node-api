@@ -49,7 +49,7 @@ public @interface NodeType {
    */
   String description() default "";
 
-  /** Palette category: triggers, logic, flow-control, output, general. */
+  /** Palette category: triggers, logic, code, flow-control, stores, output, general. */
   String category() default "general";
 
   /** A Tabler outline icon name, for example "adjustments-horizontal". */
