@@ -19,6 +19,9 @@ import java.util.Map;
  *     the listener's own and the host is the request's Host header: behind a reverse proxy that is
  *     the proxy's request to the server, as X-Forwarded-* headers are not applied (they are in
  *     {@code headers}). Since Node API 0.7.
+ * @param letInWith the value the path's {@link HeadCheck} carried when it let this request in
+ *     ({@link HeadVerdict#letIn(tools.jackson.databind.JsonNode)}), or null: no check, or one that
+ *     carried nothing. Since Node API 0.19.
  */
 public record HttpRequest(
     String method,
@@ -28,12 +31,27 @@ public record HttpRequest(
     String contentType,
     byte[] body,
     String pathRest,
-    String url) {
+    String url,
+    tools.jackson.databind.JsonNode letInWith) {
 
   public HttpRequest {
     query = query == null ? Map.of() : Map.copyOf(query);
     headers = headers == null ? Map.of() : Map.copyOf(headers);
     body = body == null ? new byte[0] : body.clone();
+    letInWith = letInWith == null ? null : letInWith.deepCopy();
+  }
+
+  /** A request with nothing carried by a head check (as before Node API 0.19). */
+  public HttpRequest(
+      String method,
+      String path,
+      Map<String, String> query,
+      Map<String, List<String>> headers,
+      String contentType,
+      byte[] body,
+      String pathRest,
+      String url) {
+    this(method, path, query, headers, contentType, body, pathRest, url, null);
   }
 
   /** A request on an exact path, with no URL. */
@@ -44,12 +62,24 @@ public record HttpRequest(
       Map<String, List<String>> headers,
       String contentType,
       byte[] body) {
-    this(method, path, query, headers, contentType, body, null, null);
+    this(method, path, query, headers, contentType, body, null, null, null);
   }
 
   /** This request with another body (the rest as it is). */
   public HttpRequest withBody(byte[] other) {
-    return new HttpRequest(method, path, query, headers, contentType, other, pathRest, url);
+    return new HttpRequest(
+        method, path, query, headers, contentType, other, pathRest, url, letInWith);
+  }
+
+  /** This request carrying {@code value} from its head check (the rest as it is). Since 0.19. */
+  public HttpRequest withLetInWith(tools.jackson.databind.JsonNode value) {
+    return new HttpRequest(method, path, query, headers, contentType, body, pathRest, url, value);
+  }
+
+  /** The value carried by the head check, a copy (null when none). */
+  @Override
+  public tools.jackson.databind.JsonNode letInWith() {
+    return letInWith == null ? null : letInWith.deepCopy();
   }
 
   /** The body as UTF-8 text. */
@@ -87,12 +117,15 @@ public record HttpRequest(
         && java.util.Objects.equals(contentType, r.contentType)
         && java.util.Arrays.equals(body, r.body)
         && java.util.Objects.equals(pathRest, r.pathRest)
-        && java.util.Objects.equals(url, r.url);
+        && java.util.Objects.equals(url, r.url)
+        && java.util.Objects.equals(letInWith, r.letInWith);
   }
 
   @Override
   public int hashCode() {
-    return java.util.Objects.hash(method, path, query, headers, contentType, pathRest, url) * 31
+    return java.util.Objects.hash(
+                method, path, query, headers, contentType, pathRest, url, letInWith)
+            * 31
         + java.util.Arrays.hashCode(body);
   }
 }

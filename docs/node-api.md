@@ -1060,6 +1060,39 @@ changing), `UNAVAILABLE` (the store is gone or cannot be opened: worth trying la
 of the node names it: "Store 'other' isn't in this node's Store: add it there."). A simulated run reads the real store
 and writes to a scratch copy thrown away afterwards, as for context.
 
+`DraftView.storeHolds(name)` (0.19) tells a draft check what a store holds: `MISSING` (none now; a namespace store is
+made at deploy), `EMPTY`, `RECORDS` or `CANT_TELL` (a server before 0.19, or one that cannot tell: keep quiet).
+
+## Checking a request before its body is read (since Node API 0.19)
+
+A trigger that lets in only some callers (those with a key, say) gives the listener a `HeadCheck`. It is asked about
+each request from its head alone, before its body is read and before the listener's own limits:
+
+```java
+host.http().listen("POST", "/orders", handler, bodyNeed, head -> {
+  Optional<JsonNode> caller = keys.get(head.header("x-api-key"));     // a lookup, no waiting
+  return caller.isPresent()
+      ? HeadVerdict.letIn(caller.get())                                // carried to the handler
+      : HeadVerdict.refuse(HttpReply.text(401, "A key is needed."));
+});
+// in the handler: request.letInWith() is the value the check carried (null when none)
+```
+
+`listenStreamingBody(method, path, handler, head)` does the same for a path whose bodies are handed on unread.
+
+- A refused request gets the verdict's answer, and its body is never taken in: it is read off and dropped (bounded,
+  nothing kept), so the sender gets the answer rather than a reset. A sender using `Expect: 100-continue` never sends
+  it at all.
+- A request let in reaches the handler with `letInWith()` set: one lookup, so nothing changes between the check and
+  the handler.
+- A check that throws or returns null lets nothing in: the sender gets 503 with `Retry-After`. So does a request to a
+  node that is not accepting (disabled, restarting).
+- The check is the node's as it is now: one turned on at a redeploy applies from the first request after it.
+- It runs on the request's thread, once per request: keep it quick (a store lookup is fine; nothing that waits on
+  the outside world).
+- A server before 0.19 asks the check after reading the body, just before the handler: the same answers, only the
+  body has been read.
+
 ## Facts and hints (since Node API 0.8)
 
 A node type may say what is true of a node of a given config, so the draft check can give **hints**: quiet notes that a

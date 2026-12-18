@@ -143,4 +143,29 @@ public interface DraftView {
   default java.util.List<tools.jackson.databind.JsonNode> serviceMembers() {
     return java.util.List.of();
   }
+
+  /**
+   * What a store holds, as far as a draft check needs to know (since Node API 0.19). More values
+   * may come in a later release: treat anything else as can't tell.
+   */
+  enum StoreHolds {
+    /** There is no such store now (a namespace store is made when the flow is deployed). */
+    MISSING,
+    /** The store is there and holds no record. */
+    EMPTY,
+    /** The store holds at least one record. */
+    RECORDS,
+    /** The host cannot tell: a check should then keep quiet. */
+    CANT_TELL
+  }
+
+  /**
+   * What the store {@code name} holds ({@code orders} for one of this node's namespace, {@code
+   * server/orders} for one of the server), for a warning such as "the store of caller keys is
+   * empty: nobody is let in". Since Node API 0.19; a server before it answers {@link
+   * StoreHolds#CANT_TELL}.
+   */
+  default StoreHolds storeHolds(String name) {
+    return StoreHolds.CANT_TELL;
+  }
 }
