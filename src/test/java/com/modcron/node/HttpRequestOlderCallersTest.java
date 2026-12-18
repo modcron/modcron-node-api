@@ -25,7 +25,7 @@ import org.junit.jupiter.api.io.TempDir;
  * matches.
  *
  * <p>The released jar is taken from the local Maven repository (where building any of our plugins
- * puts it); without it the test is skipped, saying so.
+ * puts it); without it a plain run skips and a full run ({@code -Dfull}) fails, saying so.
  */
 class HttpRequestOlderCallersTest {
   static final String RELEASED = "0.18.0";
@@ -39,15 +39,20 @@ class HttpRequestOlderCallersTest {
         repo, "com", "modcron", "modcron-node-api", RELEASED, "modcron-node-api-" + RELEASED + ".jar");
   }
 
+  /**
+   * The released jar. Without it a plain run skips, saying so; a full run ({@code -Dfull}) fails
+   * with the same words, because a skip would prove nothing there.
+   */
   static Path jarOrSkip() {
     Path jar = releasedJar();
-    assumeTrue(
-        Files.isRegularFile(jar),
+    String why =
         "Node API "
             + RELEASED
             + " is not in the local Maven repository ("
             + jar
-            + "): install the released jar to run this check");
+            + "): install the released jar to run this check";
+    if (Boolean.getBoolean("full")) assertThat(jar).as(why).isRegularFile();
+    else assumeTrue(Files.isRegularFile(jar), why);
     return jar;
   }
 
