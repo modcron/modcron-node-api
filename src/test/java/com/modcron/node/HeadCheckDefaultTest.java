@@ -95,7 +95,7 @@ class HeadCheckDefaultTest {
     Reply reply = new Reply();
     host.plain.handle(request("k1"), reply);
     assertThat(reply.sent).isEmpty();
-    assertThat(handled.getFirst().letInWith()).isEqualTo(caller);
+    assertThat(handled.getFirst().carried()).isEqualTo(caller);
     assertThat(handled.getFirst().bodyText()).isEqualTo("{\"a\":1}");
   }
 
@@ -151,8 +151,8 @@ class HeadCheckDefaultTest {
     HeadVerdict v = HeadVerdict.letIn(caller);
     caller.put("plan", "gold");
     assertThat(v.carried().get("plan").asString()).isEqualTo("free");
-    HttpRequest r = request("k").withLetInWith(v.carried());
-    ((ObjectNode) r.letInWith()).put("plan", "gold");
-    assertThat(r.letInWith().get("plan").asString()).isEqualTo("free");
+    HttpRequest r = request("k").withCarried(v.carried());
+    ((ObjectNode) r.carried()).put("plan", "gold");
+    assertThat(r.carried().get("plan").asString()).isEqualTo("free");
   }
 }

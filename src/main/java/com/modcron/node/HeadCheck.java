@@ -11,7 +11,7 @@ package com.modcron.node;
  * <p>Asked on the request's thread, once per request: it must be quick (a lookup, no waiting for
  * anything outside). Nothing bounds it: a check that blocks holds the request's thread, as a
  * handler that blocks does. Its {@link HeadVerdict} lets the request in, with a value carried
- * to the handler ({@link HttpRequest#letInWith}), or refuses it with an answer, which is sent as it
+ * to the handler ({@link HttpRequest#carried}), or refuses it with an answer, which is sent as it
  * is while the body is read off and dropped, never kept.
  *
  * <p>A check that returns null or throws (an exception or a linkage error) lets nothing in: the sender is answered 503 with {@code

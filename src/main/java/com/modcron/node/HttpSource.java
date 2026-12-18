@@ -39,7 +39,7 @@ public interface HttpSource {
    * As {@link #listen(String, String, HttpHandler, BodyNeed)}, asking {@code head} about each
    * request before its body is read ({@link HeadCheck}): a refused request is answered with the
    * verdict's answer and its body is never taken in; one let in reaches the handler carrying the
-   * verdict's value ({@link HttpRequest#letInWith}). Since Node API 0.19.
+   * verdict's value ({@link HttpRequest#carried}). Since Node API 0.19.
    *
    * <p>A host that cannot ask before reading asks after it, just before the handler, with the same
    * outcome for the sender: only the body has been read (and the request is copied once more to

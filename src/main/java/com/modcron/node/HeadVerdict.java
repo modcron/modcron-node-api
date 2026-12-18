@@ -27,7 +27,7 @@ public final class HeadVerdict {
   }
 
   /**
-   * Let the request in, carrying {@code value} to the handler as {@link HttpRequest#letInWith}:
+   * Let the request in, carrying {@code value} to the handler as {@link HttpRequest#carried}:
    * what the check found (the record of a caller's key), so the handler need not look again.
    */
   public static HeadVerdict letIn(JsonNode value) {
@@ -40,7 +40,7 @@ public final class HeadVerdict {
   }
 
   /** Whether the request is let in. */
-  public boolean lets() {
+  public boolean letsIn() {
     return refusal == null;
   }
 

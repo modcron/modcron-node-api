@@ -47,10 +47,10 @@ public final class HeadChecks {
    */
   public static HttpRequest admit(HeadCheck head, HttpRequest request, PendingReply reply) {
     HeadVerdict v = verdict(head, request);
-    if (!v.lets()) {
+    if (!v.letsIn()) {
       reply.send(v.refusal());
       return null;
     }
-    return request.withLetInWith(v.carried());
+    return request.withCarried(v.carried());
   }
 }

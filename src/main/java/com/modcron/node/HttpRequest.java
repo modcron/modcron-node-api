@@ -19,7 +19,7 @@ import java.util.Map;
  *     the listener's own and the host is the request's Host header: behind a reverse proxy that is
  *     the proxy's request to the server, as X-Forwarded-* headers are not applied (they are in
  *     {@code headers}). Since Node API 0.7.
- * @param letInWith the value the path's {@link HeadCheck} carried when it let this request in
+ * @param carried the value the path's {@link HeadCheck} carried when it let this request in
  *     ({@link HeadVerdict#letIn(tools.jackson.databind.JsonNode)}), or null: no check, or one that
  *     carried nothing. Since Node API 0.19.
  */
@@ -32,13 +32,13 @@ public record HttpRequest(
     byte[] body,
     String pathRest,
     String url,
-    tools.jackson.databind.JsonNode letInWith) {
+    tools.jackson.databind.JsonNode carried) {
 
   public HttpRequest {
     query = query == null ? Map.of() : Map.copyOf(query);
     headers = headers == null ? Map.of() : Map.copyOf(headers);
     body = body == null ? new byte[0] : body.clone();
-    letInWith = letInWith == null ? null : letInWith.deepCopy();
+    carried = carried == null ? null : carried.deepCopy();
   }
 
   /** A request with nothing carried by a head check (as before Node API 0.19). */
@@ -68,18 +68,18 @@ public record HttpRequest(
   /** This request with another body (the rest as it is). */
   public HttpRequest withBody(byte[] other) {
     return new HttpRequest(
-        method, path, query, headers, contentType, other, pathRest, url, letInWith);
+        method, path, query, headers, contentType, other, pathRest, url, carried);
   }
 
   /** This request carrying {@code value} from its head check (the rest as it is). Since 0.19. */
-  public HttpRequest withLetInWith(tools.jackson.databind.JsonNode value) {
+  public HttpRequest withCarried(tools.jackson.databind.JsonNode value) {
     return new HttpRequest(method, path, query, headers, contentType, body, pathRest, url, value);
   }
 
   /** The value carried by the head check, a copy (null when none). */
   @Override
-  public tools.jackson.databind.JsonNode letInWith() {
-    return letInWith == null ? null : letInWith.deepCopy();
+  public tools.jackson.databind.JsonNode carried() {
+    return carried == null ? null : carried.deepCopy();
   }
 
   /** The body as UTF-8 text. */
@@ -118,13 +118,13 @@ public record HttpRequest(
         && java.util.Arrays.equals(body, r.body)
         && java.util.Objects.equals(pathRest, r.pathRest)
         && java.util.Objects.equals(url, r.url)
-        && java.util.Objects.equals(letInWith, r.letInWith);
+        && java.util.Objects.equals(carried, r.carried);
   }
 
   @Override
   public int hashCode() {
     return java.util.Objects.hash(
-                method, path, query, headers, contentType, pathRest, url, letInWith)
+                method, path, query, headers, contentType, pathRest, url, carried)
             * 31
         + java.util.Arrays.hashCode(body);
   }

@@ -1075,7 +1075,7 @@ host.http().listen("POST", "/orders", handler, bodyNeed, head -> {
       ? HeadVerdict.letIn(caller.get())                                // carried to the handler
       : HeadVerdict.refuse(HttpReply.text(401, "A key is needed."));
 });
-// in the handler: request.letInWith() is the value the check carried (null when none)
+// in the handler: request.carried() is the value the check carried (null when none)
 ```
 
 `listenStreamingBody(method, path, handler, head)` does the same for a path whose bodies are handed on unread.
@@ -1083,7 +1083,7 @@ host.http().listen("POST", "/orders", handler, bodyNeed, head -> {
 - A refused request gets the verdict's answer, and its body is never taken in: it is read off and dropped (bounded,
   nothing kept), so the sender gets the answer rather than a reset. A sender using `Expect: 100-continue` never sends
   it at all.
-- A request let in reaches the handler with `letInWith()` set: one lookup, so nothing changes between the check and
+- A request let in reaches the handler with `carried()` set: one lookup, so nothing changes between the check and
   the handler.
 - A check that throws or returns null lets nothing in: the sender gets 503 with `Retry-After`. So does a request to a
   node that is not accepting (disabled, restarting).
