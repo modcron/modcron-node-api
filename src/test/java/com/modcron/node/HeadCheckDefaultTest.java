@@ -64,7 +64,8 @@ class HeadCheckDefaultTest {
   static HeadCheck keys(Map<String, ObjectNode> records, List<HttpRequest> asked) {
     return head -> {
       asked.add(head);
-      ObjectNode found = records.get(head.header("x-api-key"));
+      String key = head.header("x-api-key");
+      ObjectNode found = key == null ? null : records.get(key); // Map.of refuses a null key
       return found == null
           ? HeadVerdict.refuse(HttpReply.text(401, "A key is needed."))
           : HeadVerdict.letIn(found);
