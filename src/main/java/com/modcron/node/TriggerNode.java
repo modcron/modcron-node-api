@@ -7,6 +7,10 @@ import java.util.List;
  * A trigger: no inbox and no message handler. Its listener generates messages and emits them
  * through {@link TriggerHost#emit}.
  *
+ * <p>A node's calls may run on different threads (the engine's, and for a processing node a thread
+ * of its own it may move to between messages): keep no thread-bound state (a {@code ThreadLocal},
+ * an entered script context, a thread kept from {@code start}) from one call to the next.
+ *
  * @param <C> the node config record ({@link NoConfig} if none)
  */
 public interface TriggerNode<C extends Record> {

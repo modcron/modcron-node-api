@@ -156,7 +156,7 @@ public class NodeError extends Exception {        // an expected failure: goes t
 
 ### Waiting inside the handler
 
-A handler may wait for more messages, or for a time, before it returns. This is how nodes that keep several messages are written (Delay, Batch, Join): the node's own virtual thread simply waits.
+A handler may wait for more messages, or for a time, before it returns. This is how nodes that keep several messages are written (Delay, Batch, Join): the node's own thread simply waits.
 
 ```java
 Message awaitNext(Duration limit);   // the next message from this node's inbox, or null once the limit has passed
@@ -1151,7 +1151,7 @@ The core node type `native-function` (short name `Native f()`) runs user Java he
 
 ## Rules the engine guarantees
 
-1. `onMessage` is called once at a time per node, on that node's own virtual thread. It handles its input message and any it takes with `awaitNext`.
+1. `onMessage` is called once at a time per node, on a thread the engine provides: a virtual thread on the server's shared threads, or a thread of its own (the engine setting Own thread). It handles its input message and any it takes with `awaitNext`. A processing node's calls (`start`, each message, a wake, `stop`) run one at a time but not always on the same thread: the engine may move a node to a thread of its own between messages. So keep no thread-bound state (a `ThreadLocal`, an entered script context, a thread kept from `start`) from one call to the next. (A control action runs on its caller's thread, as below; a trigger's callbacks run on the engine's threads.)
 2. `start` is called before the first message and `stop` after the last. After a reset, a new instance of the node class is created.
 3. A node never sees another node's objects: every delivery is a copy.
 4. Log lines written through `host.log()` during `onMessage` are tied to that message.

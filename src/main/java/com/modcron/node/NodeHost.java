@@ -6,7 +6,13 @@ import java.time.Instant;
 import java.util.List;
 import tools.jackson.databind.node.JsonNodeFactory;
 
-/** The handle a node receives from the engine. */
+/**
+ * The handle a node receives from the engine.
+ *
+ * <p>A node's calls may run on different threads (the engine's, and for a processing node a thread
+ * of its own it may move to between messages): keep no thread-bound state (a {@code ThreadLocal},
+ * an entered script context, a thread kept from {@code start}) from one call to the next.
+ */
 public interface NodeHost<C extends Record> {
   /** The node config. */
   C config();

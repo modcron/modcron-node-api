@@ -7,6 +7,11 @@ import java.util.List;
  * A processing node: it has an inbox (owned by the engine) and handles one message at a time. Its
  * only way to emit is returning from {@link #onMessage}.
  *
+ * <p>Its calls ({@code start}, each message, a wake, {@code stop}) run one at a time but not
+ * always on the same thread: the engine may move a node to a thread of its own between messages.
+ * So keep no thread-bound state (a {@code ThreadLocal}, an entered script context, a thread kept
+ * from {@code start}) from one call to the next.
+ *
  * @param <C> the node config record ({@link NoConfig} if none)
  */
 public interface ProcessNode<C extends Record> {
