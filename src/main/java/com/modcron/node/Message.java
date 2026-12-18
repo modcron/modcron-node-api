@@ -69,6 +69,27 @@ public interface Message {
   /** The value at a path, or null if absent. */
   JsonNode valueAt(String path);
 
+  /**
+   * The namespace variables this message sees, as one JSON object of name to value, read by the
+   * path root {@code vars} ({@link Path#VARIABLES}): those of the namespace of the node handling
+   * it, as deployed now. Read-only and shared: never change it. Not part of the message: it is not
+   * saved, logged or counted, and a message moving to a node of another namespace sees that
+   * namespace's. Null (no variables) for a message the engine did not make, such as a test's own.
+   *
+   * @since 0.18
+   */
+  default JsonNode namespaceVariables() {
+    return null;
+  }
+
+  /**
+   * Told by {@link Path} when a {@code vars.name} path names a namespace variable that is not set,
+   * so the engine can say so in the node's log (once per node and name). Does nothing by default.
+   *
+   * @since 0.18
+   */
+  default void namespaceVariableMissing(String name) {}
+
   Message withTags(Set<String> tags);
 
   Message withPriority(int priority);

@@ -22,9 +22,17 @@ import tools.jackson.databind.node.ObjectNode;
  */
 public final class Path {
 
+  /**
+   * The root of the namespace variables: {@code vars.baseUrl} reads the namespace variable {@code
+   * baseUrl} of the namespace of the node handling the message (see {@link
+   * Message#namespaceVariables}). Read-only. Since 0.18.
+   */
+  public static final String VARIABLES = "vars";
+
   /** The roots a path may start with. */
   public static final Set<String> ROOTS =
       Set.of(
+          VARIABLES,
           "payload",
           "tags",
           "priority",
@@ -34,6 +42,10 @@ public final class Path {
           "id",
           "traceId",
           "parentId");
+
+  /** The words for a write to a {@code vars} path. Since 0.18. */
+  public static final String READ_ONLY =
+      "A variable cannot be changed by a flow: change it in Settings › Variables.";
 
   private static final JsonNodeFactory JSON = JsonNodeFactory.instance;
 
@@ -68,6 +80,21 @@ public final class Path {
 
   public List<Segment> segments() {
     return segments;
+  }
+
+  /** Whether this path reads the namespace variables ({@code vars...}). Since 0.18. */
+  public boolean isVariables() {
+    return root.equals(VARIABLES);
+  }
+
+  /**
+   * The namespace variable this path reads ({@code baseUrl} for {@code vars.baseUrl.x} or {@code
+   * vars["baseUrl"]}), or null if it reads none or all of them. Since 0.18.
+   */
+  public String variableName() {
+    return isVariables() && !segments.isEmpty() && segments.getFirst() instanceof Name n
+        ? n.name()
+        : null;
   }
 
   @Override
@@ -243,6 +270,14 @@ public final class Path {
       case "id" -> start = textOrNull(message.id());
       case "traceId" -> start = textOrNull(message.traceId());
       case "parentId" -> start = textOrNull(message.parentId());
+      case VARIABLES -> {
+        start = message.namespaceVariables();
+        String name = variableName();
+        if (name != null && (start == null || !start.has(name))) {
+          message.namespaceVariableMissing(name);
+          return null;
+        }
+      }
       case "attachments" -> start = attachmentsNode(message.attachments());
       case "error" -> start = errorNode(message.error());
       case "history" -> {
@@ -403,6 +438,11 @@ public final class Path {
         }
         return message.withPriority(value.asInt());
       }
+      case VARIABLES ->
+          throw new IllegalArgumentException(
+              "A variable cannot be changed by a flow ("
+                  + text
+                  + "): change it in Settings › Variables.");
       default ->
           throw new IllegalArgumentException(
               "Only payload, tags and priority can be written, not " + root);
@@ -518,7 +558,9 @@ public final class Path {
    *       {{{path}}}}, the value is returned as it is, so a field holding a whole URL keeps
    *       working.
    *   <li><b>Before the path starts</b> (scheme, user info, host and port): a {@code {{path}}}
-   *       there is refused; a {@code {{{path}}}} there is inserted as it is. Where the path starts
+   *       there is refused; a {@code {{{path}}}} there is inserted as it is, and so is a {@code
+   *       {{vars.name}}} (since 0.18: a namespace variable is the operator's configuration, such as
+   *       a base address, not message data). Where the path starts
    *       is decided from the template's own text alone, never from the values: if the text
    *       outside placeholders starts with {@code //} (a protocol-relative URL), or contains
    *       {@code ://} with no {@code /}, {@code ?} or {@code #} before it, the path starts at the
@@ -616,7 +658,7 @@ public final class Path {
         problems.add("Invalid path in {{" + p.path().strip() + "}}: " + e.getMessage());
         continue;
       }
-      if (!whole && !p.raw() && at <= shape.pathStart()) {
+      if (!whole && !p.raw() && at <= shape.pathStart() && !path.isVariables()) {
         problems.add(beforePathText(label(p.path(), path), shape, at));
       }
     }
@@ -757,11 +799,14 @@ public final class Path {
       }
       Path path = parse(pathOf(p.path()));
       boolean beforePath = at <= shape.pathStart();
-      if (beforePath && !p.raw()) {
+      // a namespace variable before the path (a base address) is the operator's own
+      // configuration, not message data: inserted as it is
+      boolean asIs = p.raw() || (beforePath && path.isVariables());
+      if (beforePath && !asIs) {
         throw new IllegalArgumentException(beforePathText(label(p.path(), path), shape, at));
       }
       String text = isJson(p.path()) ? jsonText(path.read(message)) : valueText(path.read(message));
-      if (!p.raw() && (text.equals(".") || text.equals(".."))) {
+      if (!asIs && (text.equals(".") || text.equals(".."))) {
         // '.' is unreserved, so encoding would keep it; %2E would be turned back by normalisers.
         throw new IllegalArgumentException(
             "{{"
@@ -770,7 +815,7 @@ public final class Path {
                 + text
                 + "', which would be a dot segment in the URL and could climb out of its path");
       }
-      out.append(p.raw() ? text : encodeComponent(text));
+      out.append(asIs ? text : encodeComponent(text));
     }
     return out.toString();
   }

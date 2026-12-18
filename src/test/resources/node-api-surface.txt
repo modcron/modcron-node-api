@@ -498,6 +498,8 @@ com.modcron.node.Message method default com.modcron.node.Message withSources(jav
 com.modcron.node.Message method default java.time.Instant arrivedAt()
 com.modcron.node.Message method default java.util.List<com.modcron.node.MessageRef> sources()
 com.modcron.node.Message method default long arrivalSeq()
+com.modcron.node.Message method default tools.jackson.databind.JsonNode namespaceVariables()
+com.modcron.node.Message method default void namespaceVariableMissing(java.lang.String)
 com.modcron.node.Message method int priority()
 com.modcron.node.Message method java.lang.String id()
 com.modcron.node.Message method java.lang.String parentId()
@@ -760,13 +762,17 @@ com.modcron.node.Param method java.util.List<java.lang.String> enumValues()
 com.modcron.node.Param method tools.jackson.databind.JsonNode defaultValue()
 com.modcron.node.Param new(java.lang.String, java.lang.String, boolean, java.lang.String, tools.jackson.databind.JsonNode, java.util.List<java.lang.String>)
 com.modcron.node.Param record(java.lang.String name, java.lang.String type, boolean required, java.lang.String description, tools.jackson.databind.JsonNode defaultValue, java.util.List<java.lang.String> enumValues)
+com.modcron.node.Path field static final java.lang.String READ_ONLY
+com.modcron.node.Path field static final java.lang.String VARIABLES
 com.modcron.node.Path field static final java.util.Set<java.lang.String> ROOTS
 com.modcron.node.Path final class
 com.modcron.node.Path method boolean equals(java.lang.Object)
+com.modcron.node.Path method boolean isVariables()
 com.modcron.node.Path method com.modcron.node.Message write(com.modcron.node.Message, tools.jackson.databind.JsonNode)
 com.modcron.node.Path method int hashCode()
 com.modcron.node.Path method java.lang.String root()
 com.modcron.node.Path method java.lang.String toString()
+com.modcron.node.Path method java.lang.String variableName()
 com.modcron.node.Path method java.util.List<com.modcron.node.Path$Segment> segments()
 com.modcron.node.Path method static boolean isValid(java.lang.String)
 com.modcron.node.Path method static com.modcron.node.Path parse(java.lang.String)
