@@ -178,6 +178,7 @@ com.modcron.node.Facts method static com.modcron.node.Facts of(com.modcron.node.
 com.modcron.node.Facts method static com.modcron.node.Facts of(java.util.List<com.modcron.node.Fact>)
 com.modcron.node.Facts method static com.modcron.node.Facts script()
 com.modcron.node.Field annotation
+com.modcron.node.Field method boolean intoContext() default false
 com.modcron.node.Field method boolean intoMessage() default false
 com.modcron.node.Field method boolean notCopiedOnDuplicate() default false
 com.modcron.node.Field method boolean processingOnly() default false
