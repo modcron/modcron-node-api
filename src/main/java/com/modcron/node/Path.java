@@ -866,10 +866,19 @@ public final class Path {
    * secret, else rendered again for showing (each secret as {@link #shownSecret}, never its value).
    */
   private static String inWords(String template, Message message, boolean shown, String result) {
-    if (shown || templatePaths(template).stream().noneMatch(p -> p.strip().startsWith(SECRETS))) {
+    if (shown || templatePaths(template).stream().noneMatch(Path::namesSecret)) {
       return result;
     }
     return renderUrlPieces(template, message, true, true).strip();
+  }
+
+  /** Whether a placeholder's path reads a secret (decided by the parsed path, never its text). */
+  private static boolean namesSecret(String path) {
+    try {
+      return parse(path).isSecret();
+    } catch (IllegalArgumentException e) {
+      return false;
+    }
   }
 
   private static String renderUrlPieces(
