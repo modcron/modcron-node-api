@@ -133,7 +133,7 @@ public final class Outputs {
     public static Outputs none();
     public static Outputs to(String output, Message message);
     public static Outputs toAll(String output, List<? extends Message> messages);   // in that order
-    public static Outputs toAllAsRoomAllows(String output, List<? extends Message> messages); // since 0.14: many messages, sent on as the flow behind has room
+    public static Outputs toAllAsRoomAllows(String output, List<? extends Message> messages); // since 0.14: many messages, sent on as the nodes after it have room
     public static Outputs toAllAsRoomAllows(List<Outputs.Emission> emissions);           // since 0.14: the same, to several outputs in that order
     public static Outputs notYet(Message message, Duration recallAfter);   // hand back a message it is processing; see below
     public Outputs andNotYet(Message message, Duration recallAfter);
@@ -152,7 +152,7 @@ public class NodeError extends Exception {        // an expected failure: goes t
 - **Returning** is the only way a processing node emits.
 - **Throwing `NodeError`** sends the input message to the error output with an error record.
 - **Throwing anything else** is a crash.
-- **`allOrNothing()`** (**provisional: may change before 1.0**; not yet a way to read large files in pages): the result's messages are delivered together or not at all. Room is reserved at every node they go to (this node's own inbox too, for a message it sends back to itself) before any is delivered; if any cannot take its copy now, for want of memory, none is delivered and the message it was processing leaves by the error output once: "Nothing of this result was delivered: the flow behind is full (…). Not delivered: N messages (… for out, 1 for more). Try again later, such as through a Delay wired back from the error output." For a result where a part without the rest is wrong: a page of rows and the request for the next page (CSV, File Read). Without it, each copy is delivered on its own and a refused one leaves by the error output alone.
+- **`allOrNothing()`** (**provisional: may change before 1.0**; not yet a way to read large files in pages): the result's messages are delivered together or not at all. Room is reserved at every node they go to (this node's own inbox too, for a message it sends back to itself) before any is delivered; if any cannot take its copy now, for want of memory, none is delivered and the message it was processing leaves by the error output once: "Nothing of this result was delivered: the nodes after it have no room (…). Not delivered: N messages (… for out, 1 for more). Try again later, such as through a Delay wired back from the error output." For a result where a part without the rest is wrong: a page of rows and the request for the next page (CSV, File Read). Without it, each copy is delivered on its own and a refused one leaves by the error output alone.
 
 ### Waiting inside the handler
 
@@ -428,6 +428,7 @@ host.emitHeld("out", m, Duration.ofSeconds(30), new HeldCaller() {
 - **A caller outlives a restart of its node** (a reset, a deploy that changes it): the engine keeps callers by node id. A deploy that removes the node, an unloaded plugin and a server stop end each caller with `gone`.
 - **`TriggerHost.replyConnected()`** (0.17) says whether a node of the deployed flow connects to this node's reply connector now (read it per request; `false` for a node type with no reply connector; a server before 0.17 answers `true`, unknown). A call into a trigger whose reply goes nowhere can be refused at once, in words, instead of held until its deadline.
 - **`Overloaded.fact()` and `.advice()`** (0.17): a working-memory refusal says what happened and what to do about it apart; `getMessage()` is the fact, then the advice. A node that passes the words on and does not want the advice (an error for a model, say) uses `fact()` and no longer cuts the message by its text. A server before 0.17 or a refusal with no advice: `fact()` is the whole message, `advice()` is empty.
+- **Namespace variables in every template and path** (0.18): the path root `vars` (`Path.VARIABLES`) reads the namespace variables of the namespace of the node handling a message, so `{{vars.baseUrl}}/api/{{payload.id}}` works in every field with `templates = true` and `vars.limit` in every PATH field, with no change to a node type (see `paths.md`). `Path` reads them through **`Message.namespaceVariables()`** (default `null`: a message the engine did not make has none) and tells **`Message.namespaceVariableMissing(name)`** (default nothing) when a named one is not set. Writing to `vars` throws `IllegalArgumentException` with `Path.READ_ONLY`. A plugin built on 0.17 gets this from the server's 0.18 without a rebuild; on a server before 0.18 `vars` is an unknown root, as before.
 - **`DraftView.replyConnected()`** tells a node type's `validate` whether anything is connected to its reply connector (HTTP In warns when it waits and nothing is).
 - **`@Field(newNodeValue = "…")`**: the value the editor gives a field on a new node, where it differs from `defaultValue`. The engine never uses it: a saved node without the field keeps `defaultValue`. So a new behaviour can be the default for new nodes only.
 
@@ -482,7 +483,7 @@ public interface NodeHost<C extends Record> {
     void alarm(String text);                // raise this node's alarm, or replace its text; see "Alarms"
     void clearAlarm();                      // end it; nothing if none is raised
     Context context(Context.Level level);   // NODE, FLOW, NAMESPACE, SERVER
-    String variable(String name);           // namespace variable, or null
+    String variable(String name);           // namespace variable as text (others as JSON), or null; templates use {{vars.name}}
     String secret(String name);             // namespace secret, then a shared server secret, or null
     List<OutputInfo> outputs();             // read-only view, for Load Balancer style nodes
     void reply(Message message, HttpReply reply) throws NodeError;   // answer the HTTP request this message came from
@@ -1061,7 +1062,7 @@ and writes to a scratch copy thrown away afterwards, as for context.
 ## Facts and hints (since Node API 0.8)
 
 A node type may say what is true of a node of a given config, so the draft check can give **hints**: quiet notes that a
-flow's wiring may not do what its author wants (a Stream that collects until a tag nothing upstream adds, say). The rules
+flow's wiring may not do what its author wants (a Stream that collects until a tag no node before it adds, say). The rules
 name facts, never node types, so a plugin's node takes part by declaring what holds of it.
 
 ```java
@@ -1087,7 +1088,7 @@ node for good; some rules give a warning instead, as for anything `validate` fin
 **Callers (since 0.9).** A trigger whose messages come with someone outside waiting on the connection (HTTP In, HTTP
 Stream In, an MCP tool) declares `holdsCaller()`, whatever it does about answering; a node that answers that caller
 (HTTP Response) declares `answersCaller()`. The draft check gives one rule over them: a node declaring `answersCaller()`
-with nothing upstream that declares `holdsCaller()` is an **error** ("Nothing upstream of 'x' brings a caller, so there is
+with no node before it that declares `holdsCaller()` is an **error** ("No node before 'x' brings a caller, so there is
 no request to answer"), quiet when a node on the way declares nothing or depends on code. What depends on a node's own
 config and reply connector (Reply is *wait* and nothing answers; answered twice) stays in its own `validate`, asked by
 fact: `draft.downstreamHas(Fact.answersCaller())` answers `YES`, `NO` or `CANT_TELL` (a node on the way declares

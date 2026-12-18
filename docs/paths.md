@@ -8,7 +8,7 @@ One way of writing where a value sits in a message. Used in every field of kind 
 
 ```
 path      = root *( "." name / "[" index "]" / "[" quoted "]" )
-root      = "payload" / "tags" / "priority" / "attachments" / "error" / "history" / "id" / "traceId" / "parentId"
+root      = "payload" / "vars" / "tags" / "priority" / "attachments" / "error" / "history" / "id" / "traceId" / "parentId"
 name      = letter or "_" followed by letters, digits, "_" or "-"
 index     = a non-negative integer (array position), or a negative integer on history only
 quoted    = a double-quoted string, for names that are not a plain name
@@ -26,6 +26,30 @@ Examples:
 | `priority` | The priority, as a number. |
 | `attachments.photo.size` | Metadata of an attachment: `name`, `contentType`, `size`, `checksum`. |
 | `error.what` | The error record, on a message that left by an error output. |
+| `vars.baseUrl` | A namespace variable (since Node API 0.18; see below). |
+
+## Namespace variables: `vars`
+
+`vars` reads the **namespace variables**: plain configuration set on a namespace in Settings › Variables and exported
+with it, such as a base URL, a room name or a threshold, used in many nodes and changed in one place. So
+`{{vars.baseUrl}}/api/{{payload.id}}` works in every field that takes templates, in every node type, and `vars.limit`
+works in every field that holds a path.
+
+- A message sees the variables of the namespace of **the node handling it**, as deployed now: a change takes effect at
+  the next deploy. A message that moves on to a node in another namespace (Link Out to Link In, a component) sees that
+  namespace's there.
+- A value is always text: a number or true or false set is kept as its text (`vars.limit` reads `"5"`; a JS Function
+  writes `Number(vars.limit)`). An object or a list is refused when it is set: use several variables, or keep JSON as text. A name that is not a plain name is quoted:
+  `vars["room name"]`. `vars` alone is all of them, as one object.
+- **Read-only.** Writing to a `vars` path is an error: `A variable cannot be changed by a flow: change it in Settings › Variables.`.
+- **A variable that is not set** reads as nothing, as a missing payload path does (nothing in a template, `null` with
+  `{{json …}}`). The draft check warns at deploy where it can see the reference, and the node's log says so once per
+  name when it happens.
+- Variables are not part of the message: they are not saved, logged or counted with it. They are **not secret:
+  never put a secret in one** (an API key goes in a secret): they are shown in Settings, exported with the namespace,
+  readable through the API, and a template copies them into messages and logs. No path reaches a secret, by any name. They are not context either (flows write context at run time).
+- In Java: `Path` reads them through `Message.namespaceVariables()`. A message the engine did not make (a test's own
+  `Message`) has none, unless it implements that method; the node test harness sets them.
 
 ## Reaching into history
 
@@ -40,7 +64,7 @@ After the selector, a hop offers `payload`, `tags`, `priority`, `attachments`, `
 ## Rules
 
 - **Reading a path that does not exist gives nothing** (null in Java, no value in a template). It is not an error.
-- **Writing** is allowed under `payload` only, plus `tags` and `priority` as a whole. Missing objects on the way are created; writing past the end of an array is an error.
+- **Writing** is allowed under `payload` only (never under `vars`), plus `tags` and `priority` as a whole. Missing objects on the way are created; writing past the end of an array is an error.
 - **In text fields,** `{{path}}` is replaced by the value: strings as they are, other values as JSON, and a missing path or a JSON null as nothing. `{{{path}}}` means the same there (it differs only in URL fields, below). `{{` is written `\{{` to mean itself. Three braces are always one placeholder, never `{` followed by `{{path}}`; a `}` that closes nothing is ordinary text, so `{"n":{{payload.n}}}` gives `{"n":42}`.
 - **`{{json path}}` always inserts JSON** (since Node API 0.9): a string is quoted and escaped, numbers, booleans, objects and lists are JSON as before, and a missing path or a JSON null gives `null`. Use it wherever the text you write is JSON: `{"value": {{json payload.text}}}` stays valid whatever the text holds (a quote, a newline), where `{"value": "{{payload.text}}"}` breaks on a quote and `{"value": {{payload.text}}}` breaks on any text. The word `json` and at least one space come first; `{{json}}` and `{{json.x}}` are read as paths (with no root `json`, so they are invalid). `{{{json path}}}` means the same. In URL fields the JSON text is then encoded like any value (`?q={{json payload.city}}` gives `?q=%22New%20York%22`). The draft check gives a hint on a template field whose text looks like JSON and has a plain `{{path}}` outside quotes.
 - **Paths are case-sensitive.**
@@ -55,7 +79,7 @@ A field that holds a URL (such as HTTP Request's URL) is rendered with `Path.ren
 | `{{{path}}}` | The value as it is, never encoded. For a host, a base URL, or a value that is already a ready piece of URL. |
 
 1. **The whole field is one placeholder** (`{{payload.url}}` or `{{{payload.url}}}`, spaces around it allowed): the value is inserted as it is, with either form, so a field holding a whole URL keeps working.
-2. **Before the path** (scheme, user info, host and port): `{{path}}` is an error naming the placeholder, for example `{{payload.host}} is in the host part of the URL; write {{{payload.host}}} to insert it as it is`; `{{{path}}}` is inserted as it is. Encoding a host would only break it, and inserting it silently unencoded would make `{{path}}` mean two things.
+2. **Before the path** (scheme, user info, host and port): `{{path}}` is an error naming the placeholder, for example `{{payload.host}} is in the host part of the URL; write {{{payload.host}}} to insert it as it is`; `{{{path}}}` is inserted as it is. Encoding a host would only break it, and inserting a message's value silently unencoded would make `{{path}}` mean two things. **A namespace variable is the exception** (since Node API 0.18): before the path of a URL, a `{{vars.…}}` goes in as it is, because encoding an address would break it; a `{{payload.…}}` there is still refused, because message data must not choose the host. So `{{vars.baseUrl}}/api/{{payload.id}}` works with `baseUrl` = `https://api.test:8443/v2`. After the path starts, `{{vars.name}}` is encoded like any `{{path}}`.
 3. **Everywhere else** (path, query, fragment): the value of `{{path}}` is percent-encoded as a URI component. It is turned into text first as in any template (strings as they are, other values as JSON), then encoded as UTF-8 bytes: `A-Z a-z 0-9 - . _ ~` stay, every other byte becomes `%XX` (upper-case hex). So `/ ? & = # % +` are all encoded, and a space becomes `%20` (never `+`).
 
 **Where the path starts** is decided from the template's own text, never from the values, so a value cannot move the boundary:
@@ -87,6 +111,7 @@ Examples, with `payload` = `{"city": "New York", "q": "a&b=c", "host": "api.test
 | `{{{payload.base}}}/cities/{{payload.city}}` | `https://api.test/v1/cities/New%20York` |
 | `{{payload.base}}/cities` | error: `{{payload.base}} is before the first '/', '?' or '#' of the URL; ...` |
 | `{{payload.url}}` | `https://x.test/?a=1 2` (whole field: as it is) |
+| `{{vars.baseUrl}}/cities/{{payload.city}}`, `baseUrl` = `https://api.test/v1` | `https://api.test/v1/cities/New%20York` (a variable before the path: as it is) |
 | `https://api.test/x?a={{payload.none}}` | `https://api.test/x?a=` |
 
 **A value meant as a sub-path needs `{{{path}}}`.** `{{path}}` encodes `/` as `%2F`, so `/files/{{payload.dir}}` with `dir` = `a/b` gives `/files/a%2Fb`, one path segment. `/files/{{{payload.dir}}}` gives `/files/a/b`.
