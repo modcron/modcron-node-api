@@ -109,6 +109,7 @@ com.modcron.node.DraftView method default boolean listenerExists(java.lang.Strin
 com.modcron.node.DraftView method default boolean replyConnected()
 com.modcron.node.DraftView method default com.modcron.node.DraftView$Reach downstreamHas(com.modcron.node.Fact)
 com.modcron.node.DraftView method default com.modcron.node.DraftView$Reach upstreamHas(com.modcron.node.Fact)
+com.modcron.node.DraftView method default com.modcron.node.DraftView$StoreHolds storeHolds(java.lang.String)
 com.modcron.node.DraftView method default int workers()
 com.modcron.node.DraftView method default java.util.List<java.lang.String> outsideInputTriggersUpstream()
 com.modcron.node.DraftView method default java.util.List<java.lang.String> scriptFolders()
@@ -122,6 +123,13 @@ com.modcron.node.DraftView$Reach field static final com.modcron.node.DraftView$R
 com.modcron.node.DraftView$Reach field static final com.modcron.node.DraftView$Reach YES
 com.modcron.node.DraftView$Reach method static com.modcron.node.DraftView$Reach valueOf(java.lang.String)
 com.modcron.node.DraftView$Reach method static com.modcron.node.DraftView$Reach[] values()
+com.modcron.node.DraftView$StoreHolds enum
+com.modcron.node.DraftView$StoreHolds field static final com.modcron.node.DraftView$StoreHolds CANT_TELL
+com.modcron.node.DraftView$StoreHolds field static final com.modcron.node.DraftView$StoreHolds EMPTY
+com.modcron.node.DraftView$StoreHolds field static final com.modcron.node.DraftView$StoreHolds MISSING
+com.modcron.node.DraftView$StoreHolds field static final com.modcron.node.DraftView$StoreHolds RECORDS
+com.modcron.node.DraftView$StoreHolds method static com.modcron.node.DraftView$StoreHolds valueOf(java.lang.String)
+com.modcron.node.DraftView$StoreHolds method static com.modcron.node.DraftView$StoreHolds[] values()
 com.modcron.node.EndpointHost interface <S extends java.lang.Record>
 com.modcron.node.EndpointHost method S settings()
 com.modcron.node.EndpointHost method com.modcron.node.Logger log()
@@ -338,6 +346,21 @@ com.modcron.node.GeoPoint method final int hashCode()
 com.modcron.node.GeoPoint method final java.lang.String toString()
 com.modcron.node.GeoPoint new(double, double)
 com.modcron.node.GeoPoint record(double latitude, double longitude)
+com.modcron.node.HeadCheck interface
+com.modcron.node.HeadCheck method com.modcron.node.HeadVerdict check(com.modcron.node.HttpRequest)
+com.modcron.node.HeadChecks field static final int RETRY_AFTER_SECONDS
+com.modcron.node.HeadChecks final class
+com.modcron.node.HeadChecks method static com.modcron.node.HeadVerdict verdict(com.modcron.node.HeadCheck, com.modcron.node.HttpRequest)
+com.modcron.node.HeadChecks method static com.modcron.node.HttpReply notChecked()
+com.modcron.node.HeadChecks method static com.modcron.node.HttpRequest admit(com.modcron.node.HeadCheck, com.modcron.node.HttpRequest, com.modcron.node.PendingReply)
+com.modcron.node.HeadVerdict final class
+com.modcron.node.HeadVerdict method boolean letsIn()
+com.modcron.node.HeadVerdict method com.modcron.node.HttpReply refusal()
+com.modcron.node.HeadVerdict method java.lang.String toString()
+com.modcron.node.HeadVerdict method static com.modcron.node.HeadVerdict letIn()
+com.modcron.node.HeadVerdict method static com.modcron.node.HeadVerdict letIn(tools.jackson.databind.JsonNode)
+com.modcron.node.HeadVerdict method static com.modcron.node.HeadVerdict refuse(com.modcron.node.HttpReply)
+com.modcron.node.HeadVerdict method tools.jackson.databind.JsonNode carried()
 com.modcron.node.HeldCaller field static final java.lang.String STREAM_REPLY
 com.modcron.node.HeldCaller interface
 com.modcron.node.HeldCaller method com.modcron.node.HeldCaller$Answered answer(com.modcron.node.Message) throws com.modcron.node.NodeError
@@ -398,6 +421,7 @@ com.modcron.node.HttpReply record(int status, java.util.Map<java.lang.String, ja
 com.modcron.node.HttpRequest method boolean equals(java.lang.Object)
 com.modcron.node.HttpRequest method byte[] body()
 com.modcron.node.HttpRequest method com.modcron.node.HttpRequest withBody(byte[])
+com.modcron.node.HttpRequest method com.modcron.node.HttpRequest withCarried(tools.jackson.databind.JsonNode)
 com.modcron.node.HttpRequest method final java.lang.String toString()
 com.modcron.node.HttpRequest method int bodyLength()
 com.modcron.node.HttpRequest method int hashCode()
@@ -410,13 +434,17 @@ com.modcron.node.HttpRequest method java.lang.String pathRest()
 com.modcron.node.HttpRequest method java.lang.String url()
 com.modcron.node.HttpRequest method java.util.Map<java.lang.String, java.lang.String> query()
 com.modcron.node.HttpRequest method java.util.Map<java.lang.String, java.util.List<java.lang.String>> headers()
+com.modcron.node.HttpRequest method tools.jackson.databind.JsonNode carried()
 com.modcron.node.HttpRequest new(java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.String>, java.util.Map<java.lang.String, java.util.List<java.lang.String>>, java.lang.String, byte[])
 com.modcron.node.HttpRequest new(java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.String>, java.util.Map<java.lang.String, java.util.List<java.lang.String>>, java.lang.String, byte[], java.lang.String, java.lang.String)
-com.modcron.node.HttpRequest record(java.lang.String method, java.lang.String path, java.util.Map<java.lang.String, java.lang.String> query, java.util.Map<java.lang.String, java.util.List<java.lang.String>> headers, java.lang.String contentType, byte[] body, java.lang.String pathRest, java.lang.String url)
+com.modcron.node.HttpRequest new(java.lang.String, java.lang.String, java.util.Map<java.lang.String, java.lang.String>, java.util.Map<java.lang.String, java.util.List<java.lang.String>>, java.lang.String, byte[], java.lang.String, java.lang.String, tools.jackson.databind.JsonNode)
+com.modcron.node.HttpRequest record(java.lang.String method, java.lang.String path, java.util.Map<java.lang.String, java.lang.String> query, java.util.Map<java.lang.String, java.util.List<java.lang.String>> headers, java.lang.String contentType, byte[] body, java.lang.String pathRest, java.lang.String url, tools.jackson.databind.JsonNode carried)
 com.modcron.node.HttpSource interface
 com.modcron.node.HttpSource method com.modcron.node.Registration listen(java.lang.String, java.lang.String, com.modcron.node.HttpHandler)
 com.modcron.node.HttpSource method default com.modcron.node.Registration listen(java.lang.String, java.lang.String, com.modcron.node.HttpHandler, com.modcron.node.BodyNeed)
+com.modcron.node.HttpSource method default com.modcron.node.Registration listen(java.lang.String, java.lang.String, com.modcron.node.HttpHandler, com.modcron.node.BodyNeed, com.modcron.node.HeadCheck)
 com.modcron.node.HttpSource method default com.modcron.node.Registration listenStreamingBody(java.lang.String, java.lang.String, com.modcron.node.StreamingHttpHandler)
+com.modcron.node.HttpSource method default com.modcron.node.Registration listenStreamingBody(java.lang.String, java.lang.String, com.modcron.node.StreamingHttpHandler, com.modcron.node.HeadCheck)
 com.modcron.node.IfExists enum
 com.modcron.node.IfExists field static final com.modcron.node.IfExists FAIL
 com.modcron.node.IfExists field static final com.modcron.node.IfExists REPLACE
