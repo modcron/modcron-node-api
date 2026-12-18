@@ -100,6 +100,13 @@ public @interface Field {
   boolean intoMessage() default false;
 
   /**
+   * True if what this field gives is kept in the node's context (since Node API 0.19), as Filter's
+   * value and key paths are: kept across messages, saved with the context and shown wherever
+   * context is shown. The draft check then warns when the field names a secret.
+   */
+  boolean intoContext() default false;
+
+  /**
    * For SELECT and MULTISELECT (since Node API 0.6): the choices come live from the node type's
    * {@code options(source, config, form)}, called with this source name when a configuration form
    * is open (never by a deploy, simulate or the draft check). {@link #options()}, if also given, is

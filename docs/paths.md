@@ -81,7 +81,7 @@ query). Secrets keep keys out of the configuration and change in one place.
   `IllegalArgumentException`). A message the engine did not make (a test's own `Message`) has none, unless it implements
   that method; the node test harness sets them. Never render a template that came in a message: only node
   configuration may name a secret. A field whose result is written into the message says so with
-  `@Field(intoMessage = true)`, so the draft check can warn.
+  `@Field(intoMessage = true)`, one whose result is kept in the node's context with `@Field(intoContext = true)`, so the draft check can warn.
 
 ## Reaching into history
 
