@@ -106,6 +106,9 @@ class HeadCheckDefaultTest {
             head -> null,
             head -> {
               throw new IllegalStateException("store gone");
+            },
+            head -> {
+              throw new NoClassDefFoundError("a plugin class being replaced");
             })) {
       OldHost host = new OldHost();
       List<HttpRequest> handled = new ArrayList<>();
@@ -115,7 +118,7 @@ class HeadCheckDefaultTest {
       assertThat(handled).isEmpty();
       assertThat(reply.sent).singleElement().satisfies(r -> {
         assertThat(r.status()).isEqualTo(503);
-        assertThat(r.headers()).containsKey("Retry-After");
+        assertThat(r.headers()).containsEntry("Retry-After", "5");
       });
     }
   }

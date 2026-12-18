@@ -28,13 +28,14 @@ public final class HeadChecks {
 
   /**
    * The verdict of {@code head} on {@code request}, never null: a null verdict or a check that
-   * throws is {@link HeadVerdict#refuse} with {@link #notChecked()}.
+   * throws (a runtime exception, or a linkage error such as a plugin class missing while the
+   * plugin is replaced) is {@link HeadVerdict#refuse} with {@link #notChecked()}.
    */
   public static HeadVerdict verdict(HeadCheck head, HttpRequest request) {
     HeadVerdict v;
     try {
       v = head.check(request.bodyLength() == 0 ? request : request.withBody(new byte[0]));
-    } catch (RuntimeException e) {
+    } catch (RuntimeException | LinkageError e) {
       return HeadVerdict.refuse(notChecked());
     }
     return v == null ? HeadVerdict.refuse(notChecked()) : v;
