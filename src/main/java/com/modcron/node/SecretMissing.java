@@ -32,6 +32,7 @@ public final class SecretMissing extends IllegalArgumentException {
         + name
         + "' for this node: secrets."
         + name
-        + " could not be filled in. Add it in Settings › Secrets.";
+        + " could not be filled in. Add it in Settings › Secrets (a server secret must be shared with"
+        + " this namespace).";
   }
 }

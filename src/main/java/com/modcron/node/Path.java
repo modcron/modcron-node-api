@@ -184,7 +184,7 @@ public final class Path {
     }
     if (root.equals(SECRETS)) {
       if (segments.isEmpty()) {
-        throw new IllegalArgumentException("Name the secret: secrets.name");
+        throw new IllegalArgumentException("Name the secret: secrets.name, for example secrets.gh.");
       }
       if (segments.size() > 1 || !(segments.getFirst() instanceof Name)) {
         throw new IllegalArgumentException("A secret is text: nothing comes after its name: " + s);

@@ -65,7 +65,7 @@ query). Secrets keep keys out of the configuration and change in one place.
 - One secret per path: `secrets.name`, or `secrets["a name"]`. `secrets` alone and anything after the name
   (`secrets.a.b`) are not paths. The value is text.
 - **A secret that does not exist is an error**, never an empty value: the message goes to the error output with
-  `No secret 'anthropic' for this node: secrets.anthropic could not be filled in. Add it in Settings › Secrets.`, the same
+  `No secret 'anthropic' for this node: secrets.anthropic could not be filled in. Add it in Settings › Secrets (a server secret must be shared with this namespace).`, the same
   words in every node type, and nothing is sent. The draft check warns at deploy: `No secret named 'anthropic'.`
 - **Read-only.** Writing to a `secrets` path is an error: `A secret cannot be changed by a flow: change it in Settings › Secrets.`
 - **Where the value goes.** In a node's own fields that go to the wire (a header, a URL, a body sent) the value goes

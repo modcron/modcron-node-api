@@ -133,7 +133,7 @@ class PathSecretsTest {
     assertThat(Path.parse("secrets.anthropic").secretName()).isEqualTo("anthropic");
     assertThat(Path.parse("secrets[\"my key\"]").secretName()).isEqualTo("my key");
     assertThat(Path.parse("payload.secrets").isSecret()).isFalse();
-    assertThatThrownBy(() -> Path.parse("secrets")).hasMessage("Name the secret: secrets.name");
+    assertThatThrownBy(() -> Path.parse("secrets")).hasMessage("Name the secret: secrets.name, for example secrets.gh.");
     assertThatThrownBy(() -> Path.parse("secrets.a.b"))
         .hasMessageStartingWith("A secret is text: nothing comes after its name");
     assertThatThrownBy(() -> Path.parse("secrets[0]"))
@@ -154,7 +154,7 @@ class PathSecretsTest {
   void aMissingSecretIsAnErrorInTheSameWordsEverywhere() {
     String words =
         "No secret 'nope' for this node: secrets.nope could not be filled in. Add it in"
-            + " Settings › Secrets.";
+            + " Settings › Secrets (a server secret must be shared with this namespace).";
     assertThatThrownBy(() -> Path.parse("secrets.nope").read(msg))
         .isInstanceOf(SecretMissing.class)
         .hasMessage(words);
