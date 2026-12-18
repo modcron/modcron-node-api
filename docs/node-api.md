@@ -1085,6 +1085,10 @@ host.http().listen("POST", "/orders", handler, bodyNeed, head -> {
   it at all.
 - A request let in reaches the handler with `carried()` set: one lookup, so nothing changes between the check and
   the handler.
+- `carried` is a ninth component of the `HttpRequest` record. Every constructor of 0.18 is kept with the same
+  signature, so a plugin, the kit or a test harness built against an older Node API that makes requests runs
+  unchanged; only a record pattern of the old eight components (`case HttpRequest(var m, …)`) no longer matches
+  (`HttpRequestOlderCallersTest`).
 - A check that throws or returns null lets nothing in: the sender gets 503 with `Retry-After`. So does a request to a
   node that is not accepting (disabled, restarting).
 - The check is the node's as it is now: one turned on at a redeploy applies from the first request after it.
