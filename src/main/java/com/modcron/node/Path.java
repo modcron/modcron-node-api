@@ -29,10 +29,20 @@ public final class Path {
    */
   public static final String VARIABLES = "vars";
 
+  /**
+   * The root of the secrets: {@code secrets.anthropic} (or {@code secrets["my key"]}) reads the
+   * secret the node handling the message may use under that name (its namespace's, else a server
+   * secret shared with it; see {@link Message#secretValue}), as text. Nothing comes after the name,
+   * and {@code secrets} alone is not a path. Read-only. A secret that does not exist is an error
+   * ({@link SecretMissing}), never an empty value. Since 0.19.
+   */
+  public static final String SECRETS = "secrets";
+
   /** The roots a path may start with. */
   public static final Set<String> ROOTS =
       Set.of(
           VARIABLES,
+          SECRETS,
           "payload",
           "tags",
           "priority",
@@ -46,6 +56,10 @@ public final class Path {
   /** The words for a write to a {@code vars} path. Since 0.18. */
   public static final String READ_ONLY =
       "A variable cannot be changed by a flow: change it in Settings › Variables.";
+
+  /** The words for a write to a {@code secrets} path. Since 0.19. */
+  public static final String SECRET_READ_ONLY =
+      "A secret cannot be changed by a flow: change it in Settings › Secrets.";
 
   private static final JsonNodeFactory JSON = JsonNodeFactory.instance;
 
@@ -80,6 +94,21 @@ public final class Path {
 
   public List<Segment> segments() {
     return segments;
+  }
+
+  /** Whether this path reads a secret ({@code secrets.name}). Since 0.19. */
+  public boolean isSecret() {
+    return root.equals(SECRETS);
+  }
+
+  /** The secret this path reads ({@code anthropic} for {@code secrets.anthropic}), or null. Since 0.19. */
+  public String secretName() {
+    return isSecret() && segments.getFirst() instanceof Name n ? n.name() : null;
+  }
+
+  /** The readable form of a secret, shown wherever its value must not be: {@code ‹secret name›}. Since 0.19. */
+  public static String shownSecret(String name) {
+    return "\u2039secret " + name + "\u203a";
   }
 
   /** Whether this path reads the namespace variables ({@code vars...}). Since 0.18. */
@@ -152,6 +181,14 @@ public final class Path {
         throw new IllegalArgumentException("Unexpected '" + c + "' at " + pos[0] + ": " + s);
       }
       first = false;
+    }
+    if (root.equals(SECRETS)) {
+      if (segments.isEmpty()) {
+        throw new IllegalArgumentException("Name the secret: secrets.name");
+      }
+      if (segments.size() > 1 || !(segments.getFirst() instanceof Name)) {
+        throw new IllegalArgumentException("A secret is text: nothing comes after its name: " + s);
+      }
     }
     return new Path(s, root, segments);
   }
@@ -277,6 +314,14 @@ public final class Path {
           message.namespaceVariableMissing(name);
           return null;
         }
+      }
+      case SECRETS -> {
+        String name = secretName();
+        String value = message.secretValue(name);
+        if (value == null) {
+          throw new SecretMissing(name);
+        }
+        return JSON.stringNode(value);
       }
       case "attachments" -> start = attachmentsNode(message.attachments());
       case "error" -> start = errorNode(message.error());
@@ -443,6 +488,7 @@ public final class Path {
               "A variable cannot be changed by a flow ("
                   + text
                   + "): change it in Settings › Variables.");
+      case SECRETS -> throw new IllegalArgumentException(SECRET_READ_ONLY);
       default ->
           throw new IllegalArgumentException(
               "Only payload, tags and priority can be written, not " + root);
@@ -517,6 +563,19 @@ public final class Path {
    *     closed
    */
   public static String render(String template, Message message) {
+    return render(template, message, false);
+  }
+
+  /**
+   * As {@link #render}, for showing what was rendered (a node's own words, its log, its report of
+   * what it sent): each secret placeholder gives the readable form {@link #shownSecret} instead of
+   * the value, which is never read. Everything else renders as in {@link #render}. Since 0.19.
+   */
+  public static String renderShown(String template, Message message) {
+    return render(template, message, true);
+  }
+
+  private static String render(String template, Message message, boolean shown) {
     if (template == null || template.indexOf('{') < 0) {
       return template;
     }
@@ -531,14 +590,14 @@ public final class Path {
         if (end < 0) {
           throw new IllegalArgumentException("Unclosed '{{{' in text");
         }
-        out.append(slotText(template.substring(i + 3, end), message));
+        out.append(slotText(template.substring(i + 3, end), message, shown));
         i = end + 3;
       } else if (template.startsWith("{{", i)) {
         int end = template.indexOf("}}", i + 2);
         if (end < 0) {
           throw new IllegalArgumentException("Unclosed '{{' in text");
         }
-        out.append(slotText(template.substring(i + 2, end), message));
+        out.append(slotText(template.substring(i + 2, end), message, shown));
         i = end + 2;
       } else {
         out.append(template.charAt(i));
@@ -587,7 +646,16 @@ public final class Path {
    *     {@link #checkUrlTemplate} finds all of these before deploy.
    */
   public static String renderUrl(String template, Message message) {
-    return renderUrl(template, message, false);
+    return renderUrl(template, message, false, false);
+  }
+
+  /**
+   * As {@link #renderUrl}, for showing the address (in a node's words, log or output): each secret
+   * placeholder gives {@link #shownSecret}, inserted as it is (never encoded), and its value is
+   * never read. Since 0.19.
+   */
+  public static String renderUrlShown(String template, Message message) {
+    return renderUrl(template, message, false, true);
   }
 
   /**
@@ -612,7 +680,12 @@ public final class Path {
    *     result does not start as above (the message names the result)
    */
   public static String renderUrlPath(String template, Message message) {
-    return renderUrl(template, message, true);
+    return renderUrl(template, message, true, false);
+  }
+
+  /** As {@link #renderUrlPath}, for showing: secrets as {@link #shownSecret}. Since 0.19. */
+  public static String renderUrlPathShown(String template, Message message) {
+    return renderUrl(template, message, true, true);
   }
 
   /**
@@ -658,7 +731,11 @@ public final class Path {
         problems.add("Invalid path in {{" + p.path().strip() + "}}: " + e.getMessage());
         continue;
       }
-      if (!whole && !p.raw() && at <= shape.pathStart() && !path.isVariables()) {
+      if (!whole
+          && !p.raw()
+          && at <= shape.pathStart()
+          && !path.isVariables()
+          && !path.isSecret()) {
         problems.add(beforePathText(label(p.path(), path), shape, at));
       }
     }
@@ -757,11 +834,12 @@ public final class Path {
         + "}}} to insert it as it is";
   }
 
-  private static String renderUrl(String template, Message message, boolean relative) {
+  private static String renderUrl(
+      String template, Message message, boolean relative, boolean shown) {
     if (template == null) {
       return null;
     }
-    String result = renderUrlPieces(template, message, relative);
+    String result = renderUrlPieces(template, message, relative, shown);
     if (relative) {
       result = result.strip();
       if (!result.isEmpty()
@@ -781,11 +859,12 @@ public final class Path {
     return result;
   }
 
-  private static String renderUrlPieces(String template, Message message, boolean relative) {
+  private static String renderUrlPieces(
+      String template, Message message, boolean relative, boolean shown) {
     List<Piece> pieces = pieces(template);
     List<Piece> whole = pieces(template.strip());
     if (whole.size() == 1 && whole.getFirst().path() != null) {
-      return slotText(whole.getFirst().path(), message);
+      return slotText(whole.getFirst().path(), message, shown);
     }
     // The template's own text (outside placeholders), and where each placeholder sits in it.
     UrlShape shape = relative ? UrlShape.RELATIVE : UrlShape.of(literalText(pieces));
@@ -802,10 +881,22 @@ public final class Path {
       // a namespace variable before the path (a base address) is the operator's own
       // configuration, not message data: inserted as it is
       boolean asIs = p.raw() || (beforePath && path.isVariables());
-      if (beforePath && !asIs) {
+      // a secret is encoded wherever it stands, before the path too (user info: me:{{secrets.pw}}@)
+      if (beforePath && !asIs && !path.isSecret()) {
         throw new IllegalArgumentException(beforePathText(label(p.path(), path), shape, at));
       }
+      if (shown && path.isSecret()) {
+        out.append(shownSecret(path.secretName()));
+        continue;
+      }
       String text = isJson(p.path()) ? jsonText(path.read(message)) : valueText(path.read(message));
+      if (!asIs && path.isSecret() && (text.equals(".") || text.equals(".."))) {
+        // never the value in words
+        throw new IllegalArgumentException(
+            "{{"
+                + path
+                + "}} would be a dot segment in the URL and could climb out of its path");
+      }
       if (!asIs && (text.equals(".") || text.equals(".."))) {
         // '.' is unreserved, so encoding would keep it; %2E would be turned back by normalisers.
         throw new IllegalArgumentException(
@@ -876,8 +967,12 @@ public final class Path {
   }
 
   /** A placeholder's inside rendered: its value as template text, or as JSON in the JSON form. */
-  private static String slotText(String inside, Message message) {
+  private static String slotText(String inside, Message message, boolean shown) {
     Path path = parse(pathOf(inside));
+    if (shown && path.isSecret()) {
+      String s = shownSecret(path.secretName());
+      return isJson(inside) ? JSON.stringNode(s).toString() : s;
+    }
     return isJson(inside) ? jsonText(path.read(message)) : valueText(path.read(message));
   }
 

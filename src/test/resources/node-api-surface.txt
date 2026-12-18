@@ -178,6 +178,7 @@ com.modcron.node.Facts method static com.modcron.node.Facts of(com.modcron.node.
 com.modcron.node.Facts method static com.modcron.node.Facts of(java.util.List<com.modcron.node.Fact>)
 com.modcron.node.Facts method static com.modcron.node.Facts script()
 com.modcron.node.Field annotation
+com.modcron.node.Field method boolean intoMessage() default false
 com.modcron.node.Field method boolean notCopiedOnDuplicate() default false
 com.modcron.node.Field method boolean processingOnly() default false
 com.modcron.node.Field method boolean required() default false
@@ -495,6 +496,7 @@ com.modcron.node.Message method com.modcron.node.Message withValueAt(java.lang.S
 com.modcron.node.Message method com.modcron.node.Message withoutAttachment(java.lang.String)
 com.modcron.node.Message method default com.modcron.node.Message withAttachment(com.modcron.node.Attachment)
 com.modcron.node.Message method default com.modcron.node.Message withSources(java.util.List<? extends com.modcron.node.Message>)
+com.modcron.node.Message method default java.lang.String secretValue(java.lang.String)
 com.modcron.node.Message method default java.time.Instant arrivedAt()
 com.modcron.node.Message method default java.util.List<com.modcron.node.MessageRef> sources()
 com.modcron.node.Message method default long arrivalSeq()
@@ -763,22 +765,30 @@ com.modcron.node.Param method tools.jackson.databind.JsonNode defaultValue()
 com.modcron.node.Param new(java.lang.String, java.lang.String, boolean, java.lang.String, tools.jackson.databind.JsonNode, java.util.List<java.lang.String>)
 com.modcron.node.Param record(java.lang.String name, java.lang.String type, boolean required, java.lang.String description, tools.jackson.databind.JsonNode defaultValue, java.util.List<java.lang.String> enumValues)
 com.modcron.node.Path field static final java.lang.String READ_ONLY
+com.modcron.node.Path field static final java.lang.String SECRETS
+com.modcron.node.Path field static final java.lang.String SECRET_READ_ONLY
 com.modcron.node.Path field static final java.lang.String VARIABLES
 com.modcron.node.Path field static final java.util.Set<java.lang.String> ROOTS
 com.modcron.node.Path final class
 com.modcron.node.Path method boolean equals(java.lang.Object)
+com.modcron.node.Path method boolean isSecret()
 com.modcron.node.Path method boolean isVariables()
 com.modcron.node.Path method com.modcron.node.Message write(com.modcron.node.Message, tools.jackson.databind.JsonNode)
 com.modcron.node.Path method int hashCode()
 com.modcron.node.Path method java.lang.String root()
+com.modcron.node.Path method java.lang.String secretName()
 com.modcron.node.Path method java.lang.String toString()
 com.modcron.node.Path method java.lang.String variableName()
 com.modcron.node.Path method java.util.List<com.modcron.node.Path$Segment> segments()
 com.modcron.node.Path method static boolean isValid(java.lang.String)
 com.modcron.node.Path method static com.modcron.node.Path parse(java.lang.String)
 com.modcron.node.Path method static java.lang.String render(java.lang.String, com.modcron.node.Message)
+com.modcron.node.Path method static java.lang.String renderShown(java.lang.String, com.modcron.node.Message)
 com.modcron.node.Path method static java.lang.String renderUrl(java.lang.String, com.modcron.node.Message)
 com.modcron.node.Path method static java.lang.String renderUrlPath(java.lang.String, com.modcron.node.Message)
+com.modcron.node.Path method static java.lang.String renderUrlPathShown(java.lang.String, com.modcron.node.Message)
+com.modcron.node.Path method static java.lang.String renderUrlShown(java.lang.String, com.modcron.node.Message)
+com.modcron.node.Path method static java.lang.String shownSecret(java.lang.String)
 com.modcron.node.Path method static java.util.List<java.lang.String> checkUrlPathTemplate(java.lang.String)
 com.modcron.node.Path method static java.util.List<java.lang.String> checkUrlTemplate(java.lang.String)
 com.modcron.node.Path method static java.util.List<java.lang.String> templatePaths(java.lang.String)
@@ -904,6 +914,10 @@ com.modcron.node.Scripts field static final com.modcron.node.Scripts NONE
 com.modcron.node.Scripts interface
 com.modcron.node.Scripts method com.modcron.node.ScriptResult run(com.modcron.node.ScriptRun) throws com.modcron.node.NodeError
 com.modcron.node.Scripts method java.util.List<java.lang.String> list(java.lang.String) throws com.modcron.node.NodeError
+com.modcron.node.SecretMissing final class extends java.lang.IllegalArgumentException
+com.modcron.node.SecretMissing method java.lang.String name()
+com.modcron.node.SecretMissing method static java.lang.String words(java.lang.String)
+com.modcron.node.SecretMissing new(java.lang.String)
 com.modcron.node.Served interface <C extends java.lang.Record>
 com.modcron.node.Served method default tools.jackson.databind.JsonNode shown(C)
 com.modcron.node.Served method default void call(com.modcron.node.TriggerHost<C>, com.modcron.node.Message, java.time.Duration, com.modcron.node.HeldCaller) throws java.lang.Exception

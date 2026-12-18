@@ -8,7 +8,7 @@ One way of writing where a value sits in a message. Used in every field of kind 
 
 ```
 path      = root *( "." name / "[" index "]" / "[" quoted "]" )
-root      = "payload" / "vars" / "tags" / "priority" / "attachments" / "error" / "history" / "id" / "traceId" / "parentId"
+root      = "payload" / "vars" / "secrets" / "tags" / "priority" / "attachments" / "error" / "history" / "id" / "traceId" / "parentId"
 name      = letter or "_" followed by letters, digits, "_" or "-"
 index     = a non-negative integer (array position), or a negative integer on history only
 quoted    = a double-quoted string, for names that are not a plain name
@@ -27,6 +27,7 @@ Examples:
 | `attachments.photo.size` | Metadata of an attachment: `name`, `contentType`, `size`, `checksum`. |
 | `error.what` | The error record, on a message that left by an error output. |
 | `vars.baseUrl` | A namespace variable (since Node API 0.18; see below). |
+| `secrets.anthropic` | A secret the node may use, as text (since Node API 0.19; see below). |
 
 ## Namespace variables: `vars`
 
@@ -47,9 +48,40 @@ works in every field that holds a path.
   name when it happens.
 - Variables are not part of the message: they are not saved, logged or counted with it. They are **not secret:
   never put a secret in one** (an API key goes in a secret): they are shown in Settings, exported with the namespace,
-  readable through the API, and a template copies them into messages and logs. No path reaches a secret, by any name. They are not context either (flows write context at run time).
+  readable through the API, and a template copies them into messages and logs. `vars` never reaches a secret, by any name (`secrets` does, below). They are not context either (flows write context at run time).
 - In Java: `Path` reads them through `Message.namespaceVariables()`. A message the engine did not make (a test's own
   `Message`) has none, unless it implements that method; the node test harness sets them.
+
+## Secrets: `secrets`
+
+`secrets` reads a **secret**: `{{secrets.anthropic}}` becomes the secret's value at that moment, in every field that
+takes templates, in every node type (HTTP Request's header `x-api-key: {{secrets.anthropic}}`, a key in a URL's path or
+query). Secrets keep keys out of the configuration and change in one place.
+
+- The secret is the one **the node handling the message** may use under that name: its namespace's, else a server
+  secret shared with that namespace (the same lookup as a secret field such as HTTP Request's Bearer token). One that
+  is not shared looks exactly like one that does not exist. Read when the placeholder is filled in: a changed secret is
+  used at once.
+- One secret per path: `secrets.name`, or `secrets["a name"]`. `secrets` alone and anything after the name
+  (`secrets.a.b`) are not paths. The value is text.
+- **A secret that does not exist is an error**, never an empty value: the message goes to the error output with
+  `No secret 'anthropic' for this node: secrets.anthropic could not be filled in. Add it in Settings › Secrets.`, the same
+  words in every node type, and nothing is sent. The draft check warns at deploy: `No secret named 'anthropic'.`
+- **Read-only.** Writing to a `secrets` path is an error: `A secret cannot be changed by a flow: change it in Settings › Secrets.`
+- **Where the value goes.** In a node's own fields that go to the wire (a header, a URL, a body sent) the value goes
+  straight out and never enters a message. A field that writes into the message (Template's text, Change's value) puts
+  the value into the message: from then on it is message data, shown by the message log and Debug and kept with waiting
+  messages like any other. The draft check warns about it once per node and secret, never blocks.
+- **What is shown.** The draft, an export or a bundle hold the placeholder text, never the value. Where a node shows what
+  it rendered (its words, log, the URL in its output or error) it uses `Path.renderShown` / `renderUrlShown`, which put the
+  readable form `‹secret anthropic›` (`Path.shownSecret`) in place of each secret and never read it; the engine also
+  blanks known secret values in log lines, statuses and errors.
+- **Scripts cannot read secrets:** JS Function has no `secrets`, and its `message.valueAt` refuses a `secrets` path.
+- In Java: `Path` reads them through `Message.secretValue(name)`; a missing one throws `SecretMissing` (an
+  `IllegalArgumentException`). A message the engine did not make (a test's own `Message`) has none, unless it implements
+  that method; the node test harness sets them. Never render a template that came in a message: only node
+  configuration may name a secret. A field whose result is written into the message says so with
+  `@Field(intoMessage = true)`, so the draft check can warn.
 
 ## Reaching into history
 
@@ -79,7 +111,7 @@ A field that holds a URL (such as HTTP Request's URL) is rendered with `Path.ren
 | `{{{path}}}` | The value as it is, never encoded. For a host, a base URL, or a value that is already a ready piece of URL. |
 
 1. **The whole field is one placeholder** (`{{payload.url}}` or `{{{payload.url}}}`, spaces around it allowed): the value is inserted as it is, with either form, so a field holding a whole URL keeps working.
-2. **Before the path** (scheme, user info, host and port): `{{path}}` is an error naming the placeholder, for example `{{payload.host}} is in the host part of the URL; write {{{payload.host}}} to insert it as it is`; `{{{path}}}` is inserted as it is. Encoding a host would only break it, and inserting a message's value silently unencoded would make `{{path}}` mean two things. **A namespace variable is the exception** (since Node API 0.18): before the path of a URL, a `{{vars.…}}` goes in as it is, because encoding an address would break it; a `{{payload.…}}` there is still refused, because message data must not choose the host. So `{{vars.baseUrl}}/api/{{payload.id}}` works with `baseUrl` = `https://api.test:8443/v2`. After the path starts, `{{vars.name}}` is encoded like any `{{path}}`.
+2. **Before the path** (scheme, user info, host and port): `{{path}}` is an error naming the placeholder, for example `{{payload.host}} is in the host part of the URL; write {{{payload.host}}} to insert it as it is`; `{{{path}}}` is inserted as it is. Encoding a host would only break it, and inserting a message's value silently unencoded would make `{{path}}` mean two things. **A namespace variable is the exception** (since Node API 0.18): before the path of a URL, a `{{vars.…}}` goes in as it is, because encoding an address would break it; a `{{payload.…}}` there is still refused, because message data must not choose the host. So `{{vars.baseUrl}}/api/{{payload.id}}` works with `baseUrl` = `https://api.test:8443/v2`. After the path starts, `{{vars.name}}` is encoded like any `{{path}}`. **A secret** (since Node API 0.19) is accepted before the path too and is **encoded there as everywhere** (user info: `https://me:{{secrets.pw}}@host` encodes `:` and `@`); `{{{secrets.name}}}` goes in as it is, and so does a whole-field `{{secrets.hook}}` (a webhook URL kept as a secret). A value `.` or `..` is refused in words that never show it.
 3. **Everywhere else** (path, query, fragment): the value of `{{path}}` is percent-encoded as a URI component. It is turned into text first as in any template (strings as they are, other values as JSON), then encoded as UTF-8 bytes: `A-Z a-z 0-9 - . _ ~` stay, every other byte becomes `%XX` (upper-case hex). So `/ ? & = # % +` are all encoded, and a space becomes `%20` (never `+`).
 
 **Where the path starts** is decided from the template's own text, never from the values, so a value cannot move the boundary:

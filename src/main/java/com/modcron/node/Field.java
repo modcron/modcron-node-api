@@ -91,6 +91,15 @@ public @interface Field {
   boolean templates() default false;
 
   /**
+   * True if what this field gives (a rendered template, or the value a PATH field reads) is written
+   * into the message, as Template's text and Change's value are (since Node API 0.19). The draft
+   * check then warns when the field names a secret ({@code secrets.name}): the secret's value is
+   * message data from then on, shown by the message log and Debug and kept with waiting messages.
+   * Without it, no such warning is given for the field.
+   */
+  boolean intoMessage() default false;
+
+  /**
    * For SELECT and MULTISELECT (since Node API 0.6): the choices come live from the node type's
    * {@code options(source, config, form)}, called with this source name when a configuration form
    * is open (never by a deploy, simulate or the draft check). {@link #options()}, if also given, is

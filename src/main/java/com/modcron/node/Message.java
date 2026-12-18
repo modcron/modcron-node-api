@@ -90,6 +90,19 @@ public interface Message {
    */
   default void namespaceVariableMissing(String name) {}
 
+  /**
+   * The value of the secret the node handling this message may use under that name, read by the
+   * path root {@code secrets} ({@link Path#SECRETS}): its namespace's secret, else a server secret
+   * shared with that namespace (the same lookup as {@link NodeHost#secret}), or null if there is
+   * none. The message never holds the value: it is looked up when asked. Null for a message the
+   * engine did not make, such as a test's own.
+   *
+   * @since 0.19
+   */
+  default String secretValue(String name) {
+    return null;
+  }
+
   Message withTags(Set<String> tags);
 
   Message withPriority(int priority);
