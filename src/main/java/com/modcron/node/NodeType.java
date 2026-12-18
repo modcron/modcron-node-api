@@ -92,7 +92,7 @@ public @interface NodeType {
    * True for a trigger whose message carries content that someone outside the server wrote: a
    * request body, a socket frame, a broker message, a chat message, a mail's subject or text. A
    * node that is unsafe when a stranger chooses its input (File Read choosing the file to read from
-   * the message) can ask the draft check for such triggers upstream ({@link
+   * the message) can ask the draft check for such triggers before it ({@link
    * DraftView#outsideInputTriggersUpstream()}) and warn. Leave it false for triggers whose messages
    * hold nothing an outsider wrote: Schedule, Manual, File Watch, and pollers of the operator's own
    * data (a calendar, files, tables). Since Node API 0.3.

@@ -32,7 +32,7 @@ public interface Member {
 
   /**
    * Hands a request to this member: its type's {@link Served#serve} runs on the member's own host,
-   * so everything downstream is the member's (its trace, held caller, reply connector, counts,
+   * so everything after it is the member's (its trace, held caller, reply connector, counts,
    * error output) as if it had received the request itself.
    *
    * <p>This call waits only for the member's type to <b>take</b> the request (its {@code
@@ -92,10 +92,10 @@ public interface Member {
    * Hands a whole message to this member (since Node API 0.10): its type's {@link Served#call} runs
    * on the member's own host and emits it held, so the message goes on in its own trace, with its
    * history, tags and priority, and a new own id; the caller is answered once by the reply that
-   * reaches the member's reply connector, or by {@link NodeHost#answerCall} anywhere downstream.
+   * reaches the member's reply connector, or by {@link NodeHost#answerCall} in any node after it.
    * What the message was carrying for an earlier caller (an HTTP request's reply handle) is not
-   * carried into the call; a caller held for it upstream still waits, and an answer inside the
-   * call's flow goes to this call's caller.
+   * carried into the call; a caller held for it by a node before it still waits, and an answer
+   * inside the call's flow goes to this call's caller.
    *
    * <p>Waits only for the member's type to take the message, as {@link #serve}; the same refusals.
    *

@@ -7,7 +7,7 @@ import java.util.Objects;
  * One plain statement a node type makes about what a node of a given config does (since Node API
  * 0.8), declared in {@code facts(config)}. The draft check runs a small set of rules over the facts
  * and the wiring and gives <b>hints</b> (or, for some rules, warnings): a Stream that collects
- * until a tag nothing upstream adds, say. Rules name facts, never node types, so a plugin's node
+ * until a tag no node before it adds, say. Rules name facts, never node types, so a plugin's node
  * takes part by declaring what is true of it.
  *
  * <p>The set is closed: only the factories below make facts, and the engine's rules understand

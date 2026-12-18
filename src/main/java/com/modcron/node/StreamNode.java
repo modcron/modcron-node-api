@@ -14,7 +14,7 @@ package com.modcron.node;
  * <p>Returning ends the node's part cleanly (what it did not read is dropped); throwing, or
  * {@link NodeError}, takes the whole stream down: every node on it is told (their reads and writes
  * throw {@link StreamFailed}), the stream's origin leaves this node's error output with the error,
- * and nothing downstream treats what it had as whole (a file being written is discarded). Each node
+ * and nothing after it treats what it had as whole (a file being written is discarded). Each node
  * the stream passed then sends one message on its {@code ended} output: {@code {status, bytesIn,
  * bytesOut, durationMs, reason}}, status {@code ended}, {@code failed} or {@code stopped}.
  */

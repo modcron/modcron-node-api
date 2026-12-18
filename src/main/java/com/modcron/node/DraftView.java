@@ -23,7 +23,7 @@ public interface DraftView {
   boolean reachableDownstream(String nodeTypeId);
 
   /**
-   * Whether a node of this type is upstream of this node, following connections.
+   * Whether a node of this type is before this node, following connections.
    *
    * @deprecated since 0.9, as {@link #reachableDownstream(String)}: ask {@link #upstreamHas(Fact)}.
    */
@@ -61,7 +61,7 @@ public interface DraftView {
   }
 
   /**
-   * The names of the triggers upstream of this node, following connections within this flow, whose
+   * The names of the triggers before this node, following connections within this flow, whose
    * node type declares {@link NodeType#takesOutsideInput()}: their message carries content that
    * someone outside the server wrote. Each once; empty if none (and for a draft view that does not
    * know).

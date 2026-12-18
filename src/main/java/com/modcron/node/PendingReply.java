@@ -4,7 +4,7 @@ package com.modcron.node;
 /**
  * The answer still owed to one HTTP request. The first answer wins; later ones are refused. A
  * trigger that waits for the flow attaches it to its message with {@link
- * Message#withReplyHandle(PendingReply)}; a node downstream answers with {@link NodeHost#reply}.
+ * Message#withReplyHandle(PendingReply)}; a node after it answers with {@link NodeHost#reply}.
  */
 public interface PendingReply {
   /**

@@ -147,7 +147,7 @@ public final class Outputs {
   }
 
   /**
-   * Several messages to one output, in that order, sent on as the flow behind has room (since
+   * Several messages to one output, in that order, sent on as the nodes after it have room (since
    * 0.14): for a result of many messages, such as Split's parts. The engine sends them on a few at
    * a time, each share of the result sized by its own measure of what the messages hold, all or
    * nothing, after a bounded wait for room: each share waits at most the server's result wait
@@ -246,9 +246,9 @@ public final class Outputs {
    * turn; if room does not come in time, or never could, none is delivered and the message it was
    * processing leaves by the error output once, in words saying how many messages for which outputs
    * were not delivered. So this call changes nothing now; it is kept so plugins built for earlier
-   * versions still build and say what they rely on. A result sent on as the flow behind has room
-   * ({@link #toAllAsRoomAllows}) is all or nothing share by share instead, and cannot also ask for
-   * this.
+   * versions still build and say what they rely on. A result sent on as the nodes after it have
+   * room ({@link #toAllAsRoomAllows}) is all or nothing share by share instead, and cannot also ask
+   * for this.
    */
   public Outputs allOrNothing() {
     requireNotError();
@@ -311,7 +311,7 @@ public final class Outputs {
   }
 
   /**
-   * Whether its messages are sent on as the flow behind has room ({@link #toAllAsRoomAllows}).
+   * Whether its messages are sent on as the nodes after it have room ({@link #toAllAsRoomAllows}).
    * Since 0.14.
    */
   public boolean isAsRoomAllows() {
@@ -326,7 +326,7 @@ public final class Outputs {
   private void requireNotAsRoomAllows(String what) {
     if (asRoomAllows) {
       throw new IllegalStateException(
-          "A result sent on as the flow behind has room (toAllAsRoomAllows) cannot also be "
+          "A result sent on as the nodes after it have room (toAllAsRoomAllows) cannot also be "
               + what);
     }
   }
