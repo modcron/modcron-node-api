@@ -846,17 +846,30 @@ public final class Path {
           && (!(result.startsWith("/") || result.startsWith("?") || result.startsWith("#"))
               || result.startsWith("//"))) {
         throw new IllegalArgumentException(
-            "A path-only URL must start with '/', '?' or '#' (and not '//'), not '" + result + "'");
+            "A path-only URL must start with '/', '?' or '#' (and not '//'), not '"
+                + inWords(template, message, shown, result)
+                + "'");
       }
       if (backslashBeforeQuery(result)) {
         throw new IllegalArgumentException(
             "A path-only URL must not hold a '\\' before its query, as some parsers read it as"
                 + " '/' (so '/\\host' would name another host), not '"
-                + result
+                + inWords(template, message, shown, result)
                 + "'");
       }
     }
     return result;
+  }
+
+  /**
+   * A rendered address as words may show it: as it is when it was rendered for showing or names no
+   * secret, else rendered again for showing (each secret as {@link #shownSecret}, never its value).
+   */
+  private static String inWords(String template, Message message, boolean shown, String result) {
+    if (shown || templatePaths(template).stream().noneMatch(p -> p.strip().startsWith(SECRETS))) {
+      return result;
+    }
+    return renderUrlPieces(template, message, true, true).strip();
   }
 
   private static String renderUrlPieces(

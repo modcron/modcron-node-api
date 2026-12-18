@@ -220,4 +220,20 @@ class PathSecretsTest {
     assertThat(Path.templatePaths("{{secrets.a}} {{{json secrets.b}}}"))
         .containsExactly("secrets.a", "secrets.b");
   }
+
+  @Test
+  void aRefusedPathOnlyUrlShowsTheSecretByNameNeverItsValue() {
+    SecretsMessage m =
+        new SecretsMessage(json("{}"), Map.of("x", "evil.example/k3y", "b", "a\\b9q"));
+    assertThatThrownBy(() -> Path.renderUrlPath("{{secrets.x}}", m))
+        .hasMessage(
+            "A path-only URL must start with '/', '?' or '#' (and not '//'), not '\u2039secret x\u203a'")
+        .hasMessageNotContaining("k3y");
+    assertThatThrownBy(() -> Path.renderUrlPath("x{{secrets.x}}", m))
+        .hasMessageContaining("not 'x\u2039secret x\u203a'")
+        .hasMessageNotContaining("k3y");
+    assertThatThrownBy(() -> Path.renderUrlPath("/{{{secrets.b}}}?q=1", m))
+        .hasMessageContaining("not '/\u2039secret b\u203a?q=1'")
+        .hasMessageNotContaining("9q");
+  }
 }
