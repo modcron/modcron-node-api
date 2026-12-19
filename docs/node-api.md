@@ -355,6 +355,8 @@ public interface ScheduleSource {
     Registration cron(String expression, ZoneId zone, Instant lastRun, boolean runMissed,
                       Consumer<ScheduledRun> tick);   // never at or before lastRun; runMissed: the latest time missed since lastRun runs once, at once
 }
+// A tick is skipped while two earlier ticks of the same schedule still run (the trigger has not returned from them);
+// it is counted in the node's status as skippedTicks.
 public interface WebSocketSource {
     Registration listen(String path, WebSocketHandler handler);    // path relative to the namespace
     Registration connect(URI url, Map<String, String> headers, WebSocketHandler handler);   // ws: or wss:
