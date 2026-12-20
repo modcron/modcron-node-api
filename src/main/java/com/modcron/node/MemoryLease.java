@@ -46,4 +46,41 @@ public interface MemoryLease extends AutoCloseable {
   /** Gives the memory back; closing again does nothing. */
   @Override
   void close();
+
+  /**
+   * Gives the lease back, as {@link #close()}, and tells the server that {@code block}, an object
+   * the node made with it that outlives the lease (a large array a script keeps), still takes
+   * {@code bytes} of the heap: the server goes on counting them against every later reservation,
+   * the node's own included, until {@code block} is collected or the handler that made it returns
+   * (a trigger's, when it stops), whichever comes first. So a block that outlives its lease is
+   * never left uncounted while the handler runs. For a block the node keeps beyond its handler (in
+   * its own state, for later messages) this is not the call: it would be uncounted from then on.
+   * Pass the object whose collection frees the bytes (the array itself, not a wrapper that may be
+   * collected before it; matched by identity, the same object, never an equal one) and its own size
+   * ({@code bytes} at most what the lease holds; a lease that also held a passing copy gives that
+   * back here). With a null {@code block} the bytes stay counted until the handler returns. On a
+   * lease given back already it does nothing, as {@link #close()}. A reservation refused only
+   * because of such blocks is judged again after a collection, which finds those no longer used.
+   * Since Node API 0.20.
+   *
+   * <p>A server that does not count blocks that outlive their lease closes the lease, as {@link
+   * #close()} does.
+   */
+  default void closeKeepingCounted(Object block, long bytes) {
+    close();
+  }
+
+  /**
+   * As {@link #closeKeepingCounted(Object, long)}, and {@code replaced}, a block given to an
+   * earlier {@code closeKeepingCounted} that {@code block} replaces (the old backing array an array
+   * leaves when it grows; matched by identity, as {@code block}), is no longer counted from then:
+   * the node knows nothing holds it any more. A {@code replaced} the server does not count (null,
+   * or one never given to {@code closeKeepingCounted}) changes nothing. Since Node API 0.20.
+   *
+   * <p>A server that does not count blocks that outlive their lease closes the lease, as {@link
+   * #close()} does.
+   */
+  default void closeKeepingCounted(Object block, long bytes, Object replaced) {
+    closeKeepingCounted(block, bytes);
+  }
 }

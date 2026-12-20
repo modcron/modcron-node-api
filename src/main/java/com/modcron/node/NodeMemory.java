@@ -13,7 +13,10 @@ import java.time.Duration;
  */
 public interface NodeMemory {
   /**
-   * Reserves working memory now.
+   * Reserves working memory now. Since 0.20 it may wait up to a few seconds when only blocks that
+   * outlive their lease ({@link MemoryLease#closeKeepingCounted}) stand in the way, for the server
+   * to see whether they are still used; never past the node's own time limit for a message, as
+   * {@link #reserve(long, Duration)}.
    *
    * @throws Overloaded in words that name what holds the memory and what would free it, if it
    *     cannot be had now; the message then goes to the node's error output as any refusal does
