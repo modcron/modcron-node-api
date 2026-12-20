@@ -767,10 +767,12 @@ com.modcron.node.Outputs$Opening method java.lang.String output()
 com.modcron.node.Outputs$Opening new(java.lang.String, com.modcron.node.Message, com.modcron.node.StreamInfo, com.modcron.node.StreamWriter)
 com.modcron.node.Outputs$Opening record(java.lang.String output, com.modcron.node.Message origin, com.modcron.node.StreamInfo info, com.modcron.node.StreamWriter writer)
 com.modcron.node.Overloaded class extends com.modcron.node.TriggerDisabled
+com.modcron.node.Overloaded method boolean never()
 com.modcron.node.Overloaded method java.lang.String advice()
 com.modcron.node.Overloaded method java.lang.String fact()
 com.modcron.node.Overloaded new(java.lang.String)
 com.modcron.node.Overloaded new(java.lang.String, java.lang.String, java.lang.String)
+com.modcron.node.Overloaded new(java.lang.String, java.lang.String, java.lang.String, boolean)
 com.modcron.node.OwnSecrets interface
 com.modcron.node.OwnSecrets method boolean delete(java.lang.String) throws com.modcron.node.NodeError
 com.modcron.node.OwnSecrets method java.util.List<java.lang.String> names()

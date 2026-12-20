@@ -13,12 +13,16 @@ package com.modcron.node;
  * {@link #advice()}, so a node that passes the words on (an error to a caller, a tool result for
  * a model) can leave the advice out when it is not the reader's to follow, without cutting the
  * message by its text. {@link #getMessage()} is the fact, then the advice.
+ *
+ * <p>Since Node API 0.21 a refusal of working memory also says whether waiting can help: {@link
+ * #never()}.
  */
 public class Overloaded extends TriggerDisabled {
   private static final long serialVersionUID = 1L;
 
   private final String fact;
   private final String advice;
+  private final boolean never;
 
   /** A refusal that does not say its parts: the whole message is the fact, there is no advice. */
   public Overloaded(String message) {
@@ -32,9 +36,20 @@ public class Overloaded extends TriggerDisabled {
    * @since Node API 0.17
    */
   public Overloaded(String message, String fact, String advice) {
+    this(message, fact, advice, false);
+  }
+
+  /**
+   * A refusal in two parts that says whether waiting can help: {@code never} as {@link #never()}
+   * returns it.
+   *
+   * @since Node API 0.21
+   */
+  public Overloaded(String message, String fact, String advice, boolean never) {
     super(message);
     this.fact = fact == null ? message : fact;
     this.advice = advice == null ? "" : advice;
+    this.never = never;
   }
 
   /**
@@ -55,5 +70,19 @@ public class Overloaded extends TriggerDisabled {
    */
   public String advice() {
     return advice;
+  }
+
+  /**
+   * Whether the ask can never be given on this server: more than it can ever give one node, however
+   * long the node waits or whatever else finishes. Do not retry it or wait for room; treat it as
+   * too large (a smaller ask, a smaller piece of work, or more memory for the server). False means
+   * "not now": the room may come, so the node may wait or try again later. Always false from a
+   * server before Node API 0.21, and for a refusal that is not of working memory (an emit towards
+   * a closed inbox).
+   *
+   * @since Node API 0.21
+   */
+  public boolean never() {
+    return never;
   }
 }
