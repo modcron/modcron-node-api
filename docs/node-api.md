@@ -890,7 +890,7 @@ public interface Attachment {
 // AttachmentNotKept (0.8): unchecked, naming the attachment and the node that removed it
 ```
 
-**A refused result.** `ErrorRecord` also has `details`, a small JSON object or null. A result the engine refused whole (nothing of it delivered) has `details` `{"kind": "result-refused", "why": ...}`: branch on `kind`; `why` says which: `never` (the result can never fit, even with all the inboxes empty), `stopped` (a stop or reset of the node ended its wait), `memory` (no room for its size came in time), `count` (no room for one more message came in time, by the inboxes' limits).
+**A refused result.** `ErrorRecord` also has `details`, a small JSON object or null. A result the engine refused whole (nothing of it delivered) has `details` `{"kind": "result-refused", "why": ...}`: branch on `kind`; `why` says which: `never` (the result can never fit, even with all the inboxes empty), `stopped` (a stop or reset of the node ended its wait), `memory` (no room for its size came in time), `count` (no room for one more message came in time, by the inboxes' limits), `stream` (no room for one of its streams: the server's connections share was full). A stream writer's result refused whole has the same `details`. A plugin that switches on `why` keeps a default: new values may come.
 
 **An attachment a node removes is released from the history (0.8).** When a node emits a message without an
 attachment its input carried (`withoutAttachment`, a new message without it, or new content under the same name: a
