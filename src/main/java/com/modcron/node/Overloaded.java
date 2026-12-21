@@ -10,12 +10,18 @@ package com.modcron.node;
  *
  * <p>A refusal of working memory ({@link NodeMemory#reserve}, {@link MemoryLease#grow}) says what
  * happened and what to do about it. Since Node API 0.17 the two come apart: {@link #fact()} and
- * {@link #advice()}, so a node that passes the words on (an error to a caller, a tool result for
- * a model) can leave the advice out when it is not the reader's to follow, without cutting the
+ * {@link #advice()}, so a node that passes the words on (an error record, a tool result for a
+ * model) can leave the advice out when it is not the reader's to follow, without cutting the
  * message by its text. {@link #getMessage()} is the fact, then the advice.
  *
  * <p>Since Node API 0.21 a refusal of working memory also says whether waiting can help: {@link
- * #never()}.
+ * #never()}. A server may refuse an emit this way too: the message alone is more than all its
+ * inboxes may hold.
+ *
+ * <p>The words are for the operator: they may name the server's sizes, settings and nodes. Do not
+ * send them to a remote party (an HTTP caller, a WebSocket client, a broker, another server): a
+ * node that answers one reads {@link #never()} and answers in its own words: "try again later"
+ * when it is false, "too large" when it is true.
  */
 public class Overloaded extends TriggerDisabled {
   private static final long serialVersionUID = 1L;
