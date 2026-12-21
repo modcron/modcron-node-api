@@ -47,10 +47,14 @@ public interface WebSocketConnection {
   /**
    * Closes the connection with a close code and reason for the other side (since 0.3, so
    * WebSocket In can tell a client the flow is busy with 1013). The code must be 1000 (normal),
-   * 1013 (try again later) or one of 3000 to 4999, not 4013 (this server's own refusal); the reason
-   * is cut to 123 UTF-8 bytes. 1013 is a server's code: on a connection made with {@link
-   * WebSocketSource#connect} it goes as 1000 with the reason. A server older than 0.3 closes
-   * normally. The connection is released exactly as by {@link #close()}.
+   * 1003 (data it cannot accept), 1007 (data not consistent with its type), 1008 (against its
+   * policy), 1009 (message too big), 1011 (unexpected condition), 1013 (try again later) or one of
+   * 3000 to 4999, not 4013 (this server's own refusal). Before 0.22 only 1000, 1013 and 3000 to
+   * 4999 were allowed, and a server before Node API 0.22 refuses the others. 1005, 1006 and 1015
+   * are never sent (RFC 6455, 7.4.1). The reason is cut to 123 UTF-8 bytes. 1013 is a server's
+   * code: on a connection made with {@link WebSocketSource#connect} it goes as 1000 with the
+   * reason. A server older than 0.3 closes normally. The connection is released exactly as by
+   * {@link #close()}.
    *
    * @throws IllegalArgumentException for any other code
    */
@@ -66,9 +70,16 @@ public interface WebSocketConnection {
    * @throws IllegalArgumentException for a code not allowed
    */
   static String closeReason(int code, String reason) {
-    if (code != 1000 && code != 1013 && (code < 3000 || code > 4999))
+    boolean sent =
+        switch (code) {
+          case 1000, 1003, 1007, 1008, 1009, 1011, 1013 -> true;
+          default -> code >= 3000 && code <= 4999;
+        };
+    if (!sent)
       throw new IllegalArgumentException(
-          "A WebSocket close code must be 1000, 1013 or 3000 to 4999, not " + code);
+          "A WebSocket close code must be 1000, 1003, 1007, 1008, 1009, 1011, 1013 or 3000 to"
+              + " 4999, not "
+              + code);
     if (code == WebSocketHandler.REFUSED_BY_SERVER)
       throw new IllegalArgumentException(
           "4013 is this server's own refusal (WebSocketHandler.REFUSED_BY_SERVER): use another"

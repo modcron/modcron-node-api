@@ -19,7 +19,11 @@ class WebSocketCloseTest {
     assertThat(WebSocketConnection.closeReason(1013, "busy")).isEqualTo("busy");
     assertThat(WebSocketConnection.closeReason(3000, "a")).isEqualTo("a");
     assertThat(WebSocketConnection.closeReason(4999, "a")).isEqualTo("a");
-    for (int bad : new int[] {0, 999, 1001, 1006, 1011, 1014, 2999, 5000, 4013})
+    // since 0.22: the codes a node may send for what it was sent (RFC 6455, 7.4.1)
+    for (int ok : new int[] {1003, 1007, 1008, 1009, 1011})
+      assertThat(WebSocketConnection.closeReason(ok, "r")).as("code %d", ok).isEqualTo("r");
+    for (int bad :
+        new int[] {0, 999, 1001, 1002, 1004, 1005, 1006, 1010, 1012, 1014, 1015, 2999, 5000, 4013})
       assertThatThrownBy(() -> WebSocketConnection.closeReason(bad, "x"))
           .as("code %d", bad)
           .isInstanceOf(IllegalArgumentException.class);
