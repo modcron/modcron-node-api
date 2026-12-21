@@ -503,6 +503,9 @@ com.modcron.node.Members method long generation()
 com.modcron.node.MemoryEstimate final class
 com.modcron.node.MemoryEstimate method static long bytes(long)
 com.modcron.node.MemoryEstimate method static long jsonText(long)
+com.modcron.node.MemoryEstimate method static java.util.OptionalLong jsonTree(byte[], java.nio.charset.Charset)
+com.modcron.node.MemoryEstimate method static java.util.OptionalLong jsonTree(java.lang.CharSequence)
+com.modcron.node.MemoryEstimate method static long jsonTreeTypical(long)
 com.modcron.node.MemoryEstimate method static long rows(long, long)
 com.modcron.node.MemoryEstimate method static long text(long)
 com.modcron.node.MemoryLease interface implements java.lang.AutoCloseable
