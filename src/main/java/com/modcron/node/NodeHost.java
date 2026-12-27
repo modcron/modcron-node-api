@@ -433,6 +433,31 @@ public interface NodeHost<C extends Record> {
   }
 
   /**
+   * This plugin's own folder for the whole server (since Node API 0.24): one per plugin, shared by
+   * its nodes in every namespace, and the same folder a server's service of the plugin gets
+   * from {@link EndpointHost#pluginData()}. For data that belongs to something outside any one
+   * namespace, such as a connection to a broker that nodes of several namespaces share; anything
+   * else belongs in {@link #pluginData()}. It is made on the first call.
+   *
+   * <p>Nodes of every namespace reach it, and only the plugin can keep their data apart: never let
+   * a node's config choose which file it reads or writes here, and keep no data here that belongs
+   * to one namespace.
+   *
+   * <p>It stays when a namespace is deleted and when the plugin is removed. It is not part of an
+   * export, and the server does not limit its size: keep what you write bounded. The API gives this
+   * folder to a plugin's nodes only, but it is no protection against other code that runs with the
+   * server's rights.
+   *
+   * @return the folder, existing
+   * @throws NotWhenSimulating in a test run
+   * @throws NodeError if this server keeps no plugin data, if the node type is a core node, or if
+   *     the folder cannot be made (the words say why)
+   */
+  default java.nio.file.Path serverPluginData() throws NodeError {
+    throw new NodeError("This server keeps no plugin data for the whole server.");
+  }
+
+  /**
    * This node's own secrets (since Node API 0.5): what it made itself and must keep secret, in the
    * server's encrypted store. Only this node reads them (a clone has its own); they go when the
    * node is removed or becomes another type. For what every node using a service shares, such as

@@ -1,4 +1,4 @@
-version=0.23.0
+version=0.24.0-SNAPSHOT
 com.modcron.node.AcceptedConnection interface
 com.modcron.node.AcceptedConnection method com.modcron.node.SocketPeer peer()
 com.modcron.node.AcceptedConnection method java.nio.channels.SocketChannel channel()
@@ -615,6 +615,7 @@ com.modcron.node.NodeHost method default java.lang.String serverName()
 com.modcron.node.NodeHost method default java.net.http.HttpClient$Builder httpClient()
 com.modcron.node.NodeHost method default java.net.http.HttpClient$Builder httpClient(com.modcron.node.TlsTrust) throws com.modcron.node.NodeError
 com.modcron.node.NodeHost method default java.nio.file.Path pluginData() throws com.modcron.node.NodeError
+com.modcron.node.NodeHost method default java.nio.file.Path serverPluginData() throws com.modcron.node.NodeError
 com.modcron.node.NodeHost method default java.time.ZoneId timeZone()
 com.modcron.node.NodeHost method default java.util.List<com.modcron.node.Message> take(java.util.Collection<java.lang.String>)
 com.modcron.node.NodeHost method default java.util.List<com.modcron.node.OutputInfo> streamOutputs()

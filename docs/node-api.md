@@ -683,6 +683,14 @@ A trigger watches a folder in its areas with `host.fileWatch().watch(folder, opt
 - In a test run (simulate) it throws `NotWhenSimulating`: a test run changes nothing, and a folder cannot be handed out read-only. A node that can tell what it would have done catches it.
 - On a server that keeps no plugin data it throws a `NodeError` in words. In a node's own tests, `NodeHarness.Builder.pluginData(folder)` gives one.
 
+`host.serverPluginData()` (since 0.24, on `NodeHost`, so also on `TriggerHost` and `StreamHost`) gives the plugin's one folder for the whole server, for data that belongs to something outside any one namespace, such as a connection to a broker that nodes of several namespaces share. Anything else belongs in `pluginData()`.
+
+- One folder per plugin, made on the first call, shared by the plugin's nodes in every namespace. A server's service of the plugin gets the same folder from its own `pluginData()`.
+- Nodes of every namespace reach it, and only the plugin can keep their data apart: never let a node's config choose which file it reads or writes there, and keep no data there that belongs to one namespace.
+- It stays when a namespace is deleted or its id changes, and when the plugin is removed. It is never part of an export, and the server does not limit its size: keep it bounded.
+- The API gives it to a plugin's nodes only; a core node, such as a Native Function, is refused with a `NodeError`. It is no protection against other code that runs with the server's rights.
+- In a test run it throws `NotWhenSimulating`. In a node's own tests, `NodeHarness.Builder.serverPluginData(folder)` gives the node one; without it the call throws a `NodeError`.
+
 ## Own secrets
 
 A node sometimes makes a secret itself: a private key it generates, a token a device hands it once. `host.ownSecrets()` keeps such a value for the node, and `host.ownSecrets(serviceName)` for a service (since Node API 0.5), in the server's encrypted secrets store beside the operator's secrets, rather than in a file:
