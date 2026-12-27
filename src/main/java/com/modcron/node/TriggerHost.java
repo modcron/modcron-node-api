@@ -10,6 +10,54 @@ public interface TriggerHost<C extends Record> extends NodeHost<C> {
   Message newMessage(JsonNode payload);
 
   /**
+   * Reserves working memory for the value parsed from this JSON text, for a trigger that parses it
+   * and emits it whole in a message made with {@link #newMessage(JsonNode)}. As {@link
+   * NodeMemory#reserveToEmitJson(CharSequence)}, but more messages that could never be taken are
+   * refused before parsing: the inboxes count the lists and objects of a new message twice, once in
+   * the message and once in its first history entry. A message brought in with its history ({@link
+   * #newMessage(Incoming)}) may need less: for such a message, use {@code
+   * memory().reserveToEmitJson}.
+   *
+   * @throws Overloaded as {@link NodeMemory#reserveToEmitJson(CharSequence)}
+   * @since 0.23
+   */
+  default MemoryLease reserveToEmitNewMessageJson(CharSequence json) throws Overloaded {
+    return memory().reserveToEmitJson(json);
+  }
+
+  /**
+   * As {@link #reserveToEmitNewMessageJson(CharSequence)}, waiting for room as {@link
+   * NodeMemory#reserveToEmitJson(CharSequence, java.time.Duration)} does.
+   *
+   * @since 0.23
+   */
+  default MemoryLease reserveToEmitNewMessageJson(CharSequence json, java.time.Duration wait)
+      throws Overloaded {
+    return memory().reserveToEmitJson(json, wait);
+  }
+
+  /**
+   * {@link #reserveToEmitNewMessageJson(CharSequence)} for JSON text held as bytes in this charset.
+   *
+   * @since 0.23
+   */
+  default MemoryLease reserveToEmitNewMessageJson(
+      byte[] json, java.nio.charset.Charset charset) throws Overloaded {
+    return memory().reserveToEmitJson(json, charset);
+  }
+
+  /**
+   * {@link #reserveToEmitNewMessageJson(CharSequence, java.time.Duration)} for JSON text held as
+   * bytes in this charset.
+   *
+   * @since 0.23
+   */
+  default MemoryLease reserveToEmitNewMessageJson(
+      byte[] json, java.nio.charset.Charset charset, java.time.Duration wait) throws Overloaded {
+    return memory().reserveToEmitJson(json, charset, wait);
+  }
+
+  /**
    * A message arriving from another server or an app, brought in as it came (since Node API 0.10):
    * a new id of this server's, the trace, tags and priority it came with, and its history, each
    * entry naming the server it was made on; emit it as any message ({@link #emit}, {@link

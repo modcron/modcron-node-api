@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.modcron.node;
 
+import java.nio.charset.Charset;
 import java.time.Duration;
+import java.util.OptionalLong;
 
 /**
  * Asking before building something large ({@code host.memory()}). Every message, inbox and log is
@@ -31,6 +33,68 @@ public interface NodeMemory {
    * @throws WaitCancelled if the node is stopped or reset meanwhile: let it propagate
    */
   MemoryLease reserve(long bytes, Duration wait) throws Overloaded;
+
+  /**
+   * Reserves working memory for the value parsed from this JSON text, for a node that parses it and
+   * emits it whole: what {@link MemoryEstimate#jsonTree(CharSequence)} counts. Refused at once,
+   * with {@link Overloaded#never()} true, when the inboxes after this node could never take the
+   * message, however empty: ask before parsing, and nothing is built for a message that cannot
+   * travel. The text is read once, not copied.
+   *
+   * <p>A reservation is no promise that the emit succeeds: the inboxes may be full by then. Do not
+   * use it for a value of which the node emits only a part. A text that is not JSON is never
+   * refused as too large for the inboxes: the node's own parser says what is wrong with it.
+   *
+   * <p>The server does not know which output a message will take: it refuses a message only when it
+   * is too large for every connected output. An output that is not connected is not checked, so a
+   * message meant for one can be refused because of the connected outputs.
+   *
+   * <p>A host that has no inboxes to judge by, such as a stand-in in a plugin's own test, only
+   * reserves: it never refuses a message as too large for the inboxes.
+   *
+   * @throws Overloaded as {@link #reserve(long)}, and as above
+   * @since 0.23
+   */
+  default MemoryLease reserveToEmitJson(CharSequence json) throws Overloaded {
+    return reserve(jsonBytes(MemoryEstimate.jsonTree(json), json.length()));
+  }
+
+  /**
+   * As {@link #reserveToEmitJson(CharSequence)}, waiting for room as {@link #reserve(long,
+   * Duration)} does; a message the inboxes could never take is refused without waiting.
+   *
+   * @throws Overloaded if there is still no room when the wait ends, or at once as above
+   * @throws WaitCancelled if the node is stopped or reset meanwhile: let it propagate
+   * @since 0.23
+   */
+  default MemoryLease reserveToEmitJson(CharSequence json, Duration wait) throws Overloaded {
+    return reserve(jsonBytes(MemoryEstimate.jsonTree(json), json.length()), wait);
+  }
+
+  /**
+   * {@link #reserveToEmitJson(CharSequence)} for JSON text held as bytes in this charset, as {@link
+   * MemoryEstimate#jsonTree(byte[], Charset)} reads it.
+   *
+   * @since 0.23
+   */
+  default MemoryLease reserveToEmitJson(byte[] json, Charset charset) throws Overloaded {
+    return reserve(jsonBytes(MemoryEstimate.jsonTree(json, charset), json.length));
+  }
+
+  /**
+   * {@link #reserveToEmitJson(CharSequence, Duration)} for JSON text held as bytes in this charset.
+   *
+   * @since 0.23
+   */
+  default MemoryLease reserveToEmitJson(byte[] json, Charset charset, Duration wait)
+      throws Overloaded {
+    return reserve(jsonBytes(MemoryEstimate.jsonTree(json, charset), json.length), wait);
+  }
+
+  /** Not JSON as the estimate reads it: a more lenient parser may still build a value from it. */
+  private static long jsonBytes(OptionalLong tree, long length) {
+    return tree.orElseGet(() -> MemoryEstimate.jsonTreeTypical(length));
+  }
 
   /**
    * The server's working memory in bytes: the share reservations are given from (a single one past

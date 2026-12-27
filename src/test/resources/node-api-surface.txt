@@ -56,6 +56,7 @@ com.modcron.node.ConnectionHandler interface
 com.modcron.node.ConnectionHandler method void accepted(com.modcron.node.AcceptedConnection) throws java.lang.Exception
 com.modcron.node.ConnectionLease interface implements java.lang.AutoCloseable
 com.modcron.node.ConnectionLease method boolean take(long)
+com.modcron.node.ConnectionLease method default long capacity()
 com.modcron.node.ConnectionLease method void close()
 com.modcron.node.ConnectionLease method void give(long)
 com.modcron.node.ConnectionNeed field static final java.lang.String OUTBOUND_WEBSOCKET
@@ -501,10 +502,10 @@ com.modcron.node.Members method default java.util.List<com.modcron.node.Member> 
 com.modcron.node.Members method java.util.List<com.modcron.node.Member> all()
 com.modcron.node.Members method long generation()
 com.modcron.node.MemoryEstimate final class
-com.modcron.node.MemoryEstimate method static long bytes(long)
-com.modcron.node.MemoryEstimate method static long jsonText(long)
 com.modcron.node.MemoryEstimate method static java.util.OptionalLong jsonTree(byte[], java.nio.charset.Charset)
 com.modcron.node.MemoryEstimate method static java.util.OptionalLong jsonTree(java.lang.CharSequence)
+com.modcron.node.MemoryEstimate method static long bytes(long)
+com.modcron.node.MemoryEstimate method static long jsonText(long)
 com.modcron.node.MemoryEstimate method static long jsonTreeTypical(long)
 com.modcron.node.MemoryEstimate method static long rows(long, long)
 com.modcron.node.MemoryEstimate method static long text(long)
@@ -654,6 +655,10 @@ com.modcron.node.NodeMemory field static final com.modcron.node.NodeMemory UNCOU
 com.modcron.node.NodeMemory interface
 com.modcron.node.NodeMemory method com.modcron.node.MemoryLease reserve(long) throws com.modcron.node.Overloaded
 com.modcron.node.NodeMemory method com.modcron.node.MemoryLease reserve(long, java.time.Duration) throws com.modcron.node.Overloaded
+com.modcron.node.NodeMemory method default com.modcron.node.MemoryLease reserveToEmitJson(byte[], java.nio.charset.Charset) throws com.modcron.node.Overloaded
+com.modcron.node.NodeMemory method default com.modcron.node.MemoryLease reserveToEmitJson(byte[], java.nio.charset.Charset, java.time.Duration) throws com.modcron.node.Overloaded
+com.modcron.node.NodeMemory method default com.modcron.node.MemoryLease reserveToEmitJson(java.lang.CharSequence) throws com.modcron.node.Overloaded
+com.modcron.node.NodeMemory method default com.modcron.node.MemoryLease reserveToEmitJson(java.lang.CharSequence, java.time.Duration) throws com.modcron.node.Overloaded
 com.modcron.node.NodeMemory method default long share()
 com.modcron.node.NodeRef method boolean isFlow()
 com.modcron.node.NodeRef method final boolean equals(java.lang.Object)
@@ -1134,6 +1139,10 @@ com.modcron.node.TriggerHost method default boolean replyConnected()
 com.modcron.node.TriggerHost method default com.modcron.node.FileWatchSource fileWatch()
 com.modcron.node.TriggerHost method default com.modcron.node.Files files()
 com.modcron.node.TriggerHost method default com.modcron.node.HttpSource http(java.lang.String)
+com.modcron.node.TriggerHost method default com.modcron.node.MemoryLease reserveToEmitNewMessageJson(byte[], java.nio.charset.Charset) throws com.modcron.node.Overloaded
+com.modcron.node.TriggerHost method default com.modcron.node.MemoryLease reserveToEmitNewMessageJson(byte[], java.nio.charset.Charset, java.time.Duration) throws com.modcron.node.Overloaded
+com.modcron.node.TriggerHost method default com.modcron.node.MemoryLease reserveToEmitNewMessageJson(java.lang.CharSequence) throws com.modcron.node.Overloaded
+com.modcron.node.TriggerHost method default com.modcron.node.MemoryLease reserveToEmitNewMessageJson(java.lang.CharSequence, java.time.Duration) throws com.modcron.node.Overloaded
 com.modcron.node.TriggerHost method default com.modcron.node.Message newMessage(com.modcron.node.Incoming)
 com.modcron.node.TriggerHost method default com.modcron.node.Network network()
 com.modcron.node.TriggerHost method default com.modcron.node.NodeMemory memory()
