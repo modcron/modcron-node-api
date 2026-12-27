@@ -18,6 +18,8 @@ import java.util.function.Consumer;
  * after the jump; a local time repeated when they go back runs once, the first time; for a schedule
  * with fixed seconds, minute and hour). A trigger that wants this to hold across restarts keeps the
  * scheduled time of its last run (in node context, say) and gives it back at start.
+ * A server start and a deploy use {@code lastRun} as given; an enable starts the trigger again but
+ * never with a run due at once.
  */
 public interface ScheduleSource {
   /** Ticks at a fixed interval, the first one interval from now. */
@@ -28,6 +30,11 @@ public interface ScheduleSource {
    * lastRun}, at once if that has passed (its {@code scheduledAt} is then when it fell due), and
    * never later than one interval from now. A null {@code lastRun} is {@link #every(Duration,
    * Consumer)}.
+   *
+   * <p>After an enable (of a disabled trigger, or of one that safe start held), no tick is due at
+   * once: the first is the next time on the schedule that follows {@code lastRun} by whole
+   * intervals, never later than one interval from now. A trigger that must run as soon as it starts
+   * runs once in its own {@code start()}.
    */
   default Registration every(Duration interval, Instant lastRun, Consumer<ScheduledRun> tick) {
     if (lastRun == null) {
@@ -46,6 +53,9 @@ public interface ScheduleSource {
    * Ticks on a cron expression, never at or before {@code lastRun} (the scheduled time of the last
    * run the trigger saw, or null). With {@code runMissed}, if a scheduled time fell after {@code
    * lastRun} and up to now (the server was down, say), the latest such time runs once, at once.
+   *
+   * <p>After an enable (of a disabled trigger, or of one that safe start held), {@code lastRun} and
+   * {@code runMissed} are not used: the first run is the next scheduled time.
    */
   default Registration cron(
       String expression,

@@ -51,10 +51,10 @@ public interface WebSocketConnection {
    * policy), 1009 (message too big), 1011 (unexpected condition), 1013 (try again later) or one of
    * 3000 to 4999, not 4013 (this server's own refusal). Before 0.22 only 1000, 1013 and 3000 to
    * 4999 were allowed, and a server before Node API 0.22 refuses the others. 1005, 1006 and 1015
-   * are never sent (RFC 6455, 7.4.1). The reason is cut to 123 UTF-8 bytes. 1013 is a server's
-   * code: on a connection made with {@link WebSocketSource#connect} it goes as 1000 with the
-   * reason. A server older than 0.3 closes normally. The connection is released exactly as by
-   * {@link #close()}.
+   * are never sent (RFC 6455, 7.4.1). The reason is cut to 123 UTF-8 bytes. A connection made with
+   * {@link WebSocketSource#connect} cannot send 1003, 1007, 1009 or 1013: there they go as 1000
+   * with the reason. A server older than 0.3 closes normally. The connection is released exactly as
+   * by {@link #close()}.
    *
    * @throws IllegalArgumentException for any other code
    */

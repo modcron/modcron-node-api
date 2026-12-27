@@ -39,6 +39,9 @@ public interface Served<C extends Record> {
    * A whole message handed over with no caller ({@link Member#emit}: an event from far away), on
    * this member's own host, under its time limit. The default emits it on the first output. Since
    * Node API 0.10.
+   *
+   * <p>The message is the caller's own, not a copy: do not change it, or anything it holds. To send
+   * something different, make a new message ({@code withPayload}, {@code withTags} …).
    */
   default void emit(TriggerHost<C> host, Message message) throws Exception {
     host.emit(host.outputs().getFirst().name(), message);
@@ -52,6 +55,9 @@ public interface Served<C extends Record> {
    * first, and throw {@link NodeError} to refuse it in words. Holding a caller needs a reply
    * connector: the type says {@code replyConnector = true} (or {@code streamReply}). Since Node API
    * 0.10.
+   *
+   * <p>The message is the caller's own, not a copy: do not change it, or anything it holds. To send
+   * something different, make a new message ({@code withPayload}, {@code withTags} …).
    */
   default void call(TriggerHost<C> host, Message message, Duration deadline, HeldCaller caller)
       throws Exception {

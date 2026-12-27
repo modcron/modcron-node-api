@@ -83,6 +83,9 @@ public interface Member {
    * from far away, an answer to no one. Its type's {@link Served#emit} runs on the member's own
    * host, under its time limit; the default emits it on the first output. As {@link #call} for the
    * rest: a new own id, the same trace, the same refusals.
+   *
+   * <p>The message is handed over as it is, not copied: do not change it, or anything it holds,
+   * after this call, even when it returns.
    */
   default void emit(Message message) throws NodeError {
     throw new UnsupportedOperationException("This server cannot hand a message to a member");
@@ -98,6 +101,9 @@ public interface Member {
    * inside the call's flow goes to this call's caller.
    *
    * <p>Waits only for the member's type to take the message, as {@link #serve}; the same refusals.
+   *
+   * <p>The message is handed over as it is, not copied: do not change it, or anything it holds,
+   * after this call, even when it returns.
    *
    * @param message the message to hand over: one this node received, or one a service made
    * @param deadline how long the caller is held, longer than zero

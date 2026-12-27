@@ -43,7 +43,10 @@ public interface MemoryLease extends AutoCloseable {
    */
   Attachment attachment(String name, String contentType, byte[] bytes);
 
-  /** Gives the memory back; closing again does nothing. */
+  /**
+   * Gives the memory back; closing again does nothing. Does not block and runs no node code on the
+   * calling thread; may be called while the node holds its own locks.
+   */
   @Override
   void close();
 
