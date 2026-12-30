@@ -1,4 +1,4 @@
-version=0.25.0
+version=0.26.0-SNAPSHOT
 com.modcron.node.AcceptedConnection interface
 com.modcron.node.AcceptedConnection method com.modcron.node.SocketPeer peer()
 com.modcron.node.AcceptedConnection method java.nio.channels.SocketChannel channel()
@@ -715,11 +715,14 @@ com.modcron.node.NotWhenSimulating class extends com.modcron.node.NodeError
 com.modcron.node.NotWhenSimulating new(java.lang.String)
 com.modcron.node.OAuth annotation
 com.modcron.node.OAuth method boolean pkce() default true
-com.modcron.node.OAuth method java.lang.String authorizationUrl()
+com.modcron.node.OAuth method java.lang.String authorizationUrl() default ""
 com.modcron.node.OAuth method java.lang.String clientIdField() default "clientId"
 com.modcron.node.OAuth method java.lang.String clientSecretField() default "clientSecret"
+com.modcron.node.OAuth method java.lang.String discoverFromField() default ""
 com.modcron.node.OAuth method java.lang.String scopesField() default ""
-com.modcron.node.OAuth method java.lang.String tokenUrl()
+com.modcron.node.OAuth method java.lang.String signInField() default ""
+com.modcron.node.OAuth method java.lang.String signInValue() default ""
+com.modcron.node.OAuth method java.lang.String tokenUrl() default ""
 com.modcron.node.OAuth method java.lang.String[] scopes() default {}
 com.modcron.node.OutputInfo method boolean wired()
 com.modcron.node.OutputInfo method final boolean equals(java.lang.Object)
