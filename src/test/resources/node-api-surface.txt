@@ -1,4 +1,4 @@
-version=0.26.0
+version=0.27.0-SNAPSHOT
 com.modcron.node.AcceptedConnection interface
 com.modcron.node.AcceptedConnection method com.modcron.node.SocketPeer peer()
 com.modcron.node.AcceptedConnection method java.nio.channels.SocketChannel channel()
@@ -226,6 +226,7 @@ com.modcron.node.FieldKind field static final com.modcron.node.FieldKind BOOLEAN
 com.modcron.node.FieldKind field static final com.modcron.node.FieldKind CODE
 com.modcron.node.FieldKind field static final com.modcron.node.FieldKind DURATION
 com.modcron.node.FieldKind field static final com.modcron.node.FieldKind FILE
+com.modcron.node.FieldKind field static final com.modcron.node.FieldKind FLOW_LOG
 com.modcron.node.FieldKind field static final com.modcron.node.FieldKind GROUP
 com.modcron.node.FieldKind field static final com.modcron.node.FieldKind JSON
 com.modcron.node.FieldKind field static final com.modcron.node.FieldKind KEY_VALUE
@@ -615,6 +616,7 @@ com.modcron.node.NodeHost method default com.modcron.node.OwnSecrets ownSecrets(
 com.modcron.node.NodeHost method default com.modcron.node.OwnSecrets ownSecrets(java.lang.String) throws com.modcron.node.NodeError
 com.modcron.node.NodeHost method default com.modcron.node.Scripts scripts()
 com.modcron.node.NodeHost method default com.modcron.node.WebSocketSender webSockets()
+com.modcron.node.NodeHost method default com.modcron.node.flowlog.FlowLog flowLog(java.lang.String) throws com.modcron.node.flowlog.FlowLogRefused
 com.modcron.node.NodeHost method default com.modcron.node.store.Store store(java.lang.String) throws com.modcron.node.store.StoreRefused
 com.modcron.node.NodeHost method default java.lang.String accessToken(java.lang.String) throws com.modcron.node.NodeError
 com.modcron.node.NodeHost method default java.lang.String pluginDataMark()
@@ -1266,6 +1268,19 @@ com.modcron.node.WriterContext field static final com.modcron.node.WriterContext
 com.modcron.node.WriterContext interface
 com.modcron.node.WriterContext method com.modcron.node.Logger log()
 com.modcron.node.WriterContext method com.modcron.node.NodeMemory memory()
+com.modcron.node.flowlog.FlowLog interface
+com.modcron.node.flowlog.FlowLog method java.lang.String name()
+com.modcron.node.flowlog.FlowLog method void write(tools.jackson.databind.JsonNode) throws com.modcron.node.flowlog.FlowLogRefused
+com.modcron.node.flowlog.FlowLogRefused final class extends com.modcron.node.NodeError
+com.modcron.node.flowlog.FlowLogRefused method com.modcron.node.flowlog.FlowLogRefused$Reason reason()
+com.modcron.node.flowlog.FlowLogRefused new(com.modcron.node.flowlog.FlowLogRefused$Reason, java.lang.String)
+com.modcron.node.flowlog.FlowLogRefused$Reason enum
+com.modcron.node.flowlog.FlowLogRefused$Reason field static final com.modcron.node.flowlog.FlowLogRefused$Reason ENTRY_REFUSED
+com.modcron.node.flowlog.FlowLogRefused$Reason field static final com.modcron.node.flowlog.FlowLogRefused$Reason NOT_NAMED
+com.modcron.node.flowlog.FlowLogRefused$Reason field static final com.modcron.node.flowlog.FlowLogRefused$Reason NOT_WRITTEN
+com.modcron.node.flowlog.FlowLogRefused$Reason field static final com.modcron.node.flowlog.FlowLogRefused$Reason UNAVAILABLE
+com.modcron.node.flowlog.FlowLogRefused$Reason method static com.modcron.node.flowlog.FlowLogRefused$Reason valueOf(java.lang.String)
+com.modcron.node.flowlog.FlowLogRefused$Reason method static com.modcron.node.flowlog.FlowLogRefused$Reason[] values()
 com.modcron.node.processing.NodeTypeIndexProcessor field static final java.lang.String BUILT_FOR
 com.modcron.node.processing.NodeTypeIndexProcessor field static final java.lang.String INDEX
 com.modcron.node.processing.NodeTypeIndexProcessor final class extends javax.annotation.processing.AbstractProcessor

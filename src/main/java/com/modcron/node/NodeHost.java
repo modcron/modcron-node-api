@@ -624,6 +624,24 @@ public interface NodeHost<C extends Record> {
   }
 
   /**
+   * A log this node names in one of its {@link FieldKind#FLOW_LOG} fields, to write entries to
+   * (since Node API 0.27): {@code signups} for its namespace's, {@code server/signups} for the
+   * server's. Not the node log, which is {@link #log}. A namespace log the running configuration
+   * names exists: the deploy made it.
+   *
+   * @throws com.modcron.node.flowlog.FlowLogRefused in words: {@code NOT_NAMED} when no FLOW_LOG
+   *     field of this node names it (the words name the field to add it to); {@code UNAVAILABLE}
+   *     when it is gone (deleted since the deploy) or cannot be opened, and on a server from before
+   *     Node API 0.27. A simulated run throws {@code NOT_NAMED} too
+   */
+  default com.modcron.node.flowlog.FlowLog flowLog(String name)
+      throws com.modcron.node.flowlog.FlowLogRefused {
+    throw new com.modcron.node.flowlog.FlowLogRefused(
+        com.modcron.node.flowlog.FlowLogRefused.Reason.UNAVAILABLE,
+        "This server has no logs for flows");
+  }
+
+  /**
    * TCP and UDP for this node: connections the engine opens, counts and closes (see {@link
    * Network}). In a test run every call throws {@link NotWhenSimulating}.
    */

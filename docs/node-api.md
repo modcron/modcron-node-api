@@ -1095,6 +1095,32 @@ changing), `UNAVAILABLE` (the store is gone or cannot be opened: worth trying la
 of the node names it: "Store 'other' isn't in this node's Store: add it there."). A simulated run reads the real store
 and writes to a scratch copy thrown away afterwards, as for context.
 
+## Logs (since Node API 0.27)
+
+A log holds what flows did, entry after entry ("Order 1042 received"), kept by the server and shared by every flow
+that names it. It is not the node log (`host.log()`), which is what a node says of its own work. A node names its logs
+in `FLOW_LOG` fields, writes to those only, and cannot read them:
+
+```java
+record Config(@Field(label = "Log", kind = FieldKind.FLOW_LOG) String log) {}    // or List<String>: several
+
+FlowLog l = host.flowLog(host.config().log());        // "signups", or "server/signups" for the server's
+l.write(StringNode.valueOf("Order 1042 received"));   // the server gives the entry its time and number
+```
+
+The field's value, the form's list, a new name typed in, the bundle's list and the draft check are as for a `STORE`
+field. A Text log takes a text as it is and any other value as its JSON on one line; a JSON log takes an object and
+refuses anything else. A text with line breaks is one entry and is read back with them; in the log's file it is one
+line, each break written as `\n`. Any of the node's threads may write, a trigger's own ones too. Of two entries in a
+log the later one has the higher number, so what one thread writes stays in that order; entries of other nodes may come
+between.
+
+Every refusal is a `FlowLogRefused` (a `NodeError`) in words, and nothing of the entry is written. `reason()` tells
+them apart: `NOT_WRITTEN` (the server's disk or memory has no room now, or the disk refused it), `ENTRY_REFUSED` (past
+256 KB (262,144 bytes) as JSON in UTF-8, null, or not an object for a JSON log), `UNAVAILABLE` (the log is gone or
+cannot be opened, or the server is from before Node API 0.27) and `NOT_NAMED` (no FLOW_LOG field of the node names it).
+A simulated run writes nothing, but still refuses with `ENTRY_REFUSED` and `NOT_NAMED`.
+
 `DraftView.service(name, type)` (0.25) gives a draft check the settings of a service in the draft, as `host.service` would
 give them to a running node but without its secrets (always null): "this service does not keep messages while the
 connection is away". Null when there is none of that name and type for the node (a server service counts only when it is

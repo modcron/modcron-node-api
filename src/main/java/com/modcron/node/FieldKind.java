@@ -100,5 +100,15 @@ public enum FieldKind {
    * refuses a name that is not a store's, and a server store that does not exist when the deploy
    * cannot make it.
    */
-  STORE
+  STORE,
+  /**
+   * A log flows write to (since Node API 0.27), saved as its name: {@code signups} for a log of the
+   * node's namespace, {@code server/signups} for one of the server (shown as "Server › signups").
+   * The form offers the namespace's logs, then the server's; typing a new name makes a namespace
+   * log at deploy. On a {@code List<String>} it holds several, saved as a JSON array. The node
+   * reaches a log with {@link NodeHost#flowLog}, and only the logs its FLOW_LOG fields name. The
+   * draft check refuses a name that is not a log's, and a server log that does not exist when the
+   * deploy cannot make it.
+   */
+  FLOW_LOG
 }
