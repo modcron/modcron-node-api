@@ -3,8 +3,11 @@ package com.modcron.node;
 
 /**
  * Receives the events of WebSocket connections, on engine threads. Like every trigger callback it
- * should only build a message and emit it. The events of one connection arrive one at a time, in
- * order.
+ * should only build a message and emit it.
+ *
+ * <p>The events of one connection arrive one at a time, in order; a close from this side is told at
+ * the latest 2 s after it, even if the node is still at a message. So do not wait inside a message
+ * for {@link #closed}.
  */
 public interface WebSocketHandler {
   /**

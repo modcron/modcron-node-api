@@ -17,17 +17,26 @@ public interface MemoryLease extends AutoCloseable {
   long bytes();
 
   /**
-   * Asks for more, by the same rules as the first reservation.
+   * Asks for more, by the same rules as the first reservation. Called by the thread that uses the
+   * lease, one call at a time. Zero or less does nothing.
    *
-   * @throws Overloaded in words if it cannot be had now; what is held stays held
+   * <p>A refusal gives nothing and takes nothing: what the lease held it still holds, and the node
+   * may go on with that, ask for less, or close it. {@link Overloaded#never()} says whether waiting
+   * can help.
+   *
+   * @throws Overloaded in words if it cannot be had now
+   * @throws IllegalStateException if the node has closed this lease
+   * @throws WaitCancelled if the engine took the lease back, at a stop or a reset
    */
   void grow(long more) throws Overloaded;
 
   /**
    * Asks for more, waiting up to {@code wait} for room, by the rules of {@link
    * NodeMemory#reserve(long, java.time.Duration)}: the wait is bounded by the node's time limit,
-   * whose clock does not run while it waits; a stop, reset or deploy ends it at once; more than
-   * this server could ever give the lease is refused at once. A wait counts once among the
+   * whose clock does not run while it waits. A reset ends it at once; a stop, or a deploy that
+   * changes the node, lets a wait inside {@code onMessage} go on for what is left of the stop wait
+   * (a server before Modcron 0.3.284 ended it at once). More than this server could ever give the
+   * lease is refused at once. A wait counts once among the
    * server's refused reservations, when it ends without room. Since Node API 0.7.
    *
    * @throws Overloaded in words if there is no room within the wait; what is held stays held

@@ -31,12 +31,13 @@ public interface LinkHost<S extends Record> {
   NodeMemory memory();
 
   /**
-   * One short line this instance says about itself now ("paired with Lisbon, 3 waiting"), shown
-   * with the service in the services' status and the Services view (since Node API 0.10). Same
-   * rules as {@link NodeHost#statusText}: null or blank clears it, at most 120 characters, one
-   * line, known secret values blanked, the latest wins; gone when the instance stops; the engine's
-   * own words ("starting", "failed: …") are shown in its place while they apply; a Monitor key sees
-   * only the engine's.
+   * One short line this instance says about itself now ("paired with Lisbon, 3 waiting"), given
+   * with the service in the services' status of the Server API (since Node API 0.10). Same
+   * rules as {@link NodeHost#statusText}: null or blank clears it, one line, known
+   * secret values blanked, the latest wins; gone when the instance stops; the engine's own words
+   * ("starting", "failed: …") are shown in its place while they apply; a Monitor key sees only the
+   * engine's. At most 300 characters (120 on a server with a Node API before 0.25); a longer one is
+   * cut.
    */
   default void statusText(String text) {}
 

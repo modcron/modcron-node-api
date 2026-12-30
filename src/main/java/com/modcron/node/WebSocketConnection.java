@@ -29,12 +29,39 @@ public interface WebSocketConnection {
   /**
    * Sends a text frame. On a server's own WebSocket connections the frame is queued and goes out in
    * order, without waiting for the client to read; a client that falls too far behind is closed
-   * (1013). False if the connection is closed, or was closed for that.
+   * (1013). False if the frame was not taken: the connection is closed, or was closed for that, or
+   * the server has no memory for the frame. {@link #trySend(String)} says which.
+   *
+   * <p>A text with half a character (a lone surrogate, as a script leaves when it cuts a string
+   * inside an emoji) is refused with an unchecked exception before anything is queued. In a
+   * handler it is the message's error, not a crash.
    */
   boolean send(String text);
 
-  /** Sends a binary frame (the bytes are copied). False if closed or the send failed. */
+  /**
+   * Sends a binary frame (the bytes are copied). False if the frame was not taken; {@link
+   * #trySend(byte[])} says why.
+   */
   boolean send(byte[] data);
+
+  /**
+   * As {@link #send(String)}, saying why a frame was not taken. A host that cannot tell answers
+   * {@link SendResult#NOT_OPEN} for every frame it did not take.
+   *
+   * @since 0.25
+   */
+  default SendResult trySend(String text) {
+    return send(text) ? SendResult.QUEUED : SendResult.NOT_OPEN;
+  }
+
+  /**
+   * As {@link #trySend(String)}, with a binary frame (the bytes are copied).
+   *
+   * @since 0.25
+   */
+  default SendResult trySend(byte[] data) {
+    return send(data) ? SendResult.QUEUED : SendResult.NOT_OPEN;
+  }
 
   /**
    * Closes the connection normally. It returns at once; frames sent before it still go out first,

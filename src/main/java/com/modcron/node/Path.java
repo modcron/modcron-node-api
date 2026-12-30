@@ -575,6 +575,134 @@ public final class Path {
     return render(template, message, true);
   }
 
+  /**
+   * As {@link #render}, for a setting that names a file or a folder: a value from the message may name
+   * something in the place the setting names, not lead out of it. Since 0.25.
+   *
+   * <p><b>Refused:</b> a value from the message that brings a {@code ..} into the path, as a whole part
+   * of it between separators ({@code /} or {@code \}), also one put together from the value and the
+   * text around it. White space around the whole path does not hide one, and neither does the name of
+   * a file area: in {@code files:../x} the first part is {@code ..}. Refused too: a path that is
+   * empty, or only white space, once it is filled in.
+   *
+   * <p><b>Not refused, and the node's to look at:</b>
+   *
+   * <ul>
+   *   <li>a value that starts with a drive or a host after other text ({@code files:out/{{payload.name}}}
+   *       with {@code C:/a} or {@code //host/a}). In a file area it stays inside, as plain parts of the
+   *       path. Another system may read it as another place: a node whose path goes to one (SFTP, FTP,
+   *       a drive) checks that itself;
+   *   <li>a last part that is empty or {@code .} because of a value: {@code files:out/{{payload.name}}}
+   *       then names the folder;
+   *   <li>a part that another system may read as {@code ..}, such as {@code ...}, or dots with a
+   *       space after them, on Windows: for the same nodes to check;
+   *   <li>any other path when the template begins with the value ({@code /etc/x}): the message
+   *       then decides the whole path. A node's draft check can warn of that ({@link
+   *       DraftView#outsideInputTriggersUpstream}).
+   * </ul>
+   *
+   * <p>A {@code ..} in the template itself stays, and so does one from {@code {{vars.x}}} or {@code
+   * {{secrets.x}}}: the author and the operator may write what they like.
+   *
+   * @throws IllegalArgumentException as {@link #render}, or for a value refused; the words name the
+   *     placeholder, and the node adds the name of its field
+   */
+  public static String renderFilePath(String template, Message message) {
+    List<Filled> pieces = filled(template == null ? "" : template, message);
+    StringBuilder all = new StringBuilder();
+    for (Filled p : pieces) all.append(p.text());
+    String path = all.toString().strip();
+    if (path.isEmpty()) {
+      throw new IllegalArgumentException("The path is empty once the message is filled in");
+    }
+    refuseClimbing(path, all.indexOf(path), pieces);
+    return all.toString(); // white space and all, as render gives it: a file's name may end in some
+  }
+
+  /**
+   * A run of a filled-in template.
+   *
+   * @param placeholder the placeholder the message filled in, as written; null for text the message
+   *     has no say in (the template's own, a variable's, a secret's)
+   */
+  private record Filled(String text, String placeholder) {}
+
+  /** The template cut where {@link #render} cuts it, each placeholder filled in. */
+  private static List<Filled> filled(String template, Message message) {
+    List<Filled> pieces = new ArrayList<>();
+    StringBuilder typed = new StringBuilder();
+    int i = 0;
+    while (i < template.length()) {
+      if (template.startsWith("\\{{", i)) {
+        typed.append("{{");
+        i += 3;
+      } else if (template.startsWith("{{", i)) {
+        String open = template.startsWith("{{{", i) ? "{{{" : "{{";
+        int end = template.indexOf("}".repeat(open.length()), i + open.length());
+        if (end < 0) throw new IllegalArgumentException("Unclosed '" + open + "' in text");
+        String inside = template.substring(i + open.length(), end);
+        end += open.length();
+        String root = parse(pathOf(inside)).root();
+        boolean operators = root.equals(VARIABLES) || root.equals(SECRETS);
+        pieces.add(new Filled(typed.toString(), null));
+        typed.setLength(0);
+        pieces.add(
+            new Filled(
+                slotText(inside, message, false), operators ? null : template.substring(i, end)));
+        i = end;
+      } else {
+        typed.append(template.charAt(i++));
+      }
+    }
+    pieces.add(new Filled(typed.toString(), null));
+    return pieces;
+  }
+
+  /**
+   * Refuses a ".." between separators unless both dots stand together in the author's text. The
+   * first colon ends a part too while no separator came before it: it ends a file area's name.
+   */
+  private static void refuseClimbing(String path, int first, List<Filled> pieces) {
+    int start = 0;
+    for (int i = 0; i <= path.length(); i++) {
+      if (i < path.length() && !separator(path.charAt(i)) && !(start == 0 && path.charAt(i) == ':'))
+        continue;
+      if (i - start == 2 && path.startsWith("..", start)) {
+        int last = pieceAt(first + start + 1, pieces);
+        for (int p = pieceAt(first + start, pieces); p <= last; p++) {
+          if (pieces.get(p).placeholder() != null) {
+            throw refused(pieces.get(p), "brings a \"..\" into the path");
+          }
+        }
+      }
+      start = i + 1;
+    }
+  }
+
+  private static IllegalArgumentException refused(Filled p, String what) {
+    return new IllegalArgumentException(
+        "The value of "
+            + p.placeholder()
+            + " in the message "
+            + what
+            + ", so the message could choose a place outside the one the setting names");
+  }
+
+  /** A backslash too: some systems read it as a slash. */
+  private static boolean separator(char c) {
+    return c == '/' || c == '\\';
+  }
+
+  /** The index of the piece that holds the character at this place of the whole text. */
+  private static int pieceAt(int place, List<Filled> pieces) {
+    int end = 0;
+    for (int p = 0; p < pieces.size(); p++) {
+      end += pieces.get(p).text().length();
+      if (place < end) return p;
+    }
+    throw new IllegalStateException("No character " + place);
+  }
+
   private static String render(String template, Message message, boolean shown) {
     if (template == null || template.indexOf('{') < 0) {
       return template;

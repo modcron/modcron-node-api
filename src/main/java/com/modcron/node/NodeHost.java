@@ -458,6 +458,34 @@ public interface NodeHost<C extends Record> {
   }
 
   /**
+   * A text that stays the same as long as every run on this data directory, of the server and of
+   * this plugin, was one that keeps it. For a plugin whose files must match something outside the
+   * server that goes on without them (a broker's session): it keeps the mark it last saw beside its
+   * files, and compares.
+   *
+   * <p><b>Changed means "cannot be told", never proof.</b> It changes after a server from before Node
+   * API 0.25 ran on the data directory, and after a version of this plugin built for a Node API
+   * before 0.25 was loaded, also when that was without a restart of the server. It can change without
+   * need too: after a start that was cut short or failed later. So treat a changed mark, or none
+   * kept, as files nobody vouches for.
+   *
+   * <p><b>What it misses:</b> a whole data directory put back from a backup (the mark is put back with
+   * it); at an update without a restart, what a node of the older plugin version writes that did not
+   * end within the stop wait; and Modcron 0.1.0 and 0.2.0.
+   *
+   * <p>One per plugin, the same for its nodes in every namespace, and the same for as long as this
+   * version of the plugin stays loaded: compare once per load, not once per start of the server. Only
+   * for a plugin built for Node API 0.25 or later.
+   *
+   * @return the mark, or null when there is none to compare: in a test run, for a node type of the
+   *     server's own, on a host that keeps none. Outside a test run, treat null as a changed mark.
+   * @since 0.25
+   */
+  default String pluginDataMark() {
+    return null;
+  }
+
+  /**
    * This node's own secrets (since Node API 0.5): what it made itself and must keep secret, in the
    * server's encrypted store. Only this node reads them (a clone has its own); they go when the
    * node is removed or becomes another type. For what every node using a service shares, such as

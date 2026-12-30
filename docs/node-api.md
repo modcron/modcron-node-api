@@ -60,6 +60,7 @@ public @interface Field {
     boolean required() default false;
     String defaultValue() default "";          // JSON text
     String[] options() default {};             // for SELECT and MULTISELECT; a String SELECT's value that is none of them is a check warning (for now)
+    String[] optionLabels() default {};        // since 0.25: the words shown for each of options(), same order and count; empty = the options
     String language() default "";              // for CODE: "javascript", "json", "text"
     String showWhen() default "";              // "otherField=value", "otherField=a|b|c", "otherField!=a|b"
     String[] nodeTypes() default {};           // for NODE: allowed node type ids; empty = any
@@ -406,6 +407,7 @@ public final class ConnectionsFull extends RuntimeException {}  // since 0.3: a 
 - **The engine counts refused emits:** the node's status counts **refused** messages: each time the engine refuses a trigger's emit because the flow is busy (`Overloaded`), it adds one (an emit to several nodes refused whole counts once). The count is visible in Monitor (`GET /status` and the monitor stream, `refused`), and the trigger needs to do nothing for it.
 - **A reply to an HTTP request** is carried by the message: `http().listen` gives a `PendingReply`, and a trigger that waits for the flow attaches it with `message.withReplyHandle(reply)`. See `NodeHost.reply` below.
 - **A trigger's crash** is any of: an exception from `start` (or from creating the node), `host.fail(cause)`, or an exception thrown from a callback the engine runs for it (an HTTP or WebSocket handler, a scheduled run; `TriggerDisabled` excepted). All three count the same way. The engine cannot see an exception on a thread the trigger made itself: catch it there and call `host.fail`, or handle it. A trigger by hand that throws is not a crash. After a crash the engine stops the listener (`stop` is called, also after a failed `start`; its registrations are closed) and **starts a new instance after 1 s, 30 s, then 5 minutes** for its first, second and third crash in a row; **the fourth makes it hard failed** (the engine's limit of crashes in a row, 3, is the number of restarts it gets). The count starts again from zero once the trigger emits a message, or once a restarted listener has run **10 minutes** without a crash. Each crash writes a `node-crashed` event saying what happened and when the next start is ("… (crash 2 in a row); it starts again in 30 s, at 2026-12-03T02:31:05Z"). The waits run on the engine's wait time: under `NodeHarness`, `h.advance` moves them. Processing nodes keep their own rule (three crashes in a row, restarted at once).
+- **A trigger that must not be started again** (since 0.25) calls `host.hardFail(why)`: hard failed at once, with none of those restarts and no crash counted, for a fault that trying again makes worse (a refused sign-in that may lock the account). `why` says what happened and what to do; the alarm, the node's log and the event show it. A reset starts it again, or a deploy that changes it, or an update of its plugin, and so does a restart of the server, once: hard failed is not kept over a restart.
 
 ### Reply connector (since Node API 0.6)
 
@@ -538,14 +540,20 @@ public record TargetInfo(String nodeId, NodeStatus status, Integer inboxDepth,  
 public enum NodeStatus { ENABLED, PAUSED, DISABLED, SOFT_FAILED, HARD_FAILED }
 
 public interface WebSocketSender {           // any node; connections of its own namespace only
-    boolean send(String connectionId, String text);   // false if there is no such open connection (or it was dropped)
+    boolean send(String connectionId, String text);   // false if the frame was not taken
     boolean send(String connectionId, byte[] data);
+    SendResult trySend(String connectionId, String text);   // since 0.25: the same, saying why it was not taken
+    SendResult trySend(String connectionId, byte[] data);
     int sendToAll(String path, String text);          // a listen path, or a URL connected to; returns how many took it
     int sendToAll(String path, byte[] data);
     Broadcast broadcast(String path, String text);    // the same, saying how many took it and how many were dropped
     Broadcast broadcast(String path, byte[] data);
-    record Broadcast(int queued, int dropped) {}
+    record Broadcast(int queued, int dropped) {}   // dropped: every one that did not take it; the node's log says why
 }
+public enum SendResult { QUEUED, NOT_OPEN, NO_ROOM }   // since 0.25; NO_ROOM: still open, but the server has no memory for the frame now
+// WebSocketConnection has trySend(String) and trySend(byte[]) too. A text with half a character (a lone surrogate) is
+// refused by every send, trySend, sendToAll and broadcast with an unchecked exception, before anything is queued: in a
+// handler it is the message's error, not a crash.
 // A send never waits for a client to read: on the server's own connections (listen) and on those made out (connect)
 // alike, each frame is queued for the connection and goes out in order; a client or remote server that falls more
 // than one largest message behind is closed (1013), counts as dropped, and the node's log says so.
@@ -685,6 +693,8 @@ A trigger watches a folder in its areas with `host.fileWatch().watch(folder, opt
 
 `host.serverPluginData()` (since 0.24, on `NodeHost`, so also on `TriggerHost` and `StreamHost`) gives the plugin's one folder for the whole server, for data that belongs to something outside any one namespace, such as a connection to a broker that nodes of several namespaces share. Anything else belongs in `pluginData()`.
 
+`host.pluginDataMark()` (since 0.25) is for files that must match something outside the server, such as a broker's session: a text that stays the same as long as every run on this data directory, of the server and of this plugin, was one that keeps it. Keep the mark you last saw beside the files and compare it once each time your plugin is loaded. **Changed, or none kept, means "cannot be told", never proof** that something else ran: it changes after a server or a version of your plugin from before 0.25 ran, and can change after a start that was cut short. It misses a whole data directory put back from a backup; at an update without a restart, what a node of the older plugin version writes that did not end within the stop wait; and Modcron 0.1.0 and 0.2.0. Null in a test run. Only for a plugin built for 0.25 or later: with one built for an older Node API that looks the call up at run time, the mark is never kept.
+
 - One folder per plugin, made on the first call, shared by the plugin's nodes in every namespace. A server's service of the plugin gets the same folder from its own `pluginData()`.
 - Nodes of every namespace reach it, and only the plugin can keep their data apart: never let a node's config choose which file it reads or writes there, and keep no data there that belongs to one namespace.
 - It stays when a namespace is deleted or its id changes, and when the plugin is removed. It is never part of an export, and the server does not limit its size: keep it bounded.
@@ -815,7 +825,7 @@ try (MemoryLease m = host.memory().reserve(MemoryEstimate.jsonText(text.length()
 
 - **Reserve an estimate before building** (`MemoryEstimate`: `bytes(n)`, `text(chars)`, `jsonText(chars)` for parsed JSON, 12 times its text since 0.8 (records take about 10, tiny objects up to 24), `jsonTree(text)` or `jsonTree(bytes, charset)` (since 0.22) for JSON text you hold: counted from the text as a stream, the tree once plus the copies the engine makes when the message is emitted, so the shape decides it (about 20 times the text for a list of texts, 37 for small records, up to 100 for lists of empty lists or objects); reserve what it returns and never its factor, which follows the engine; empty when the text is not JSON as it reads it (a caller whose parser accepts more reserves `jsonTreeTypical(length)`); `jsonTreeTypical(chars)` (since 0.22) for small-record JSON not seen yet (not an upper bound: lists of empty lists or objects take up to about 3 times more), `rows(n, avgRowChars)`; a little over rather than under), and `grow(more)` if it turns out larger; `grow(more, wait)` (since 0.7) waits for room by the rules of `reserve(bytes, wait)`.
 - **The server gives working memory from a share of its own** (half the collector's headroom: 16 MiB at a 128 MiB heap; `modcron.work.memory`). When nothing else is held, one reservation larger than the share is given alone if the heap has room for it; a lease that `grow`s counts as alone while it is the only one holding (what it holds itself does not stand in its way). A refusal names the others holding, never the asker, and says which case it is: within the share but others hold it ("try again when they finish"); larger than the whole share (given only alone: "raise modcron.work.memory, or give the server more memory"); or more than one node could ever be given on this heap ("lower the node's limit, or give the server more memory"; no waiting helps). Memory given alone past the share is said as such, never as more held than the share.
-- **A reservation that cannot be had now throws `Overloaded`** in words naming who holds the memory and what would free it; uncaught, the message goes to the node's error output in those words. `reserve(bytes, wait)` waits for room instead, never past the node's time limit for a message; the limit's clock is stopped while it waits (as for `sleep` and `awaitNext`), so a wait ends in an `Overloaded` refusal in words, never a time-limit crash. A stop, a reset or a deploy that changes the node ends the wait at once with `WaitCancelled`. A request more than this server could ever give one node is refused at once, even in the waiting form.
+- **A reservation that cannot be had now throws `Overloaded`** in words naming who holds the memory and what would free it; uncaught, the message goes to the node's error output in those words. `reserve(bytes, wait)` waits for room instead, never past the node's time limit for a message; the limit's clock is stopped while it waits (as for `sleep` and `awaitNext`), so a wait ends in an `Overloaded` refusal in words, never a time-limit crash. A reset ends the wait at once with `WaitCancelled`. Since Modcron 0.3.284, a stop, or a deploy that changes the node, lets a wait inside `onMessage` go on for what is left of the stop wait (`modcron.stop-wait`, 30 seconds by default); then it ends with `WaitCancelled` too, and the message leaves by the error output. A hard stop, and a wait outside `onMessage`, end at once, as they did before. A request more than this server could ever give one node is refused at once, even in the waiting form.
 - **`reserveToEmitJson(text)`** or `(bytes, charset)` (since 0.23), each also with a `Duration` to wait: for a node that parses JSON text and emits the whole value. It reserves what `jsonTree` counts, and refuses at once with `never()` true when the inboxes after the node could never take the message, however empty. So ask before parsing: nothing is built for a message that cannot travel. A reservation is no promise that the emit succeeds (the inboxes may be full by then); do not use it for a value of which the node emits only a part; a text that is not JSON is never refused as too large for the inboxes. **A trigger** that emits the value in a message made with `newMessage(payload)` calls `host.reserveToEmitNewMessageJson(…)` instead (since 0.23, the same four forms): a new message's lists and objects are counted twice, in the message and in its first history entry, so more messages that could never be taken are refused before parsing. Not for a message brought in with its history (`newMessage(incoming)`).
 - **`host.memory().share()`** (since 0.6): the working memory in bytes (the share above), for words that name the limit ("at most 16 MiB on this server"); 0 where nothing is counted.
 - **`DraftView.workingMemory()`** (since 0.7): the same figure in the draft check, for a **warning** when a config asks for more than the server can hold at once ("the largest file, 64 MiB, is more than this server can hold at once (16 MiB of working memory)"); never an error, as the server's memory can change. 0 when not known.
@@ -865,8 +875,9 @@ public interface Message {
     JsonNode valueAt(String path);                       // null if absent
     Message withTags(Set<String> tags);
     Message withPriority(int priority);
-    Message withAttachment(String name, String contentType, byte[] bytes);   // bytes are copied
+    Message withAttachment(String name, String contentType, byte[] bytes);   // bytes are copied; the same name replaces
     Message withoutAttachment(String name);
+    Message withAttachmentRenamed(String name, String newName, String newContentType); // since 0.25: the data is not copied
     Message withReplyHandle(PendingReply reply);         // descendants carry it
     Message withSources(List<? extends Message> sources); // a message built from several: see below
 
@@ -902,6 +913,15 @@ public interface Attachment {
 ```
 
 **A refused result.** `ErrorRecord` also has `details`, a small JSON object or null. A result the engine refused whole (nothing of it delivered) has `details` `{"kind": "result-refused", "why": ...}`: branch on `kind`; `why` says which: `never` (the result can never fit, even with all the inboxes empty), `stopped` (a stop or reset of the node ended its wait), `memory` (no room for its size came in time), `count` (no room for one more message came in time, by the inboxes' limits), `stream` (no room for one of its streams: the server's connections share was full). A stream writer's result refused whole has the same `details`. A plugin that switches on `why` keeps a default: new values may come.
+
+**Attachment names (0.25).** A name is not empty, has no control characters and is at most 255 bytes of UTF-8; every
+other character is a plain one, `/` too. The engine does not refuse a name: a node that takes one from the flow's author
+or a message refuses a bad one in words (`AttachmentNames.problem(name)`: null, or why). A message holds its attachments
+by name, so **adding one under a name it has replaces that one**, in its place in the order (the node's log says so once). A node that adds several from
+the other end cleans each name (`AttachmentNames.clean(name)`), gives equal names a free one (`AttachmentNames.freeName(name, taken)`:
+`image (2).png`) and says so in its log. A
+node that means to replace says it by taking the old one off first,
+`m.withoutAttachment(name).withAttachment(...)`; the new one is then the last in the order.
 
 **An attachment a node removes is released from the history (0.8).** When a node emits a message without an
 attachment its input carried (`withoutAttachment`, a new message without it, or new content under the same name: a
@@ -1072,6 +1092,12 @@ server's share for stores has no room: a delete always goes), `VALUE_REFUSED` (a
 changing), `UNAVAILABLE` (the store is gone or cannot be opened: worth trying later) and `NOT_NAMED` (no STORE field
 of the node names it: "Store 'other' isn't in this node's Store: add it there."). A simulated run reads the real store
 and writes to a scratch copy thrown away afterwards, as for context.
+
+`DraftView.service(name, type)` (0.25) gives a draft check the settings of a service in the draft, as `host.service` would
+give them to a running node but without its secrets (always null): "this service does not keep messages while the
+connection is away". Null when there is none of that name and type for the node (a server service counts only when it is
+shared with its namespace), when it cannot be read, or on a server with a Node API before 0.25: keep quiet
+then.
 
 `DraftView.storeHolds(name)` (0.19) tells a draft check what a store holds: `MISSING` (none now; a namespace store is
 made at deploy), `EMPTY`, `RECORDS` or `CANT_TELL` (a server before 0.19, or one that cannot tell: keep quiet).

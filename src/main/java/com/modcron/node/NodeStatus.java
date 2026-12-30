@@ -10,6 +10,10 @@ public enum NodeStatus {
   DISABLED,
   /** Has crashed recently: the crash count is above zero. */
   SOFT_FAILED,
-  /** Three crashes in a row. Stays that way until reset. */
+  /**
+   * Three crashes in a row (four for a trigger), or a trigger's own {@link TriggerHost#hardFail}, at
+   * once. Stays that way until it is reset, or changed and deployed, or its
+   * plugin is updated.
+   */
   HARD_FAILED
 }

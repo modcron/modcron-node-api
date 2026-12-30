@@ -108,7 +108,12 @@ public interface Message {
   Message withPriority(int priority);
 
   /**
-   * The bytes are copied: for small attachments. A node building a large one makes it from its
+   * This message with an attachment more. An attachment of the same name is replaced, in its place in
+   * the order, and the node's log says so once. To say that a replace is meant, take the old one off
+   * first: {@code m.withoutAttachment(name).withAttachment(...)}; the new one is then the last in the
+   * order. For a name that is still free, {@link AttachmentNames#freeName}.
+   *
+   * <p>The bytes are copied: for small attachments. A node building a large one makes it from its
    * working memory without a copy, {@link MemoryLease#attachment}, and attaches that with {@link
    * #withAttachment(Attachment)}.
    */
@@ -116,13 +121,41 @@ public interface Message {
 
   /**
    * Attaches an attachment made by the server (from working memory, {@link
-   * MemoryLease#attachment}), as it is, under its own name; one of another kind is copied.
+   * MemoryLease#attachment}), as it is, under its own name; one of another kind is copied. An
+   * attachment of the same name is replaced, as {@link #withAttachment(String, String, byte[])}
+   * says.
    */
   default Message withAttachment(Attachment attachment) {
     return withAttachment(attachment.name(), attachment.contentType(), attachment.copyBytes());
   }
 
+  /**
+   * This message without the attachment of that name; as it is when it has none. One added after it
+   * under the same name is the last in the order.
+   */
   Message withoutAttachment(String name);
+
+  /**
+   * This message with one of its attachments under another name and content type. On a server the
+   * data is shared, not copied, so it needs no working memory. The renamed attachment is the last in
+   * the order. An attachment that has the new name already is replaced, as {@link
+   * #withAttachment(String, String, byte[])} says.
+   *
+   * @param name the attachment's name now
+   * @param newName its new name; the same one to change the content type only
+   * @param newContentType its new content type, or null to keep the one it has
+   * @throws IllegalArgumentException if the message has no attachment of that name
+   * @since 0.25
+   */
+  default Message withAttachmentRenamed(String name, String newName, String newContentType) {
+    Attachment a = attachments().get(name);
+    if (a == null)
+      throw new IllegalArgumentException("The message has no attachment named '" + name + "'");
+    return withoutAttachment(name)
+        .withoutAttachment(newName)
+        .withAttachment(
+            newName, newContentType == null ? a.contentType() : newContentType, a.copyBytes());
+  }
 
   /** Attaches the answer owed to an HTTP request; descendants carry it. */
   Message withReplyHandle(PendingReply reply);

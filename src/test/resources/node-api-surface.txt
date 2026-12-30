@@ -1,4 +1,4 @@
-version=0.24.0
+version=0.25.0-SNAPSHOT
 com.modcron.node.AcceptedConnection interface
 com.modcron.node.AcceptedConnection method com.modcron.node.SocketPeer peer()
 com.modcron.node.AcceptedConnection method java.nio.channels.SocketChannel channel()
@@ -30,6 +30,11 @@ com.modcron.node.Attachment method java.lang.String contentType()
 com.modcron.node.Attachment method java.lang.String name()
 com.modcron.node.Attachment method java.nio.ByteBuffer asReadOnlyBuffer()
 com.modcron.node.Attachment method long size()
+com.modcron.node.AttachmentNames field static final int MOST_BYTES
+com.modcron.node.AttachmentNames final class
+com.modcron.node.AttachmentNames method static java.lang.String clean(java.lang.String)
+com.modcron.node.AttachmentNames method static java.lang.String freeName(java.lang.String, java.util.Set<java.lang.String>)
+com.modcron.node.AttachmentNames method static java.lang.String problem(java.lang.String)
 com.modcron.node.AttachmentNotKept final class extends java.lang.RuntimeException
 com.modcron.node.AttachmentNotKept method com.modcron.node.Attachment attachment()
 com.modcron.node.AttachmentNotKept new(com.modcron.node.Attachment)
@@ -106,6 +111,7 @@ com.modcron.node.DraftView method boolean reachableDownstream(java.lang.String)
 com.modcron.node.DraftView method boolean reachableUpstream(java.lang.String)
 com.modcron.node.DraftView method boolean secretExists(java.lang.String)
 com.modcron.node.DraftView method boolean variableExists(java.lang.String)
+com.modcron.node.DraftView method default <S extends java.lang.Record> S service(java.lang.String, java.lang.Class<S>)
 com.modcron.node.DraftView method default boolean listenerExists(java.lang.String)
 com.modcron.node.DraftView method default boolean replyConnected()
 com.modcron.node.DraftView method default com.modcron.node.DraftView$Reach downstreamHas(com.modcron.node.Fact)
@@ -211,6 +217,7 @@ com.modcron.node.Field method java.lang.String reference() default ""
 com.modcron.node.Field method java.lang.String serviceType() default ""
 com.modcron.node.Field method java.lang.String showWhen() default ""
 com.modcron.node.Field method java.lang.String[] nodeTypes() default {}
+com.modcron.node.Field method java.lang.String[] optionLabels() default {}
 com.modcron.node.Field method java.lang.String[] options() default {}
 com.modcron.node.Field method java.lang.String[] optionsDependOn() default {}
 com.modcron.node.FieldKind enum
@@ -530,6 +537,7 @@ com.modcron.node.Message method com.modcron.node.Message withTags(java.util.Set<
 com.modcron.node.Message method com.modcron.node.Message withValueAt(java.lang.String, tools.jackson.databind.JsonNode)
 com.modcron.node.Message method com.modcron.node.Message withoutAttachment(java.lang.String)
 com.modcron.node.Message method default com.modcron.node.Message withAttachment(com.modcron.node.Attachment)
+com.modcron.node.Message method default com.modcron.node.Message withAttachmentRenamed(java.lang.String, java.lang.String, java.lang.String)
 com.modcron.node.Message method default com.modcron.node.Message withSources(java.util.List<? extends com.modcron.node.Message>)
 com.modcron.node.Message method default java.lang.String secretValue(java.lang.String)
 com.modcron.node.Message method default java.time.Instant arrivedAt()
@@ -609,6 +617,7 @@ com.modcron.node.NodeHost method default com.modcron.node.Scripts scripts()
 com.modcron.node.NodeHost method default com.modcron.node.WebSocketSender webSockets()
 com.modcron.node.NodeHost method default com.modcron.node.store.Store store(java.lang.String) throws com.modcron.node.store.StoreRefused
 com.modcron.node.NodeHost method default java.lang.String accessToken(java.lang.String) throws com.modcron.node.NodeError
+com.modcron.node.NodeHost method default java.lang.String pluginDataMark()
 com.modcron.node.NodeHost method default java.lang.String renewAccessToken(java.lang.String) throws com.modcron.node.NodeError
 com.modcron.node.NodeHost method default java.lang.String serverId()
 com.modcron.node.NodeHost method default java.lang.String serverName()
@@ -825,6 +834,7 @@ com.modcron.node.Path method java.util.List<com.modcron.node.Path$Segment> segme
 com.modcron.node.Path method static boolean isValid(java.lang.String)
 com.modcron.node.Path method static com.modcron.node.Path parse(java.lang.String)
 com.modcron.node.Path method static java.lang.String render(java.lang.String, com.modcron.node.Message)
+com.modcron.node.Path method static java.lang.String renderFilePath(java.lang.String, com.modcron.node.Message)
 com.modcron.node.Path method static java.lang.String renderShown(java.lang.String, com.modcron.node.Message)
 com.modcron.node.Path method static java.lang.String renderUrl(java.lang.String, com.modcron.node.Message)
 com.modcron.node.Path method static java.lang.String renderUrlPath(java.lang.String, com.modcron.node.Message)
@@ -960,6 +970,12 @@ com.modcron.node.SecretMissing final class extends java.lang.IllegalArgumentExce
 com.modcron.node.SecretMissing method java.lang.String name()
 com.modcron.node.SecretMissing method static java.lang.String words(java.lang.String)
 com.modcron.node.SecretMissing new(java.lang.String)
+com.modcron.node.SendResult enum
+com.modcron.node.SendResult field static final com.modcron.node.SendResult NOT_OPEN
+com.modcron.node.SendResult field static final com.modcron.node.SendResult NO_ROOM
+com.modcron.node.SendResult field static final com.modcron.node.SendResult QUEUED
+com.modcron.node.SendResult method static com.modcron.node.SendResult valueOf(java.lang.String)
+com.modcron.node.SendResult method static com.modcron.node.SendResult[] values()
 com.modcron.node.Served interface <C extends java.lang.Record>
 com.modcron.node.Served method default tools.jackson.databind.JsonNode shown(C)
 com.modcron.node.Served method default void call(com.modcron.node.TriggerHost<C>, com.modcron.node.Message, java.time.Duration, com.modcron.node.HeldCaller) throws java.lang.Exception
@@ -1154,6 +1170,7 @@ com.modcron.node.TriggerHost method default java.nio.file.Path pluginData() thro
 com.modcron.node.TriggerHost method default void emit(java.lang.String, com.modcron.node.Message, com.modcron.node.Outputs$Opening)
 com.modcron.node.TriggerHost method default void emitHeld(java.lang.String, com.modcron.node.Message, java.time.Duration, com.modcron.node.HeldCaller)
 com.modcron.node.TriggerHost method default void emitHeld(java.lang.String, com.modcron.node.Message, java.time.Duration, com.modcron.node.HeldCaller, com.modcron.node.Outputs$Opening)
+com.modcron.node.TriggerHost method default void hardFail(java.lang.String)
 com.modcron.node.TriggerHost method void emit(java.lang.String, com.modcron.node.Message)
 com.modcron.node.TriggerHost method void fail(java.lang.Throwable)
 com.modcron.node.TriggerNode interface <C extends java.lang.Record>
@@ -1201,6 +1218,8 @@ com.modcron.node.WebSocketConnection interface
 com.modcron.node.WebSocketConnection method boolean isOpen()
 com.modcron.node.WebSocketConnection method boolean send(byte[])
 com.modcron.node.WebSocketConnection method boolean send(java.lang.String)
+com.modcron.node.WebSocketConnection method default com.modcron.node.SendResult trySend(byte[])
+com.modcron.node.WebSocketConnection method default com.modcron.node.SendResult trySend(java.lang.String)
 com.modcron.node.WebSocketConnection method default void close(int, java.lang.String)
 com.modcron.node.WebSocketConnection method java.lang.String id()
 com.modcron.node.WebSocketConnection method java.lang.String path()
@@ -1217,6 +1236,8 @@ com.modcron.node.WebSocketHandler method void text(com.modcron.node.WebSocketCon
 com.modcron.node.WebSocketSender interface
 com.modcron.node.WebSocketSender method boolean send(java.lang.String, byte[])
 com.modcron.node.WebSocketSender method boolean send(java.lang.String, java.lang.String)
+com.modcron.node.WebSocketSender method default com.modcron.node.SendResult trySend(java.lang.String, byte[])
+com.modcron.node.WebSocketSender method default com.modcron.node.SendResult trySend(java.lang.String, java.lang.String)
 com.modcron.node.WebSocketSender method default com.modcron.node.WebSocketSender$Broadcast broadcast(java.lang.String, byte[])
 com.modcron.node.WebSocketSender method default com.modcron.node.WebSocketSender$Broadcast broadcast(java.lang.String, java.lang.String)
 com.modcron.node.WebSocketSender method int sendToAll(java.lang.String, byte[])

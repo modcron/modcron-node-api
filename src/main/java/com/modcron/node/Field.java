@@ -40,6 +40,14 @@ public @interface Field {
   /** The choices of a SELECT field. */
   String[] options() default {};
 
+  /**
+   * The words the form shows for each of {@link #options()}, in the same order (since Node API
+   * 0.25): {@code options = {"to-payload"}, optionLabels = {"To payload"}}. What is saved is always the
+   * option; a problem of the draft check lists both, {@code to-payload (To payload)}. Empty: the
+   * options themselves are shown. As many as there are options, or the node type does not load.
+   */
+  String[] optionLabels() default {};
+
   /** For CODE: "javascript", "json", "text". */
   String language() default "";
 

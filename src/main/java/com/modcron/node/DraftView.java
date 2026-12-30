@@ -113,6 +113,22 @@ public interface DraftView {
 
   boolean variableExists(String name);
 
+  /**
+   * The settings of a service in this draft, as {@code host.service(name, type)} would give them to
+   * a running node, but without its secrets: a secret field is always null. For a check such as "this
+   * service does not keep messages while the connection is away".
+   *
+   * <p>Null when there is none of that name and type for this node: none in its namespace or shared
+   * with it by the server, one of another type, one that cannot be read, or a host that cannot tell.
+   * A check should then keep quiet; the server's own check reports a service that is missing or
+   * wrong.
+   *
+   * @since 0.25
+   */
+  default <S extends Record> S service(String name, Class<S> type) {
+    return null;
+  }
+
   boolean outputWired(String output);
 
   /**

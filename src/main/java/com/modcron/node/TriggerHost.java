@@ -170,6 +170,30 @@ public interface TriggerHost<C extends Record> extends NodeHost<C> {
   /** Reports that the listener died. Counts as a crash. */
   void fail(Throwable cause);
 
+  /**
+   * Hard fails this trigger at once ({@link NodeStatus#HARD_FAILED}), with no restart, until a
+   * person resets it, a deploy changes it or its plugin is updated. For a fault that trying again makes worse (a refused
+   * sign-in that may lock the account); for any other, {@link #fail}. It is no crash and is not
+   * counted as one. May be called from {@code start} too. The engine calls {@code stop}, as after a
+   * crash.
+   *
+   * <p>A restart of the server starts the trigger again, once: hard failed is not kept over a
+   * restart.
+   *
+   * <p>A server always does this. A host that is not a server's, such as a test's own or a wrapper
+   * that does not hand the call on, throws {@link UnsupportedOperationException}: it never takes the
+   * call as {@link #fail}, which would start the trigger again.
+   *
+   * @param why what happened and what to do, in words for the operator: shown in the alarm, the
+   *     node's log and the event. No secrets
+   * @throws UnsupportedOperationException if this host cannot do it; the trigger then goes on as it
+   *     was
+   * @since 0.25
+   */
+  default void hardFail(String why) {
+    throw new UnsupportedOperationException("This host cannot hard fail a trigger");
+  }
+
   /** The server's file areas this node's namespace may use; none if the server names none. */
   default Files files() {
     return Files.NONE;
