@@ -3,10 +3,12 @@ package com.modcron.node;
 
 /**
  * Thrown by {@link TriggerHost#emit} when the message cannot be taken in now: an inbox it would go
- * to is closed because the server holds as many message bytes as its memory allows. Nothing was
- * emitted. A trigger that answers a caller says so (HTTP In answers 503), and the caller may try
- * again later. A kind of {@link TriggerDisabled}, so a trigger written before it handles it the
- * same way.
+ * to is closed for want of memory, or that inbox is open and the inboxes together hold as many
+ * message bytes as the server's memory allows. Nothing was emitted. A trigger that answers a caller
+ * says so (HTTP In answers 503), and the caller may try again later. A kind of {@link
+ * TriggerDisabled}, so a trigger written before it handles it the same way. A trigger that says
+ * nothing when it catches a {@code TriggerDisabled} (as a disabled trigger does) must catch this one
+ * first: else a message refused for want of room is lost without a word.
  *
  * <p>A refusal of working memory ({@link NodeMemory#reserve}, {@link MemoryLease#grow}) says what
  * happened and what to do about it. Since Node API 0.17 the two come apart: {@link #fact()} and
