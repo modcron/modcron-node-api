@@ -4,6 +4,7 @@ package com.modcron.node;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.function.Supplier;
 import tools.jackson.databind.node.JsonNodeFactory;
 
 /**
@@ -660,6 +661,29 @@ public interface NodeHost<C extends Record> {
    */
   default NodeLimits limits() {
     return NodeLimits.NONE;
+  }
+
+  /**
+   * How long the server has held this call up since this method was called, by making it wait until
+   * it may compute; ask again as often as needed, from any thread. For a node with a time limit of
+   * its own, to leave that time out of it: call this once, on the handler's own thread, as the
+   * timed work begins, and ask what it returns whenever the limit is to be judged.
+   *
+   * <p>A server may let only so many handlers compute at once; one that comes back from a wait may
+   * then have to wait in line before it goes on. Counted: that time in line alone, up to the moment
+   * the server lets the call go on, and while it still waits, up to the moment of asking. Not
+   * counted: what the call itself waited for (a store, a log, memory, {@link #sleep}, {@link
+   * #await}), nor time in which it could have gone on but no processor was free. The server's own
+   * time limit per message is not changed by this.
+   *
+   * <p>What is returned does not throw, does not wait and does not give less than before. Each call
+   * of this method counts from zero; once the handler call has ended the figure stays as it was.
+   * Called where no handler call is under way, or on another thread than the handler's, it gives
+   * zero, and stays zero; so it does for a node that does not wait in line, and without a server.
+   * Since Node API 0.28.
+   */
+  default Supplier<Duration> timeHeldUp() {
+    return () -> Duration.ZERO;
   }
 
   default Network network() {

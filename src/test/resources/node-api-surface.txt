@@ -1,4 +1,4 @@
-version=0.27.0
+version=0.28.0-SNAPSHOT
 com.modcron.node.AcceptedConnection interface
 com.modcron.node.AcceptedConnection method com.modcron.node.SocketPeer peer()
 com.modcron.node.AcceptedConnection method java.nio.channels.SocketChannel channel()
@@ -632,6 +632,7 @@ com.modcron.node.NodeHost method default java.util.List<com.modcron.node.Message
 com.modcron.node.NodeHost method default java.util.List<com.modcron.node.OutputInfo> streamOutputs()
 com.modcron.node.NodeHost method default java.util.List<com.modcron.node.WaitingMessage> inbox()
 com.modcron.node.NodeHost method default java.util.Optional<com.modcron.node.GeoPoint> location()
+com.modcron.node.NodeHost method default java.util.function.Supplier<java.time.Duration> timeHeldUp()
 com.modcron.node.NodeHost method default javax.net.ssl.SSLSocketFactory tlsSocketFactory(com.modcron.node.TlsTrust) throws com.modcron.node.NodeError
 com.modcron.node.NodeHost method default javax.net.ssl.X509ExtendedTrustManager trustManager(com.modcron.node.TlsTrust, java.lang.String) throws com.modcron.node.NodeError
 com.modcron.node.NodeHost method default javax.net.ssl.X509TrustManager trustManager(com.modcron.node.TlsTrust) throws com.modcron.node.NodeError
