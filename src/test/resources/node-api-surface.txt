@@ -1,4 +1,4 @@
-version=0.28.0
+version=0.28.1
 com.modcron.node.AcceptedConnection interface
 com.modcron.node.AcceptedConnection method com.modcron.node.SocketPeer peer()
 com.modcron.node.AcceptedConnection method java.nio.channels.SocketChannel channel()
