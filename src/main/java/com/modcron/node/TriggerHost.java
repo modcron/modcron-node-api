@@ -14,8 +14,8 @@ public interface TriggerHost<C extends Record> extends NodeHost<C> {
    * and emits it whole in a message made with {@link #newMessage(JsonNode)}. As {@link
    * NodeMemory#reserveToEmitJson(CharSequence)}, but more messages that could never be taken are
    * refused before parsing: the inboxes count the lists and objects of a new message twice, once in
-   * the message and once in its first history entry. A message brought in with its history ({@link
-   * #newMessage(Incoming)}) may need less: for such a message, use {@code
+   * its first history entry and once as the room they keep for a node's copy. A message brought in
+   * with its history ({@link #newMessage(Incoming)}) may need less: for such a message, use {@code
    * memory().reserveToEmitJson}.
    *
    * @throws Overloaded as {@link NodeMemory#reserveToEmitJson(CharSequence)}

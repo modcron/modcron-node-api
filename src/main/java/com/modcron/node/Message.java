@@ -8,8 +8,9 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * What travels along a connection. Immutable: every {@code with...} returns a new message with the
- * same ids; the engine assigns a new own id and sets the parent id when it delivers. A returned
- * {@link JsonNode} must be treated as read-only.
+ * same ids; the engine assigns a new own id and sets the parent id when it delivers. {@link
+ * #payload()} is the node's own copy and may be changed, so may what {@link #history()} and {@link
+ * #previous previous(...)} return; what {@link NodeHost#inbox()} shows is only to be read.
  */
 public interface Message {
   String id();
@@ -18,6 +19,23 @@ public interface Message {
 
   String traceId();
 
+  /**
+   * The payload: the node's own copy, which it may change. It is made when the node first asks, and
+   * every later call returns the same one, also through a message made from this one ({@code
+   * withTags}, ...). A node that only passes a message on, holds it or hands it back needs none.
+   *
+   * <p>The copy counts as memory in use until the message is settled. The first copy a handler has
+   * in hand always has room. Where the inboxes have no room for a further one (a handler that takes
+   * several messages), a call in a handler waits for working memory: at most the server's result
+   * wait, or the node's time limit per message if that is shorter. That limit does not count the
+   * waiting. A plugin's own threads do not wait and are not refused.
+   *
+   * @throws Overloaded if no room came in time: let it go on, the message then leaves by the error
+   *     output with these words
+   * @throws WaitCancelled if the server ended the wait: let it go on. After a reset, or once the
+   *     time to stop is over, the message leaves by the error output, once; it does not go back
+   *     into the inbox
+   */
   JsonNode payload();
 
   Set<String> tags();

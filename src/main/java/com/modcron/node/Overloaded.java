@@ -10,11 +10,12 @@ package com.modcron.node;
  * nothing when it catches a {@code TriggerDisabled} (as a disabled trigger does) must catch this one
  * first: else a message refused for want of room is lost without a word.
  *
- * <p>A refusal of working memory ({@link NodeMemory#reserve}, {@link MemoryLease#grow}) says what
- * happened and what to do about it. Since Node API 0.17 the two come apart: {@link #fact()} and
- * {@link #advice()}, so a node that passes the words on (an error record, a tool result for a
- * model) can leave the advice out when it is not the reader's to follow, without cutting the
- * message by its text. {@link #getMessage()} is the fact, then the advice.
+ * <p>A refusal of working memory ({@link NodeMemory#reserve}, {@link MemoryLease#grow}, {@link
+ * Message#payload}) says what happened and what to do about it. Since Node API 0.17 the two come
+ * apart: {@link #fact()} and {@link #advice()}, so a node that passes the words on (an error
+ * record, a tool result for a model) can leave the advice out when it is not the reader's to
+ * follow, without cutting the message by its text. {@link #getMessage()} is the fact, then the
+ * advice.
  *
  * <p>Since Node API 0.21 a refusal of working memory also says whether waiting can help: {@link
  * #never()}. A server may refuse an emit this way too: the message alone is more than all its

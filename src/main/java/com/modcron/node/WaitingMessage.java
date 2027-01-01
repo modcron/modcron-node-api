@@ -10,6 +10,10 @@ import tools.jackson.databind.JsonNode;
  * is the waiting message's own and must not be changed. Take it with {@link NodeHost#take(String)}
  * to handle it.
  *
+ * @param payload only to be read: the message still waits. A change is refused with an exception,
+ *     and the waiting message stays as it came. Unless the node catches the exception, the message
+ *     in hand leaves by the error output. To change it, take the message, or copy the payload
+ *     ({@code deepCopy})
  * @param arrivedAt when it arrived in the inbox
  * @param arrivalSeq its place in the inbox's arrival order, as {@link Message#arrivalSeq}: a lower
  *     number arrived earlier
